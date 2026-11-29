@@ -1,0 +1,14 @@
+/* Toolbar-Pille fuer die FEEL-Referenz. Panel-Layout und Katalog
+   liegen im gebuendelten feel-reference.js (siehe client.bundle.js). */
+
+.qs-cm-pill-feel-ref[aria-pressed="true"] {
+    background: #fbbf24;
+    border-color: #b45309;
+    color: #1c1917;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.qs-cm-pill-feel-ref[aria-pressed="true"]:hover {
+    background: #f59e0b;
+    color: #1c1917;
+}

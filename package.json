@@ -1,7 +1,7 @@
 {
   "name": "synixx-camunda-plugins",
-  "version": "1.0.0",
-  "description": "Synixx-Werkzeugfamilie: Camunda-Modeler-Plugins (BPMN-Notation, FEEL/DMN-Referenz, XML-Werkzeuge, Kommentare, Strukturgraph)",
+  "version": "1.2.0",
+  "description": "Synixx-Werkzeugfamilie: Camunda-Modeler-Plugins (BPMN-Notation, FEEL/DMN-Referenz, XML-Werkzeuge, Kommentare, Strukturgraph, DMN-Tester)",
   "license": "MIT",
   "type": "commonjs",
   "scripts": {
@@ -11,7 +11,8 @@
     "esbuild": "^0.28.0"
   },
   "dependencies": {
-    "camunda-modeler-plugin-helpers": "^6.0.0",
-    "viz.js": "^1.8.2"
+    "camunda-modeler-plugin-helpers": "^7.1.0",
+    "viz.js": "^1.8.2",
+    "feelin": "~8.2.2"
   }
 }

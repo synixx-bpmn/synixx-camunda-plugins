@@ -1,0 +1,205 @@
+/* DMN-Tester Camunda-Modeler-Plugin
+ * - Pille oben rechts im Tab
+ * - Splitter-Layout: [Overview | Modeler | Test-Panel]
+ */
+
+.qs-dmn-pills {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    display: flex;
+    gap: 6px;
+    z-index: 100;
+    pointer-events: none;
+}
+.qs-dmn-pills .qs-dmn-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #1a1d22;
+    color: #eee;
+    border: 1px solid #3b4252;
+    border-radius: 16px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    font-family: inherit;
+    line-height: 1.2;
+}
+.qs-dmn-pills .qs-dmn-pill:hover { background: #2a2e36; }
+.qs-dmn-pills .qs-dmn-pill[aria-pressed="true"] {
+    background: #0c4a6e;
+    border-color: #9be7ff;
+    color: #9be7ff;
+}
+
+/* Layout: tabRoot ist relativ, Modeler-Wrap absolut links, Test-Panel absolut
+   rechts. Panel-Breite via CSS-Variable --qs-dmn-panel-width damit der
+   Splitter-Drag sie veraendern kann (mit !important wuerde inline style
+   ignoriert). */
+.qs-dmn-tab-flex {
+    --qs-dmn-panel-width: 360px;
+    --qs-dmn-splitter-width: 6px;
+    position: relative !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+.qs-dmn-tab-flex .qs-dmn-modeler-wrap {
+    position: absolute !important;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 0;                                  /* Default: voller Breite */
+    overflow: hidden;
+}
+/* Test-Panel offen: Modeler-Wrap-rechts auf splitter+panel. */
+.qs-dmn-tab-flex.qs-dmn-panel-open .qs-dmn-modeler-wrap {
+    right: calc(var(--qs-dmn-panel-width) + var(--qs-dmn-splitter-width));
+}
+/* Test-Panel + Splitter absolut rechts, Breite via CSS-Variable damit
+   Splitter-Drag sie veraendern kann. */
+.qs-dmn-tab-flex > .qs-dmn-test-wrap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: var(--qs-dmn-panel-width);
+    box-sizing: border-box;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    z-index: 60;
+}
+.qs-dmn-tab-flex > .qs-dmn-splitter {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: var(--qs-dmn-panel-width);
+    width: var(--qs-dmn-splitter-width);
+    background: #333;
+    cursor: col-resize;
+    user-select: none;
+    z-index: 60;
+}
+.qs-dmn-tab-flex > .qs-dmn-splitter:hover { background: #555; }
+
+.qs-dmn-test-wrap h4 {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+.qs-dmn-test-status {
+    font-size: 0.72rem;
+    color: #64748b;
+}
+.qs-dmn-test-warnings {
+    font-size: 0.7rem;
+    line-height: 1.35;
+    background: #3b2a18;
+    color: #fcd34d;
+    border: 1px solid #b45309;
+    border-radius: 4px;
+    padding: 6px 8px;
+}
+.qs-dmn-test-input-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.qs-dmn-test-input-list label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.78rem;
+}
+.qs-dmn-test-input-list label > span {
+    color: #94a3b8;
+}
+.qs-dmn-test-input-list input {
+    background: #0f172a;
+    color: #fde68a;
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+}
+.qs-dmn-test-input-list input:focus {
+    border-color: #9be7ff;
+    outline: none;
+}
+.qs-dmn-test-eval-btn {
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.qs-dmn-test-eval-btn:hover { background: #2563eb; }
+.qs-dmn-test-eval-btn:disabled {
+    background: #475569;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+.qs-dmn-test-result-box {
+    background: #0f172a;
+    border-radius: 6px;
+    padding: 10px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 0.78rem;
+    color: #fde68a;
+    min-height: 60px;
+    white-space: pre-wrap;
+    line-height: 1.4;
+}
+.qs-dmn-test-help {
+    font-size: 0.65rem;
+    color: #64748b;
+    line-height: 1.4;
+}
+.qs-dmn-test-help code {
+    background: #0f172a;
+    padding: 1px 4px;
+    border-radius: 2px;
+}
+
+/* === DMN Decision-Table: verfuegbaren Platz besser ausnutzen ===
+   Vendor setzt .tjs-container/.tjs-table auf width:min-content und
+   thead th auf 192px — Tabelle bleibt schmal und Spalten passen sich
+   nicht an, wenn unser Test-Panel den Modeler-Wrap schmaler macht.
+   Diese Regeln (identisch zu BPMN-Live/public/css/dmn-matched-rows.css)
+   bewirken, dass die Spalten proportional schrumpfen, behalten aber
+   eine Mindestbreite zur Lesbarkeit. */
+.dmn-decision-table-container .tjs-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: center;  /* tjs-container ist flex-column */
+}
+.dmn-decision-table-container .tjs-table {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+.dmn-decision-table-container thead th {
+    width: auto !important;
+    min-width: 160px;
+}
+.dmn-decision-table-container thead th.create-inputs,
+.dmn-decision-table-container thead th.input-editor,
+.dmn-decision-table-container thead th.output-editor {
+    min-width: 0;
+    width: auto !important;
+}

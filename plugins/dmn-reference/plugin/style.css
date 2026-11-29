@@ -1,0 +1,14 @@
+/* Toolbar-Pille fuer die DMN-Referenz. Panel-Layout und Katalog
+   liegen im gebuendelten dmn-reference.js (siehe client.bundle.js). */
+
+.qs-cm-pill-dmn-ref[aria-pressed="true"] {
+    background: #86efac;
+    border-color: #166534;
+    color: #052e16;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.qs-cm-pill-dmn-ref[aria-pressed="true"]:hover {
+    background: #4ade80;
+    color: #052e16;
+}

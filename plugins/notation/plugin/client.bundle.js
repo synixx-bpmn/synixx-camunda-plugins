@@ -2240,12 +2240,15 @@
     registerCloudBpmnJSPlugin: () => registerCloudBpmnJSPlugin,
     registerCloudDmnJSModdleExtension: () => registerCloudDmnJSModdleExtension,
     registerCloudDmnJSPlugin: () => registerCloudDmnJSPlugin,
+    registerCloudFormJSPlugin: () => registerCloudFormJSPlugin,
     registerDmnJSModdleExtension: () => registerDmnJSModdleExtension,
     registerDmnJSPlugin: () => registerDmnJSPlugin,
+    registerFormJSPlugin: () => registerFormJSPlugin,
     registerPlatformBpmnJSModdleExtension: () => registerPlatformBpmnJSModdleExtension,
     registerPlatformBpmnJSPlugin: () => registerPlatformBpmnJSPlugin,
     registerPlatformDmnJSModdleExtension: () => registerPlatformDmnJSModdleExtension,
-    registerPlatformDmnJSPlugin: () => registerPlatformDmnJSPlugin
+    registerPlatformDmnJSPlugin: () => registerPlatformDmnJSPlugin,
+    registerPlatformFormJSPlugin: () => registerPlatformFormJSPlugin
   });
   function registerClientPlugin(plugin, type) {
     var plugins = window.plugins || [];
@@ -2308,6 +2311,26 @@
       components = [components];
     }
     components.forEach((c) => registerClientPlugin(module, `dmn.platform.modeler.${c}.additionalModules`));
+  }
+  function registerFormJSPlugin(module, components) {
+    registerFormComponents(module, components, "form.modeler");
+  }
+  function registerCloudFormJSPlugin(module, components) {
+    registerFormComponents(module, components, "form.cloud.modeler");
+  }
+  function registerPlatformFormJSPlugin(module, components) {
+    registerFormComponents(module, components, "form.platform.modeler");
+  }
+  function registerFormComponents(module, components = ["editor", "viewer"], prefix) {
+    if (!Array.isArray(components)) {
+      components = [components];
+    }
+    components.forEach((c) => {
+      if (c !== "editor" && c !== "viewer") {
+        throw new Error(`unknown form component <${c}>, expected <editor> or <viewer>`);
+      }
+      registerClientPlugin(module, `${prefix}.${c}.additionalModules`);
+    });
   }
   function getModelerDirectory() {
     return window.getModelerDirectory();
