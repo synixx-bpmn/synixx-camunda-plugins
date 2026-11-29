@@ -31,7 +31,7 @@ require('../../lib/qs-cm-analyse-wrap.js');
 function _escHtml(s) {
     return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // --- Spacing-Angleich an BPMN-Live ---

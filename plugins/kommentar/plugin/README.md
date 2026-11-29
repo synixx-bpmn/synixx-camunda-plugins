@@ -63,3 +63,9 @@ Port von `public/js/bpmn-comments.js` aus dem Quixx-Quiz-Show-Projekt
 (Vortrag/Lehre rund um BPMN-Live-Demos). In dem Projekt gibt es zusätzlich
 eine eigene Sidebar zum Bearbeiten — die fällt im Modeler weg, weil das
 Properties-Panel die Funktion bereits abdeckt.
+
+## Lizenz
+
+MIT für den Synixx-Code — Teil der Synixx-Werkzeugfamilie (SmartBPM).
+Enthaltene Drittkomponenten und ihre Lizenzen: `NOTICE.md` und `LICENSES/`.
+Entwickelt mit Unterstützung von Anthropic Claude (Co-Authored-By in der Historie).

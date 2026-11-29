@@ -1,7 +1,7 @@
 # Synixx — Camunda Modeler Plugins
 
 Werkzeuge aus der [Synixx](https://www.smartbpm.de)-Familie für den
-[Camunda Modeler](https://camunda.com/download/modeler/) (5+), MIT-lizenziert.
+[Camunda Modeler](https://camunda.com/download/modeler/) (5+); der Synixx-Code steht unter MIT.
 
 | Plugin | Zweck | Shortcut |
 |---|---|---|
@@ -28,5 +28,11 @@ npm ci && npm run build   # erzeugt plugins/<name>/plugin/client.bundle.js
 
 ## Lizenz
 
-MIT (siehe LICENSE); Drittkomponenten in NOTICE.md. Entwickelt von SmartBPM,
-mit Unterstützung von Anthropic Claude.
+MIT für den Synixx-Code (siehe LICENSE); Drittkomponenten in NOTICE.md, in jedem
+Plugin-Ordner und jedem Release-Zip zusätzlich NOTICE.md und LICENSES/.
+
+**bpmn-graphviz:** MIT für den Synixx-Code; enthält über viz.js 1.8.2 (MIT)
+Graphviz 2.40.1 (Eclipse Public License 1.0, Quelltext: https://gitlab.com/graphviz/graphviz/-/tree/2.40.1)
+und zlib (zlib-Lizenz), siehe `plugins/bpmn-graphviz/plugin/NOTICE.md`.
+
+Entwickelt von SmartBPM, mit Unterstützung von Anthropic Claude.

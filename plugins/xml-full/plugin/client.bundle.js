@@ -4,11 +4,20 @@
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
-  var __esm = (fn, res) => function __init() {
-    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  var __esm = (fn, res, err) => function __init() {
+    if (err) throw err[0];
+    try {
+      return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+    } catch (e) {
+      throw err = [e], e;
+    }
   };
   var __commonJS = (cb, mod) => function __require() {
-    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    try {
+      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    } catch (e) {
+      throw mod = 0, e;
+    }
   };
   var __export = (target, all) => {
     for (var name in all)
@@ -73,6 +82,9 @@
           if (/^https?:/i.test(url)) return "website";
           return "other";
         }
+        function isModelRef(url) {
+          return !!url && !isAbsoluteUrl(String(url).trim()) && /\.(bpmn|dmn)(\?|#|$)/i.test(String(url).trim());
+        }
         function youtubeId(url) {
           const m = url.match(RX_YT);
           return m && m[1];
@@ -96,6 +108,153 @@
             return resolveLocal && resolveLocal(url) || null;
           } catch (e) {
             return null;
+          }
+        }
+        function allowList() {
+          try {
+            const a = typeof window !== "undefined" && window.SYNIXX_MEDIA_ALLOW;
+            return Array.isArray(a) ? a.filter((x) => typeof x === "string") : [];
+          } catch (e) {
+            return [];
+          }
+        }
+        function originMatches(u, entry) {
+          const m = /^(https?):\/\/(\*\.)?([^/:]+|\[[^\]]+\])(?::(\d+))?$/i.exec(String(entry).trim());
+          if (!m) return false;
+          if (u.protocol !== m[1].toLowerCase() + ":") return false;
+          const port = m[4] || "";
+          if ((u.port || "") !== (port === (m[1].toLowerCase() === "https" ? "443" : "80") ? "" : port)) return false;
+          const host = u.hostname.toLowerCase(), want = m[3].toLowerCase();
+          return m[2] ? host.length > want.length + 1 && host.endsWith("." + want) : host === want;
+        }
+        function isExternal(url) {
+          let u;
+          try {
+            u = new URL(url, typeof location !== "undefined" && location.href || void 0);
+          } catch (e) {
+            return true;
+          }
+          if (u.protocol === "file:") return false;
+          if (u.protocol !== "http:" && u.protocol !== "https:") return true;
+          try {
+            if (typeof location !== "undefined" && u.origin === location.origin) return false;
+          } catch (e) {
+          }
+          return !allowList().some((e) => originMatches(u, e));
+        }
+        function foreignHttp(url) {
+          let u;
+          try {
+            u = new URL(url, typeof location !== "undefined" && location.href || void 0);
+          } catch (e) {
+            return true;
+          }
+          if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+          try {
+            return typeof location === "undefined" || u.origin !== location.origin;
+          } catch (e) {
+            return true;
+          }
+        }
+        const EXT_KIND = { image: "Bild", video: "Video", audio: "Audio", pdf: "PDF", website: "Webseite", xml: "Datei", text: "Datei" };
+        function externalHtml(url, type) {
+          let host = "";
+          try {
+            host = new URL(url).host;
+          } catch (e) {
+          }
+          const kind = EXT_KIND[type] || "Inhalt";
+          return `<div class="qs-comment-ext" data-qs-ext="1"><a class="qs-comment-ext-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Externer Inhalt \u2013 \xF6ffnen</a><div class="qs-comment-ext-url">${esc(url)}</div><div class="qs-comment-ext-hint">${esc(kind)}${host ? " von " + esc(host) : ""} wird nicht automatisch geladen.</div></div>`;
+        }
+        function linkPreviewOn() {
+          try {
+            return typeof window !== "undefined" && window.SYNIXX_LINK_PREVIEW === true;
+          } catch (e) {
+            return false;
+          }
+        }
+        function cardHtml(url, type) {
+          return `<div class="qs-comment-card" data-qs-card="${esc(url)}" data-qs-card-type="${esc(type || "")}"><div class="qs-comment-card-load">Vorschau wird geladen \u2026</div><a class="qs-comment-card-open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Im neuen Tab \xF6ffnen</a></div>`;
+        }
+        function fillCard(el, d) {
+          const url = el.getAttribute("data-qs-card") || "";
+          el.innerHTML = "";
+          if (!d || !d.ok) {
+            el.classList.add("qs-comment-card-err");
+            el.innerHTML = externalHtml(url, el.getAttribute("data-qs-card-type") || "website") + (d && d.error ? `<div class="qs-comment-ext-hint">Keine Vorschau: ${esc(d.error)}</div>` : "");
+            return;
+          }
+          el.classList.add("qs-comment-card-" + (d.kind || "page"));
+          if (d.image) {
+            const img = document.createElement("img");
+            img.className = "qs-comment-card-img";
+            img.alt = "";
+            img.loading = "lazy";
+            img.src = "/api/link-preview/image/" + encodeURIComponent(d.image);
+            img.onerror = () => {
+              img.remove();
+            };
+            el.appendChild(img);
+          }
+          const txt = document.createElement("div");
+          txt.className = "qs-comment-card-txt";
+          const t = document.createElement("div");
+          t.className = "qs-comment-card-title";
+          t.textContent = d.title || d.host || url;
+          txt.appendChild(t);
+          if (d.description) {
+            const s = document.createElement("div");
+            s.className = "qs-comment-card-desc";
+            s.textContent = d.description;
+            txt.appendChild(s);
+          }
+          const h = document.createElement("div");
+          h.className = "qs-comment-card-host";
+          h.textContent = [d.siteName, d.host].filter(Boolean).filter((v, i, a2) => a2.indexOf(v) === i).join(" \xB7 ");
+          txt.appendChild(h);
+          const a = document.createElement("a");
+          a.className = "qs-comment-card-open";
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Im neuen Tab \xF6ffnen";
+          txt.appendChild(a);
+          el.appendChild(txt);
+        }
+        const _cardCache = /* @__PURE__ */ new Map();
+        function hydrateCards(root) {
+          if (!root || !root.querySelectorAll) return;
+          root.querySelectorAll(".qs-comment-card[data-qs-card]").forEach((el) => {
+            if (el.__qsCard) return;
+            el.__qsCard = true;
+            const url = el.getAttribute("data-qs-card");
+            let p = _cardCache.get(url);
+            if (!p) {
+              p = fetch("/api/link-preview?url=" + encodeURIComponent(url), { cache: "no-store" }).then((r) => r.json().catch(() => ({ ok: false, error: "Fehler " + r.status }))).catch(() => ({ ok: false, error: "Synixx ist nicht erreichbar." }));
+              _cardCache.set(url, p);
+              p.then((d) => {
+                if (!d || !d.ok) setTimeout(() => _cardCache.delete(url), 3e4);
+              });
+            }
+            p.then((d) => fillCard(el, d));
+          });
+        }
+        function openUrl(url, ctx) {
+          if (!url) return;
+          if (ctx && typeof ctx.openExternal === "function") {
+            ctx.openExternal(url);
+            return;
+          }
+          try {
+            window.open(url, "_blank", "noopener,noreferrer");
+          } catch (e) {
+          }
+        }
+        function sameOriginUrl(u) {
+          try {
+            return new URL(u, location.href).origin === location.origin;
+          } catch (e) {
+            return true;
           }
         }
         function esc(s) {
@@ -125,6 +284,10 @@
         }
         function buildPreviewHtml(url, type) {
           const safe = esc(url);
+          if (type !== "youtube" && type !== "vimeo" && type !== "other" && isExternal(url)) {
+            return linkPreviewOn() && /^https?:/i.test(url) ? cardHtml(url, type) : externalHtml(url, type);
+          }
+          if ((type === "xml" || type === "text") && foreignHttp(url)) return externalHtml(url, type);
           switch (type) {
             case "image":
               return `<img src="${safe}" alt="" style="max-width:100%; max-height:340px; display:block; border-radius:4px;" />`;
@@ -136,26 +299,27 @@
               return `<embed src="${safe}" type="application/pdf" style="width:520px; height:340px; border-radius:4px; border:1px solid #444;" />`;
             case "youtube": {
               const id = youtubeId(url);
-              if (!id) return `<a href="${safe}" target="_blank" rel="noopener">${safe}</a>`;
+              if (!id) return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>`;
               return `<iframe src="https://www.youtube.com/embed/${esc(id)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:520px; height:300px; border:0; border-radius:4px;"></iframe>`;
             }
             case "vimeo": {
               const id = vimeoId(url);
-              if (!id) return `<a href="${safe}" target="_blank" rel="noopener">${safe}</a>`;
+              if (!id) return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>`;
               return `<iframe src="https://player.vimeo.com/video/${esc(id)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="width:520px; height:300px; border:0; border-radius:4px;"></iframe>`;
             }
             case "website":
-              return `<iframe src="${safe}" sandbox="allow-scripts allow-same-origin allow-forms" style="width:520px; height:340px; border:0; border-radius:4px; background:#fff;"></iframe><div style="margin-top:6px; font-size:11px; color:#999;">Hinweis: manche Websites blockieren das Einbetten \u2014 dann Klick zum \xD6ffnen.</div>`;
+              return `<iframe src="${safe}" sandbox="${sameOriginUrl(url) ? "" : "allow-scripts allow-same-origin allow-forms"}" style="width:520px; height:340px; border:0; border-radius:4px; background:#fff;"></iframe><div style="margin-top:6px; font-size:11px; color:#999;">Hinweis: manche Websites blockieren das Einbetten \u2014 dann Klick zum \xD6ffnen.</div>`;
             case "xml":
             case "text":
               return `<div class="qs-comment-text-preview" data-qs-fetch="${safe}" data-qs-text-type="${esc(type)}"><div class="qs-comment-text-loading">\u23F3 wird geladen\u2026</div></div>`;
             default:
-              return `<a href="${safe}" target="_blank" rel="noopener" style="color:#9be7ff;">${safe}</a>`;
+              return `<a href="${safe}" target="_blank" rel="noopener noreferrer" style="color:#9be7ff;">${safe}</a>`;
           }
         }
         const TEXT_MAX_BYTES = 256 * 1024;
         function hydrateFetchPreviews(root) {
           if (!root || !root.querySelectorAll) return;
+          hydrateCards(root);
           const placeholders = root.querySelectorAll(".qs-comment-text-preview[data-qs-fetch]");
           for (const ph of placeholders) {
             if (ph.__qsHydrated) continue;
@@ -194,10 +358,15 @@
                 out.push(`<span class="qs-comment-link qs-comment-link-blocked" title="Blockierte URL">${esc(t.label || t.url)}</span>`);
                 continue;
               }
+              if (isModelRef(t.url) && typeof ctx.openModel === "function") {
+                const rel = String(t.url).trim().replace(/^\/+/, "");
+                out.push(`<a class="qs-comment-link qs-comment-model" data-qs-model="${esc(rel)}" href="#" title="Modell ansehen: ${esc(rel)}">${esc(t.label || rel.split("/").pop())}</a>`);
+                continue;
+              }
               const type = classify(resolved);
               const dataAttrs = `data-qs-url="${esc(resolved)}" data-qs-type="${esc(type)}" data-qs-orig="${esc(t.url)}"`;
               if (t.kind === "link") {
-                out.push(`<a class="qs-comment-link" ${dataAttrs} href="${esc(resolved)}" target="_blank" rel="noopener">${esc(t.label)}</a>`);
+                out.push(`<a class="qs-comment-link" ${dataAttrs} href="${esc(resolved)}" target="_blank" rel="noopener noreferrer">${esc(t.label)}</a>`);
               } else {
                 out.push(
                   `<div class="qs-comment-inline" ${dataAttrs}><div class="qs-comment-inline-actions"><button class="qs-cm-popup-btn" data-qs-act="pin" title="In Pin-Fenster fixieren">\u{1F4CC}</button><button class="qs-cm-popup-btn" data-qs-act="open" title="Im Browser \xF6ffnen">\u2197</button></div><div class="qs-comment-inline-preview">${buildPreviewHtml(resolved, type)}</div>` + (t.label ? `<div class="qs-comment-inline-caption">${esc(t.label)}</div>` : "") + `</div>`
@@ -225,6 +394,35 @@
                 max-width: 100%;
             }
             .qs-comment-inline-preview { display: block; }
+            /* Fremder Inhalt (R-35): Link mit sichtbarem Ziel statt Vorschau. */
+            .qs-comment-ext {
+                display: block; max-width: 520px; padding: 8px 10px; border-radius: 6px;
+                border: 1px dashed var(--qs-border, #555); background: var(--qs-panel-2, transparent);
+            }
+            .qs-comment-ext-link { font-weight: 600; color: var(--qs-accent, #9be7ff); text-decoration: underline; }
+            .qs-comment-ext-url {
+                margin-top: 4px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px;
+                color: var(--qs-text, #e6e8eb); overflow-wrap: anywhere; word-break: break-all;
+            }
+            .qs-comment-ext-hint { margin-top: 3px; font-size: 11px; color: var(--qs-text-mute, #aaa); }
+            /* Link-Vorschau (2026-11-26): Karte mit Bild, Titel, Beschreibung, Domain. */
+            .qs-comment-card {
+                display: flex; flex-direction: column; max-width: 520px; border-radius: 8px; overflow: hidden;
+                border: 1px solid var(--qs-border, #3a4150); background: var(--qs-panel-2, transparent);
+            }
+            .qs-comment-card-load { padding: 10px 12px; font-size: 12px; color: var(--qs-text-mute, #aaa); }
+            .qs-comment-card > .qs-comment-card-open { padding: 0 12px 10px; }
+            .qs-comment-card-img { display: block; width: 100%; max-height: 260px; object-fit: cover; background: var(--qs-panel-3, transparent); }
+            .qs-comment-card-image .qs-comment-card-img { object-fit: contain; max-height: 340px; }
+            .qs-comment-card-txt { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+            .qs-comment-card-title { font-weight: 600; font-size: 13px; color: var(--qs-text, #e6e8eb); line-height: 1.3; }
+            .qs-comment-card-desc { font-size: 12px; color: var(--qs-text-dim, #b4bac4); line-height: 1.4;
+                display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+            .qs-comment-card-host { font-size: 11px; color: var(--qs-text-mute, #8a909a); }
+            .qs-comment-card-open { font-size: 12px; font-weight: 600; color: var(--qs-accent, #9be7ff); text-decoration: underline; }
+            .qs-comment-card-err { border-style: dashed; }
+            .qs-comment-card-err .qs-comment-ext { border: 0; padding: 8px 10px 2px; }
+            .qs-comment-card-err > .qs-comment-ext-hint { padding: 0 10px 8px; }
             .qs-comment-inline-caption { font-size: 11px; color: #aaa; margin-top: 2px; }
             /* Action-Overlay rechts oben auf der Inline-Vorschau (Pin / \xD6ffnen). */
             .qs-comment-inline-actions {
@@ -250,7 +448,7 @@
                 border: 1px solid #fbbf24; border-radius: 8px;
                 box-shadow: 0 8px 32px rgba(0,0,0,0.6);
                 padding: 8px;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 12px; line-height: 1.4;
             }
             /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
@@ -442,8 +640,7 @@
             popup.querySelector('[data-qs-act="open"]').onclick = (ev) => {
               ev.stopPropagation();
               hideHover();
-              if (ctx && typeof ctx.openExternal === "function") ctx.openExternal(url);
-              else window.open(url, "_blank", "noopener");
+              openUrl(url, ctx);
             };
             _hoverCurrentLink = linkEl;
           }, 200);
@@ -588,11 +785,7 @@
           }
           div.querySelector('[data-qs-act="close"]').addEventListener("click", close);
           div.querySelector('[data-qs-act="open"]').addEventListener("click", () => {
-            if (typeof window.qsCommentMedia.lastOpenExternal === "function") {
-              window.qsCommentMedia.lastOpenExternal(url);
-            } else {
-              window.open(url, "_blank", "noopener");
-            }
+            openUrl(url, { openExternal: window.qsCommentMedia.lastOpenExternal });
           });
           div.tabIndex = -1;
           div.addEventListener("keydown", (e) => {
@@ -616,6 +809,18 @@
           for (const el of klickLinks) {
             if (el.__qsBound) continue;
             el.__qsBound = true;
+            const modelRel = el.getAttribute("data-qs-model");
+            if (modelRel) {
+              el.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                try {
+                  if (typeof ctx.openModel === "function") ctx.openModel(modelRel, el.textContent || modelRel);
+                } catch (e) {
+                }
+              });
+              continue;
+            }
             el.addEventListener("mouseenter", () => scheduleHoverShow(el, ctx));
             el.addEventListener("mouseleave", () => scheduleHoverHide());
             el.addEventListener("click", (ev) => {
@@ -624,8 +829,7 @@
               hideHover();
               const url = el.getAttribute("data-qs-url");
               if (!url) return;
-              if (typeof ctx.openExternal === "function") ctx.openExternal(url);
-              else window.open(url, "_blank", "noopener");
+              openUrl(url, ctx);
             });
           }
           const inlines = containerEl.querySelectorAll(".qs-comment-inline");
@@ -646,8 +850,7 @@
               ev.preventDefault();
               ev.stopPropagation();
               if (!url) return;
-              if (typeof ctx.openExternal === "function") ctx.openExternal(url);
-              else window.open(url, "_blank", "noopener");
+              openUrl(url, ctx);
             });
           }
         }
@@ -670,6 +873,7 @@
           if (!ta) return;
           const s = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
           const e = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+          if (s > 0 && /^!?\[/.test(text) && !/\s/.test(ta.value.charAt(s - 1))) text = " " + text;
           ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
           const pos = s + text.length;
           try {
@@ -768,11 +972,14 @@
           bringToFront,
           attachInsertBar,
           classify,
+          isExternal,
           // exposed für Tests
           _parseTokens: parseTokens,
+          _insertAtCursor: insertAtCursor,
           _classify: classify,
           _resolveUrl: resolveUrl,
-          _highlightXml: highlightXml
+          _highlightXml: highlightXml,
+          _buildPreviewHtml: buildPreviewHtml
         };
       });
     }
@@ -1166,6 +1373,10 @@
                 }
                 highlightInTree(newSel[0].id, true);
               });
+              eb.on("qs.interaction.selected", (event) => {
+                if (!panel || suppressSelectEcho) return;
+                if (event && event.bo && event.bo.id) highlightInTree(event.bo.id, true);
+              });
               selectionListenerInstalled = true;
             } catch (e) {
             }
@@ -1213,7 +1424,21 @@
               const cv = viewer.get("canvas", false);
               if (!elReg || !sel) return;
               const target = elReg.get(id);
-              if (!target) return;
+              if (!target) {
+                suppressSelectEcho = true;
+                let ok = false;
+                try {
+                  ok = !!(window.QsConversation && window.QsConversation.reveal && window.QsConversation.reveal(viewer, id));
+                } catch (e) {
+                }
+                try {
+                  if (!ok && window.QsChoreography && window.QsChoreography.reveal) ok = !!window.QsChoreography.reveal(viewer, id);
+                } catch (e) {
+                }
+                suppressSelectEcho = false;
+                if (ok) highlightInTree(id, false);
+                return;
+              }
               suppressSelectEcho = true;
               try {
                 sel.select(target);
@@ -1517,6 +1742,10 @@
               notifyStateChange();
             });
             div.querySelector('[data-act="close"]').addEventListener("click", closePanel);
+            try {
+              if (window.qsWindow && window.qsWindow.adopt) window.qsWindow.adopt(div, { id: "xml-full", closeBtn: div.querySelector('[data-act="close"]') });
+            } catch {
+            }
             div.tabIndex = -1;
             div.addEventListener("keydown", (e) => {
               if ((e.metaKey || e.ctrlKey) && (e.key === "f" || e.key === "F")) {
@@ -1593,74 +1822,22 @@
         const STYLE_ID = "qs-cm-analyse-style";
         const SECTIONS = [
           {
-            id: "inspect",
-            label: "Inspektoren",
-            grp: "inspect",
+            id: "modellieren",
+            label: "Modellieren",
+            grp: "structure",
             col: 1,
-            pills: [
-              "qs-cm-pill-trail",
-              // Pfadspur an/aus (Nutzer-Wunsch 2026-08-18: ins Menü wie team-modeling)
-              "qs-cm-pill-watch",
-              // FEEL-Viewer (ehem. SIM-Watch)
-              "qs-cm-pill-dmn-viewer"
-              // DMN-Viewer
-            ]
-          },
-          {
-            id: "sim",
-            label: "Simulation",
-            grp: "inspect",
-            col: 1,
-            pills: [
-              "qs-cm-pill-variables",
-              // FEEL-Editor (ehem. SIM-Def)
-              "qs-cm-pill-feel",
-              // FEEL-Script (Auto-Eval-Toggle)
-              "qs-cm-pill-ask-inputs",
-              // UserTask-Formular
-              "qs-cm-pill-msg-inputs",
-              // Nachrichten-Formular
-              "qs-cm-pill-dmn-pause"
-              // DMN auswerten
-            ]
-          },
-          {
-            id: "sim-analyse",
-            label: "Simulation-Analyse",
-            grp: "analysis",
-            col: 1,
-            pills: [
-              "qs-cm-pill-simdef-trace",
-              // 🔎 Definitionen im Verlauf
-              "qs-cm-pill-sim-runs"
-              // 🎬 Simulationsläufe
-            ]
-          },
-          {
-            id: "prozess-analyse",
-            label: "Prozessanalyse",
-            grp: "process",
-            col: 2,
             pills: [
               "qs-cm-pill-tags",
-              // Themen-Tags (Nutzer-Wunsch 2026-08-18: ins Menü)
-              "qs-cm-pill-layers",
-              // 🗂 Ebenen festlegen
-              "qs-cm-pill-sim-follow",
-              // 🎯 Simulation folgt Ebenen
-              "qs-cm-pill-color",
-              // Farb-Override
-              "qs-cm-pill-kpi",
-              // 📊 KPI-Analyse
+              // Modell klassifizieren
               "qs-cm-pill-comments"
               // Dokumentation
             ]
           },
           {
-            id: "struktur",
-            label: "BPMN-Struktur",
-            grp: "structure",
-            col: 2,
+            id: "pruefen",
+            label: "Pr\xFCfen",
+            grp: "neutral",
+            col: 1,
             pills: [
               "qs-cm-pill-graphviz",
               // XML (Graph)
@@ -1674,7 +1851,7 @@
             id: "ref",
             label: "Referenzen",
             grp: "neutral",
-            col: 2,
+            col: 1,
             pills: [
               "qs-cm-pill-notation",
               // BPMN-Notation
@@ -1690,11 +1867,64 @@
             grp: "export",
             col: 1,
             pills: ["qs-cm-pill-tools"]
+          },
+          {
+            id: "simulieren",
+            label: "Simulieren",
+            grp: "inspect",
+            col: 2,
+            pills: [
+              "qs-cm-pill-variables",
+              // FEEL-Editor (ehem. SIM-Def)
+              "qs-cm-pill-feel",
+              // FEEL-Script (Auto-Eval-Toggle)
+              "qs-cm-pill-dmn-pause",
+              // DMN auswerten
+              "qs-cm-pill-ask-inputs",
+              // UserTask-Formular
+              "qs-cm-pill-msg-inputs",
+              // Nachrichten-Formular
+              "qs-cm-pill-trail",
+              // Pfadspur an/aus
+              "qs-cm-pill-sim-follow"
+              // Simulation folgt Ebenen
+            ]
+          },
+          {
+            id: "beobachten",
+            label: "Beobachten",
+            grp: "inspect",
+            col: 2,
+            pills: [
+              "qs-cm-pill-layers",
+              // Sicht-Cockpit
+              "qs-cm-pill-watch",
+              // FEEL-Viewer (ehem. SIM-Watch)
+              "qs-cm-pill-dmn-viewer",
+              // DMN-Viewer
+              "qs-cm-pill-simdef-trace",
+              // Definitionen im Verlauf
+              "qs-cm-pill-sim-runs",
+              // Simulationsläufe
+              "qs-cm-pill-color"
+              // Farb-Override
+            ]
+          },
+          {
+            id: "analysieren",
+            label: "Analysieren",
+            grp: "process",
+            col: 2,
+            pills: [
+              "qs-cm-pill-kpi"
+              // KPI-Analyse
+            ]
           }
         ];
         const GRP_COLORS = {
           inspect: "var(--qs-accent,#7dd3fc)",
-          analysis: "var(--qs-amber,#fbbf24)",
+          analysis: "var(--qs-accent,#7dd3fc)",
+          // = Simulation (Amber/Orange waren nicht unterscheidbar, 2026-10-09)
           structure: "var(--qs-purple,#c084fc)",
           process: "var(--qs-orange,#fb923c)",
           export: "var(--qs-purple,#c084fc)",
@@ -1713,8 +1943,6 @@
           // DMN auswerten (Pause) an/aus
           "qs-cm-pill-sim-follow",
           // Sim folgt Ebenen an/aus
-          "qs-cm-pill-layers",
-          // Ebenen-Sichtbarkeit an/aus
           "qs-cm-pill-color"
           // Farb-Override an/aus
         ]);
@@ -2113,7 +2341,7 @@
     }
   });
 
-  // ../../node_modules/camunda-modeler-plugin-helpers/index.js
+  // node_modules/camunda-modeler-plugin-helpers/index.js
   var camunda_modeler_plugin_helpers_exports = {};
   __export(camunda_modeler_plugin_helpers_exports, {
     getModelerDirectory: () => getModelerDirectory,
@@ -2202,7 +2430,7 @@
     return window.getPluginsDirectory();
   }
   var init_camunda_modeler_plugin_helpers = __esm({
-    "../../node_modules/camunda-modeler-plugin-helpers/index.js"() {
+    "node_modules/camunda-modeler-plugin-helpers/index.js"() {
     }
   });
 

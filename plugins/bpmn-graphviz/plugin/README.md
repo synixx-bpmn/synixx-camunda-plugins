@@ -25,5 +25,8 @@ ablegen — dann nur in dieser Instanz aktiv. Kompatibel mit Camunda Modeler 5+.
 
 ## Lizenz
 
-MIT — Teil der Synixx-Werkzeugfamilie (SmartBPM). Entwickelt mit
-Unterstützung von Anthropic Claude (Co-Authored-By in der Historie).
+MIT für den Synixx-Code — Teil der Synixx-Werkzeugfamilie (SmartBPM).
+Enthält über viz.js 1.8.2 (MIT) **Graphviz 2.40.1** (Eclipse Public License 1.0,
+Quelltext: https://gitlab.com/graphviz/graphviz/-/tree/2.40.1) und **zlib**
+(zlib-Lizenz), siehe `NOTICE.md` und `LICENSES/`.
+Entwickelt mit Unterstützung von Anthropic Claude (Co-Authored-By in der Historie).

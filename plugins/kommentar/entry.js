@@ -19,8 +19,16 @@ require('../../lib/qs-cm-analyse-wrap.js');
 
 const OVERLAY_TYPE = 'qs-comment';
 
+// Als Element, nicht als HTML-Text (Audit R-87): diagram-js behält sonst im Overlay den
+// Text, und das Kontextpad von improved-canvas bricht am oberen Rand ab
+// („getBoundingClientRect is not a function“). Nebenbei kommt die Kennung nie als HTML an.
 function buildMarkerHtml(elementId) {
-    return `<div class="qs-comment-dot" data-qs-elid="${elementId}" title="Kommentar">!</div>`;
+    const d = document.createElement('div');
+    d.className = 'qs-comment-dot';
+    d.setAttribute('data-qs-elid', String(elementId));
+    d.title = 'Kommentar';
+    d.textContent = '!';
+    return d;
 }
 function getDocText(element) {
     try {
@@ -113,9 +121,7 @@ function CommentMarkers(eventBus, canvas, overlays, elementRegistry, injector) {
     let pillBtn = null;
     const markerByElement = new Map();
     let selection = null;
-    let keyboard = null;
     try { selection = injector.get('selection', false); } catch (e) { /* ignore */ }
-    try { keyboard = injector.get('keyboard', false); } catch (e) { /* ignore */ }
 
     function clearAllMarkers() {
         try { overlays.remove({ type: OVERLAY_TYPE }); } catch (e) { /* ignore */ }
@@ -230,7 +236,7 @@ function CommentMarkers(eventBus, canvas, overlays, elementRegistry, injector) {
     // weisen relative Pfade ab (resolveLocal → null). User kann file://-Pfade
     // direkt in den Kommentar schreiben — Electron erlaubt das.
     setMediaContext({
-        resolveLocal(rel) {
+        resolveLocal(_rel) {
             // Kein bpmn-Dir bekannt → relative Pfade nicht aufloesbar.
             // (Kann in einer naechsten Iteration ueber Modeler-Tab-Hooks
             //  erweitert werden.)
@@ -239,7 +245,7 @@ function CommentMarkers(eventBus, canvas, overlays, elementRegistry, injector) {
         openExternal(url) {
             try {
                 // Electron-Standard: window.open mit _blank → Default-Programm
-                window.open(url, '_blank', 'noopener');
+                window.open(url, '_blank', 'noopener,noreferrer');
             } catch (e) { /* ignore */ }
         },
     });

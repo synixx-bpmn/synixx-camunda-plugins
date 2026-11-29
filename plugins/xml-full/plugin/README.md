@@ -23,5 +23,6 @@ ablegen — dann nur in dieser Instanz aktiv. Kompatibel mit Camunda Modeler 5+.
 
 ## Lizenz
 
-MIT — Teil der Synixx-Werkzeugfamilie (SmartBPM). Entwickelt mit
-Unterstützung von Anthropic Claude (Co-Authored-By in der Historie).
+MIT für den Synixx-Code — Teil der Synixx-Werkzeugfamilie (SmartBPM).
+Enthaltene Drittkomponenten und ihre Lizenzen: `NOTICE.md` und `LICENSES/`.
+Entwickelt mit Unterstützung von Anthropic Claude (Co-Authored-By in der Historie).
