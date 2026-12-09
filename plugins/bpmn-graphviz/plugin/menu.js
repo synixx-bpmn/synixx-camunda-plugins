@@ -4,7 +4,7 @@
 // Menu entry of this plug-in in the Camunda Modeler "Plugins" menu: open the tool, switch it on/off.
 //
 // Eintrag dieses Plugins im Menü „Plugins“ des Camunda Modelers: Werkzeug öffnen, ein- und
-// ausschalten. ERZEUGT von scripts/build-cm-plugins.mjs aus scripts/cm-plugin-menu.vorlage.js
+// ausschalten, dazu der Verweis auf die Webseite von Synixx. ERZEUGT von scripts/build-cm-plugins.mjs aus scripts/cm-plugin-menu.vorlage.js
 // und der Tabelle PLUGINS in public/js/qs-cm-plugins.js — nicht von Hand ändern.
 //
 // Läuft im Hauptprozess des Modelers. Welche Plugins ausgeschaltet sind, steht in
@@ -19,6 +19,7 @@ const path = require('path');
 const ID = "bpmn-graphviz";
 const OEFFNEN = { label: "XML (Graph) öffnen", pill: "qs-cm-pill-graphviz" };
 const SCHLUESSEL = "synixx-plugins-aus";
+const WEBSEITE = 'https://www.synixx.de';
 
 function datei(app) {
     try { return path.join(app.getPath('userData'), 'synixx-plugins.json'); } catch (e) { return null; }
@@ -61,6 +62,10 @@ module.exports = function (app) {
             schreib(app, liste);
             uebertrage(app);
             try { app.emit('menu:update'); } catch (e) { /* Menü folgt beim nächsten Aufbau */ }
+        } },
+        // bleibt erreichbar, auch wenn das Plugin ausgeschaltet ist
+        { label: 'Über Synixx – www.synixx.de', action: function () {
+            try { require('electron').shell.openExternal(WEBSEITE); } catch (e) { /* außerhalb des Modelers */ }
         } },
     ];
 };

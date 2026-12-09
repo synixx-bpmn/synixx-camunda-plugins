@@ -325,12 +325,25 @@
                (wie v2-Studio: umrandete Bereiche mit farbiger \xDCberschrift,
                direkt untereinander). Spalte per .qs-col2-Tag. */
             .qs-cm-analyse-wrap[data-open="true"] .qs-cm-analyse-menu {
-                display: flex;
-                gap: 10px;
-                align-items: flex-start;
+                display: block;
                 width: max-content;
                 max-width: 92vw;
             }
+            .qs-cm-analyse-cols { display: flex; gap: 10px; align-items: flex-start; }
+            /* Synixx-Zeichen am Knopf und Fu\xDFzeile mit Verweis auf die Webseite (nur im Camunda Modeler) */
+            .qs-cm-logo { flex: 0 0 auto; display: block; }
+            .qs-cm-analyse-fuss {
+                display: flex; align-items: center; gap: 8px;
+                margin-top: 8px; padding: 8px 8px 4px;
+                border-top: 1px solid var(--qs-border-soft,#2d3138);
+                font-size: 0.78rem; color: var(--qs-text-dim,#cbd5e1);
+            }
+            .qs-cm-analyse-fuss b { font-weight: 700; color: var(--qs-text,#fff); }
+            .qs-cm-analyse-fuss a {
+                margin-left: auto; color: var(--qs-accent-strong,#2563eb);
+                text-decoration: none; font-weight: 600;
+            }
+            .qs-cm-analyse-fuss a:hover, .qs-cm-analyse-fuss a:focus-visible { text-decoration: underline; }
             .qs-cm-analyse-col {
                 display: flex; flex-direction: column; gap: 8px;
                 min-width: 210px;
@@ -436,6 +449,12 @@
           } catch {
           }
         }
+        const SYNIXX_URL = "https://www.synixx.de";
+        let _logoNr = 0;
+        function logoSvg(px) {
+          const id2 = "qs-cm-logo-m" + ++_logoNr;
+          return '<svg class="qs-cm-logo" width="' + px + '" height="' + px + '" viewBox="0 0 64 64" aria-hidden="true"><defs><mask id="' + id2 + '"><rect width="64" height="64" fill="white"/><circle cx="44" cy="32" r="14" fill="black"/></mask></defs><rect x="6" y="15" width="38" height="34" rx="9" fill="none" stroke="currentColor" stroke-width="6" mask="url(#' + id2 + ')"/><circle cx="44" cy="32" r="9.5" style="fill: var(--qs-logo-green, #16a34a)"/></svg>';
+        }
         function ensureWrap(bar) {
           let wrap2 = bar.querySelector(":scope > .qs-cm-analyse-wrap");
           if (wrap2) return wrap2;
@@ -450,7 +469,11 @@
           };
           const col1 = SECTIONS.filter((s) => (s.col || 1) === 1).map(secHtml).join("");
           const col2 = SECTIONS.filter((s) => s.col === 2).map(secHtml).join("");
-          wrap2.innerHTML = '<button type="button" class="qs-cm-pill qs-cm-pill-analyse" title="Synixx-Werkzeuge \u2014 orange = Pfadspur wird dargestellt"><span class="qs-cm-pill-icon"><span data-icon="sliders-vertical"></span></span><span class="qs-cm-pill-label">Synixx</span><span class="qs-cm-pill-caret">\u25BE</span></button><div class="qs-cm-analyse-menu" role="menu"><div class="qs-cm-analyse-col">' + col1 + '</div><div class="qs-cm-analyse-col">' + col2 + "</div></div>";
+          const imModeler = Array.isArray(
+            /** @type {any} */
+            window.plugins
+          );
+          wrap2.innerHTML = '<button type="button" class="qs-cm-pill qs-cm-pill-analyse" title="Synixx-Werkzeuge \u2014 orange = Pfadspur wird dargestellt"><span class="qs-cm-pill-icon">' + (imModeler ? logoSvg(16) : '<span data-icon="sliders-vertical"></span>') + '</span><span class="qs-cm-pill-label">Synixx</span><span class="qs-cm-pill-caret">\u25BE</span></button><div class="qs-cm-analyse-menu" role="menu"><div class="qs-cm-analyse-cols"><div class="qs-cm-analyse-col">' + col1 + '</div><div class="qs-cm-analyse-col">' + col2 + "</div></div>" + (imModeler ? '<div class="qs-cm-analyse-fuss">' + logoSvg(18) + '<span><b>Synixx</b> \xB7 Living BPMN</span><a href="' + SYNIXX_URL + '" target="_blank" rel="noopener" title="Webseite von Synixx im Browser \xF6ffnen">www.synixx.de</a></div>' : "") + "</div>";
           bar.appendChild(wrap2);
           try {
             const trail = wrap2.querySelector(".qs-cm-pill-trail") || document.querySelector(".qs-cm-pill-trail");
