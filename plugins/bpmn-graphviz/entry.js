@@ -26,6 +26,7 @@ const Viz = require('viz.js/viz-lite.js');
 require('../../lib/bpmn-comment-media.js');
 require('../../lib/bpmn-graphviz.js');
 require('../../lib/qs-cm-analyse-wrap.js');
+require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers
 
 // HTML-Escape fuer Fallback-SVG
 function _escHtml(s) {
@@ -58,7 +59,7 @@ function _tightenDot(dot) {
     // Falls generateDot die Attribute mal nicht setzt: nach `digraph ... {`
     // injizieren, damit das Spacing trotzdem greift.
     if (!/\bnodesep\s*=/.test(out) || !/\branksep\s*=/.test(out)) {
-        out = out.replace(/(digraph\s+[^\{]*\{)/, '$1\n  nodesep=' + QS_NODESEP + '; ranksep=' + QS_RANKSEP + ';');
+        out = out.replace(/(digraph\s+[^{]*\{)/, '$1\n  nodesep=' + QS_NODESEP + '; ranksep=' + QS_RANKSEP + ';');
     }
 
     // Cluster-Modus kompaktieren (nur wenn subgraph-Cluster vorhanden):
@@ -131,8 +132,8 @@ try { console.log('[qs-graphviz] viz.js v1.8.2 aktiv (CSP-konformer asm.js-Rende
 const { registerBpmnJSPlugin, registerPlatformBpmnJSPlugin, registerCloudBpmnJSPlugin } = require('camunda-modeler-plugin-helpers');
 
 // --- Toolbar-Pille (gemeinsam mit anderen CM-Plugins) ---
-// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js (Dedup 2026-08-17 —
-// vorher wortgleich in 7 Entries kopiert). Pfeil-Delegation statt Direktzuweisung:
+// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js.
+// Pfeil-Delegation statt Direktzuweisung:
 // robust gegen Lade-Reihenfolge innerhalb des Bundles.
 const getOrCreateQsToolbar = (canvas) => window.qsCmGetOrCreateToolbar(canvas);
 
@@ -168,8 +169,8 @@ function BpmnGraphvizPlugin(eventBus, canvas, injector) {
         pillBtn.type = 'button';
         pillBtn.className = 'qs-cm-pill qs-cm-pill-graphviz';
         pillBtn.setAttribute('aria-pressed', 'false');
-        pillBtn.title = 'BPMN-Strukturgraph (Graphviz) öffnen — Alt+Shift+G';
-        pillBtn.innerHTML = '<span class="qs-cm-pill-icon">📊</span><span class="qs-cm-pill-label">Graph</span>';
+        pillBtn.title = 'Struktur-Graph des Modells (Graphviz) — Alt+Umschalt+G';
+        pillBtn.innerHTML = '<span class="qs-cm-pill-icon"><span data-icon="network">📊</span></span><span class="qs-cm-pill-label">XML (Graph)</span>';
         pillBtn.addEventListener('click', togglePanel);
         bar.appendChild(pillBtn);
     }

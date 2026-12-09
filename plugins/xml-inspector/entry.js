@@ -18,6 +18,7 @@ const { registerBpmnJSPlugin, registerPlatformBpmnJSPlugin, registerCloudBpmnJSP
 // Shared media-helper (Highlighter + Popup-Styles + Pin-Stack-Z-Index).
 require('../../lib/bpmn-comment-media.js');
 require('../../lib/qs-cm-analyse-wrap.js');
+require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers
 
 const OVERLAY_TYPE = 'qs-xmli';
 
@@ -263,8 +264,8 @@ function openInspectorPopup(viewer, element, anchorRect) {
 }
 
 // --- Pill-Toolbar (gemeinsam mit anderen CM-Plugins) ---
-// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js (Dedup 2026-08-17 —
-// vorher wortgleich in 7 Entries kopiert). Pfeil-Delegation statt Direktzuweisung:
+// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js.
+// Pfeil-Delegation statt Direktzuweisung:
 // robust gegen Lade-Reihenfolge innerhalb des Bundles.
 const getOrCreateQsToolbar = (canvas) => window.qsCmGetOrCreateToolbar(canvas);
 
@@ -362,8 +363,8 @@ function XmlInspector(eventBus, canvas, overlays, elementRegistry, injector) {
         pillBtn.type = 'button';
         pillBtn.className = 'qs-cm-pill qs-cm-pill-xmli';
         pillBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
-        pillBtn.title = 'XML-Inspektor ein/aus (Alt+Shift+X)';
-        pillBtn.innerHTML = '<span class="qs-cm-pill-icon" style="color:#2563eb; font-weight:800;">C</span><span class="qs-cm-pill-label">XML</span>';
+        pillBtn.title = 'XML des angeklickten Elements anzeigen (an/aus) — Alt+Umschalt+X';
+        pillBtn.innerHTML = '<span class="qs-cm-pill-icon"><span data-icon="code">&lt;/&gt;</span></span><span class="qs-cm-pill-label">XML (Element)</span>';
         pillBtn.addEventListener('click', () => setEnabled(!enabled));
         bar.appendChild(pillBtn);
     }

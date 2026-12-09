@@ -11,4 +11,6 @@ module.exports = {
     name: 'Synixx: Kommentare',
     style: 'style.css',
     script: 'client.bundle.js',
+    // Eintrag im Menü „Plugins“ des Modelers: öffnen, ein- und ausschalten
+    menu: 'menu.js',
 };

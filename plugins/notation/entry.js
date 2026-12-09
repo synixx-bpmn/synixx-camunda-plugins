@@ -11,11 +11,12 @@
 require('../../lib/bpmn-comment-media.js');
 require('../../lib/bpmn-notation.js');
 require('../../lib/qs-cm-analyse-wrap.js');
+require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers
 
 const { registerBpmnJSPlugin, registerPlatformBpmnJSPlugin, registerCloudBpmnJSPlugin } = require('camunda-modeler-plugin-helpers');
 
-// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js (Dedup 2026-08-17 —
-// vorher wortgleich in 7 Entries kopiert). Pfeil-Delegation statt Direktzuweisung:
+// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js.
+// Pfeil-Delegation statt Direktzuweisung:
 // robust gegen Lade-Reihenfolge innerhalb des Bundles.
 const getOrCreateQsToolbar = (canvas) => window.qsCmGetOrCreateToolbar(canvas);
 
@@ -51,8 +52,8 @@ function NotationPlugin(eventBus, canvas, injector) {
         pillBtn.type = 'button';
         pillBtn.className = 'qs-cm-pill qs-cm-pill-notation';
         pillBtn.setAttribute('aria-pressed', 'false');
-        pillBtn.title = 'BPMN-Notationsübersicht — Alt+Shift+B';
-        pillBtn.innerHTML = '<span class="qs-cm-pill-icon">📖</span><span class="qs-cm-pill-label">BPMN</span>';
+        pillBtn.title = 'Nachschlagewerk zur BPMN-Notation — Alt+Umschalt+B';
+        pillBtn.innerHTML = '<span class="qs-cm-pill-icon"><span data-icon="book-open">📖</span></span><span class="qs-cm-pill-label">BPMN-Referenz</span>';
         pillBtn.addEventListener('click', togglePanel);
         bar.appendChild(pillBtn);
     }

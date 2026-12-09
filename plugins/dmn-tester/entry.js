@@ -16,6 +16,9 @@
 //     public/js/dmn-editor.bundle.js — keine dmn-js-Imports dort)
 
 const helpers = require('camunda-modeler-plugin-helpers');
+// Gemeinsame Tabelle der Synixx-Plugins und das Ein-/Ausschalten über das Plugins-Menü des Modelers
+require('../../lib/qs-cm-analyse-wrap.js');
+require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers
 const {
     registerDmnJSPlugin,
     registerCloudDmnJSPlugin,
@@ -78,7 +81,7 @@ function _findTabRoot(canvas) {
     } catch (e) { return null; }
 }
 
-// ---- Leaf-Input-Erkennung (analog Quixx-Admin _dmnLeafInputsA) ------------
+// ---- Leaf-Input-Erkennung (analog Quiz-Admin _dmnLeafInputsA) ------------
 // Sammelt die Eingabe-Felder fuer das Test-Panel:
 //   - explizite <inputData> (DRG-Wurzeln) zuerst (Reihenfolge gewinnt)
 //   - + alle Tabellen-Spalten, deren expression auf eine Variable zeigt, die
@@ -210,8 +213,8 @@ function _installPill(state) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'qs-dmn-pill';
-    btn.innerHTML = '🧪 Test';
-    btn.title = 'DMN-Test-Panel öffnen/schließen';
+    btn.innerHTML = '🧪 Tabellentest';
+    btn.title = 'Tabellentest: Eingaben setzen und die Entscheidung auswerten (öffnen/schließen)';
     btn.setAttribute('aria-pressed', 'false');
     btn.addEventListener('click', () => { _togglePanel(state); });
     pills.appendChild(btn);
@@ -410,7 +413,7 @@ function _ensureHighlightStyles() {
     document.head.appendChild(s);
 }
 function _cssEsc(s) {
-    return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/(["\\\.\#\:])/g, '\\$1');
+    return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/(["\\.#:])/g, '\\$1');
 }
 function _clearHighlightMarkers() {
     document.querySelectorAll('.qs-dmn-dec-matched, .qs-dmn-dec-nomatch, .qs-dmn-matched-row').forEach((el) => {

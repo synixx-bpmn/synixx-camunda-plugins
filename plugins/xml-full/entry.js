@@ -16,11 +16,12 @@
 require('../../lib/bpmn-comment-media.js');
 require('../../lib/bpmn-xml-full.js');
 require('../../lib/qs-cm-analyse-wrap.js');
+require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers
 
 const { registerBpmnJSPlugin, registerPlatformBpmnJSPlugin, registerCloudBpmnJSPlugin } = require('camunda-modeler-plugin-helpers');
 
-// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js (Dedup 2026-08-17 —
-// vorher wortgleich in 7 Entries kopiert). Pfeil-Delegation statt Direktzuweisung:
+// Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js.
+// Pfeil-Delegation statt Direktzuweisung:
 // robust gegen Lade-Reihenfolge innerhalb des Bundles.
 const getOrCreateQsToolbar = (canvas) => window.qsCmGetOrCreateToolbar(canvas);
 
@@ -56,8 +57,8 @@ function XmlFullPlugin(eventBus, canvas, injector) {
         pillBtn.type = 'button';
         pillBtn.className = 'qs-cm-pill qs-cm-pill-xmlfull';
         pillBtn.setAttribute('aria-pressed', 'false');
-        pillBtn.title = 'BPMN-XML-Vollansicht öffnen — Alt+Shift+M';
-        pillBtn.innerHTML = '<span class="qs-cm-pill-icon">📄</span><span class="qs-cm-pill-label">XML</span>';
+        pillBtn.title = 'Gesamtes BPMN-XML anzeigen — Alt+Umschalt+M';
+        pillBtn.innerHTML = '<span class="qs-cm-pill-icon"><span data-icon="file-code">📄</span></span><span class="qs-cm-pill-label">XML (Gesamt)</span>';
         pillBtn.addEventListener('click', togglePanel);
         bar.appendChild(pillBtn);
     }

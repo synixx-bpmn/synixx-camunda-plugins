@@ -4,6 +4,12 @@
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
+    get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
+  }) : x)(function(x) {
+    if (typeof require !== "undefined") return require.apply(this, arguments);
+    throw Error('Dynamic require of "' + x + '" is not supported');
+  });
   var __esm = (fn, res, err) => function __init() {
     if (err) throw err[0];
     try {
@@ -12,7 +18,7 @@
       throw err = [e], e;
     }
   };
-  var __commonJS = (cb, mod) => function __require() {
+  var __commonJS = (cb, mod) => function __require2() {
     try {
       return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
     } catch (e) {
@@ -33,349 +39,16 @@
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // lib/bpmn-comment-media.js
-  var require_bpmn_comment_media = __commonJS({
-    "lib/bpmn-comment-media.js"(exports, module) {
+  // lib/bpmn-comment-media-stile.js
+  var require_bpmn_comment_media_stile = __commonJS({
+    "lib/bpmn-comment-media-stile.js"(exports, module) {
+      "use strict";
       (function(root, factory) {
         const api = factory();
         if (typeof module === "object" && module.exports) module.exports = api;
-        if (typeof root !== "undefined") root.qsCommentMedia = api;
+        if (typeof root !== "undefined") root.qsCommentMediaStile = api;
       })(typeof window !== "undefined" ? window : globalThis, function() {
         "use strict";
-        function parseTokens(rawText) {
-          const tokens = [];
-          if (!rawText) return tokens;
-          const re = /(!?)\[([^\]]+)\]\(([^)\s]+)\)/g;
-          let lastIdx = 0;
-          let m;
-          while ((m = re.exec(rawText)) !== null) {
-            if (m.index > lastIdx) tokens.push({ kind: "text", text: rawText.slice(lastIdx, m.index) });
-            const isInline = m[1] === "!";
-            tokens.push({ kind: isInline ? "inline" : "link", label: m[2], url: m[3] });
-            lastIdx = re.lastIndex;
-          }
-          if (lastIdx < rawText.length) tokens.push({ kind: "text", text: rawText.slice(lastIdx) });
-          return tokens;
-        }
-        const RX_IMG = /\.(png|jpe?g|gif|webp|svg)(\?|#|$)/i;
-        const RX_VID = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
-        const RX_AUD = /\.(mp3|wav|ogg|m4a)(\?|#|$)/i;
-        const RX_PDF = /\.pdf(\?|#|$)/i;
-        const RX_XML = /\.(xml|bpmn|dmn|xsd|wsdl|xhtml|html?)(\?|#|$)/i;
-        const RX_TXT = /\.(json|ya?ml|md|txt|log|csv|tsv|sh|bash|zsh|py|js|mjs|cjs|ts|tsx|jsx|css|scss|less|feel|toml|ini|conf|properties)(\?|#|$)/i;
-        const RX_YT = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/i;
-        const RX_VIMEO = /vimeo\.com\/(?:video\/)?(\d+)/i;
-        const SAFE_PROTO = /^(https?|file):/i;
-        const HAS_PROTO = /^[a-z][a-z0-9+.-]*:/i;
-        function classify(url) {
-          if (!url) return "other";
-          const yt = url.match(RX_YT);
-          if (yt) return "youtube";
-          const vm = url.match(RX_VIMEO);
-          if (vm) return "vimeo";
-          if (RX_IMG.test(url)) return "image";
-          if (RX_VID.test(url)) return "video";
-          if (RX_AUD.test(url)) return "audio";
-          if (RX_PDF.test(url)) return "pdf";
-          if (RX_XML.test(url)) return "xml";
-          if (RX_TXT.test(url)) return "text";
-          if (/^https?:/i.test(url)) return "website";
-          return "other";
-        }
-        function isModelRef(url) {
-          return !!url && !isAbsoluteUrl(String(url).trim()) && /\.(bpmn|dmn)(\?|#|$)/i.test(String(url).trim());
-        }
-        function youtubeId(url) {
-          const m = url.match(RX_YT);
-          return m && m[1];
-        }
-        function vimeoId(url) {
-          const m = url.match(RX_VIMEO);
-          return m && m[1];
-        }
-        function isAbsoluteUrl(url) {
-          return HAS_PROTO.test(url);
-        }
-        function isSafeUrl(url) {
-          if (!isAbsoluteUrl(url)) return true;
-          return SAFE_PROTO.test(url);
-        }
-        function resolveUrl(url, resolveLocal) {
-          if (!url) return null;
-          if (!isSafeUrl(url)) return null;
-          if (isAbsoluteUrl(url)) return url;
-          try {
-            return resolveLocal && resolveLocal(url) || null;
-          } catch (e) {
-            return null;
-          }
-        }
-        function allowList() {
-          try {
-            const a = typeof window !== "undefined" && window.SYNIXX_MEDIA_ALLOW;
-            return Array.isArray(a) ? a.filter((x) => typeof x === "string") : [];
-          } catch (e) {
-            return [];
-          }
-        }
-        function originMatches(u, entry) {
-          const m = /^(https?):\/\/(\*\.)?([^/:]+|\[[^\]]+\])(?::(\d+))?$/i.exec(String(entry).trim());
-          if (!m) return false;
-          if (u.protocol !== m[1].toLowerCase() + ":") return false;
-          const port = m[4] || "";
-          if ((u.port || "") !== (port === (m[1].toLowerCase() === "https" ? "443" : "80") ? "" : port)) return false;
-          const host = u.hostname.toLowerCase(), want = m[3].toLowerCase();
-          return m[2] ? host.length > want.length + 1 && host.endsWith("." + want) : host === want;
-        }
-        function isExternal(url) {
-          let u;
-          try {
-            u = new URL(url, typeof location !== "undefined" && location.href || void 0);
-          } catch (e) {
-            return true;
-          }
-          if (u.protocol === "file:") return false;
-          if (u.protocol !== "http:" && u.protocol !== "https:") return true;
-          try {
-            if (typeof location !== "undefined" && u.origin === location.origin) return false;
-          } catch (e) {
-          }
-          return !allowList().some((e) => originMatches(u, e));
-        }
-        function foreignHttp(url) {
-          let u;
-          try {
-            u = new URL(url, typeof location !== "undefined" && location.href || void 0);
-          } catch (e) {
-            return true;
-          }
-          if (u.protocol !== "http:" && u.protocol !== "https:") return false;
-          try {
-            return typeof location === "undefined" || u.origin !== location.origin;
-          } catch (e) {
-            return true;
-          }
-        }
-        const EXT_KIND = { image: "Bild", video: "Video", audio: "Audio", pdf: "PDF", website: "Webseite", xml: "Datei", text: "Datei" };
-        function externalHtml(url, type) {
-          let host = "";
-          try {
-            host = new URL(url).host;
-          } catch (e) {
-          }
-          const kind = EXT_KIND[type] || "Inhalt";
-          return `<div class="qs-comment-ext" data-qs-ext="1"><a class="qs-comment-ext-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Externer Inhalt \u2013 \xF6ffnen</a><div class="qs-comment-ext-url">${esc(url)}</div><div class="qs-comment-ext-hint">${esc(kind)}${host ? " von " + esc(host) : ""} wird nicht automatisch geladen.</div></div>`;
-        }
-        function linkPreviewOn() {
-          try {
-            return typeof window !== "undefined" && window.SYNIXX_LINK_PREVIEW === true;
-          } catch (e) {
-            return false;
-          }
-        }
-        function cardHtml(url, type) {
-          return `<div class="qs-comment-card" data-qs-card="${esc(url)}" data-qs-card-type="${esc(type || "")}"><div class="qs-comment-card-load">Vorschau wird geladen \u2026</div><a class="qs-comment-card-open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Im neuen Tab \xF6ffnen</a></div>`;
-        }
-        function fillCard(el, d) {
-          const url = el.getAttribute("data-qs-card") || "";
-          el.innerHTML = "";
-          if (!d || !d.ok) {
-            el.classList.add("qs-comment-card-err");
-            el.innerHTML = externalHtml(url, el.getAttribute("data-qs-card-type") || "website") + (d && d.error ? `<div class="qs-comment-ext-hint">Keine Vorschau: ${esc(d.error)}</div>` : "");
-            return;
-          }
-          el.classList.add("qs-comment-card-" + (d.kind || "page"));
-          if (d.image) {
-            const img = document.createElement("img");
-            img.className = "qs-comment-card-img";
-            img.alt = "";
-            img.loading = "lazy";
-            img.src = "/api/link-preview/image/" + encodeURIComponent(d.image);
-            img.onerror = () => {
-              img.remove();
-            };
-            el.appendChild(img);
-          }
-          const txt = document.createElement("div");
-          txt.className = "qs-comment-card-txt";
-          const t = document.createElement("div");
-          t.className = "qs-comment-card-title";
-          t.textContent = d.title || d.host || url;
-          txt.appendChild(t);
-          if (d.description) {
-            const s = document.createElement("div");
-            s.className = "qs-comment-card-desc";
-            s.textContent = d.description;
-            txt.appendChild(s);
-          }
-          const h = document.createElement("div");
-          h.className = "qs-comment-card-host";
-          h.textContent = [d.siteName, d.host].filter(Boolean).filter((v, i, a2) => a2.indexOf(v) === i).join(" \xB7 ");
-          txt.appendChild(h);
-          const a = document.createElement("a");
-          a.className = "qs-comment-card-open";
-          a.href = url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = "Im neuen Tab \xF6ffnen";
-          txt.appendChild(a);
-          el.appendChild(txt);
-        }
-        const _cardCache = /* @__PURE__ */ new Map();
-        function hydrateCards(root) {
-          if (!root || !root.querySelectorAll) return;
-          root.querySelectorAll(".qs-comment-card[data-qs-card]").forEach((el) => {
-            if (el.__qsCard) return;
-            el.__qsCard = true;
-            const url = el.getAttribute("data-qs-card");
-            let p = _cardCache.get(url);
-            if (!p) {
-              p = fetch("/api/link-preview?url=" + encodeURIComponent(url), { cache: "no-store" }).then((r) => r.json().catch(() => ({ ok: false, error: "Fehler " + r.status }))).catch(() => ({ ok: false, error: "Synixx ist nicht erreichbar." }));
-              _cardCache.set(url, p);
-              p.then((d) => {
-                if (!d || !d.ok) setTimeout(() => _cardCache.delete(url), 3e4);
-              });
-            }
-            p.then((d) => fillCard(el, d));
-          });
-        }
-        function openUrl(url, ctx) {
-          if (!url) return;
-          if (ctx && typeof ctx.openExternal === "function") {
-            ctx.openExternal(url);
-            return;
-          }
-          try {
-            window.open(url, "_blank", "noopener,noreferrer");
-          } catch (e) {
-          }
-        }
-        function sameOriginUrl(u) {
-          try {
-            return new URL(u, location.href).origin === location.origin;
-          } catch (e) {
-            return true;
-          }
-        }
-        function esc(s) {
-          return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        }
-        function highlightXml(text) {
-          let s = esc(text);
-          s = s.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="qs-tx-comment">$1</span>');
-          s = s.replace(/(&lt;!\[CDATA\[[\s\S]*?\]\]&gt;)/g, '<span class="qs-tx-cdata">$1</span>');
-          s = s.replace(/(&lt;\?[\s\S]*?\?&gt;)/g, '<span class="qs-tx-pi">$1</span>');
-          s = s.replace(/(&lt;!DOCTYPE[\s\S]*?&gt;)/g, '<span class="qs-tx-pi">$1</span>');
-          s = s.replace(
-            /(&lt;\/?)([a-zA-Z_][\w:.-]*)((?:\s+[\w:.-]+(?:=&quot;[^&]*?&quot;|=&#39;[^&]*?&#39;)?)*)\s*(\/?&gt;)/g,
-            function(_m, open, tag, attrs, close) {
-              const attrsHtml = attrs.replace(
-                /([\w:.-]+)(=)(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g,
-                '<span class="qs-tx-attr">$1</span><span class="qs-tx-eq">$2</span><span class="qs-tx-val">$3</span>'
-              ).replace(
-                /(\s)([\w:.-]+)(?=\s|$)/g,
-                // boolean-style attribute (no value)
-                '$1<span class="qs-tx-attr">$2</span>'
-              );
-              return `<span class="qs-tx-bracket">${open}</span><span class="qs-tx-tag">${tag}</span>${attrsHtml}<span class="qs-tx-bracket">${close}</span>`;
-            }
-          );
-          return s;
-        }
-        function buildPreviewHtml(url, type) {
-          const safe = esc(url);
-          if (type !== "youtube" && type !== "vimeo" && type !== "other" && isExternal(url)) {
-            return linkPreviewOn() && /^https?:/i.test(url) ? cardHtml(url, type) : externalHtml(url, type);
-          }
-          if ((type === "xml" || type === "text") && foreignHttp(url)) return externalHtml(url, type);
-          switch (type) {
-            case "image":
-              return `<img src="${safe}" alt="" style="max-width:100%; max-height:340px; display:block; border-radius:4px;" />`;
-            case "video":
-              return `<video src="${safe}" controls preload="metadata" style="max-width:100%; max-height:340px; display:block; border-radius:4px;"></video>`;
-            case "audio":
-              return `<audio src="${safe}" controls preload="metadata" style="width:100%;"></audio>`;
-            case "pdf":
-              return `<embed src="${safe}" type="application/pdf" style="width:520px; height:340px; border-radius:4px; border:1px solid #444;" />`;
-            case "youtube": {
-              const id = youtubeId(url);
-              if (!id) return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>`;
-              return `<iframe src="https://www.youtube.com/embed/${esc(id)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:520px; height:300px; border:0; border-radius:4px;"></iframe>`;
-            }
-            case "vimeo": {
-              const id = vimeoId(url);
-              if (!id) return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>`;
-              return `<iframe src="https://player.vimeo.com/video/${esc(id)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="width:520px; height:300px; border:0; border-radius:4px;"></iframe>`;
-            }
-            case "website":
-              return `<iframe src="${safe}" sandbox="${sameOriginUrl(url) ? "" : "allow-scripts allow-same-origin allow-forms"}" style="width:520px; height:340px; border:0; border-radius:4px; background:#fff;"></iframe><div style="margin-top:6px; font-size:11px; color:#999;">Hinweis: manche Websites blockieren das Einbetten \u2014 dann Klick zum \xD6ffnen.</div>`;
-            case "xml":
-            case "text":
-              return `<div class="qs-comment-text-preview" data-qs-fetch="${safe}" data-qs-text-type="${esc(type)}"><div class="qs-comment-text-loading">\u23F3 wird geladen\u2026</div></div>`;
-            default:
-              return `<a href="${safe}" target="_blank" rel="noopener noreferrer" style="color:#9be7ff;">${safe}</a>`;
-          }
-        }
-        const TEXT_MAX_BYTES = 256 * 1024;
-        function hydrateFetchPreviews(root) {
-          if (!root || !root.querySelectorAll) return;
-          hydrateCards(root);
-          const placeholders = root.querySelectorAll(".qs-comment-text-preview[data-qs-fetch]");
-          for (const ph of placeholders) {
-            if (ph.__qsHydrated) continue;
-            ph.__qsHydrated = true;
-            const url = ph.getAttribute("data-qs-fetch");
-            const ttype = ph.getAttribute("data-qs-text-type") || "text";
-            fetch(url, { cache: "no-store" }).then((r) => {
-              if (!r.ok) throw new Error("HTTP " + r.status);
-              return r.text();
-            }).then((text) => {
-              let body = text;
-              let truncated = false;
-              if (body.length > TEXT_MAX_BYTES) {
-                body = body.slice(0, TEXT_MAX_BYTES);
-                truncated = true;
-              }
-              const html = ttype === "xml" ? highlightXml(body) : esc(body);
-              const note = truncated ? `<div class="qs-comment-text-trunc">\u2026 (Datei groesser als ${Math.round(TEXT_MAX_BYTES / 1024)} KB, gekuerzt)</div>` : "";
-              ph.innerHTML = `<pre class="qs-comment-text-pre"><code>${html}</code></pre>${note}`;
-            }).catch((err) => {
-              ph.innerHTML = `<div class="qs-comment-text-error">Laden fehlgeschlagen: ${esc(err.message)}</div>`;
-            });
-          }
-        }
-        function renderToHtml(rawText, ctx) {
-          ctx = ctx || {};
-          const tokens = parseTokens(rawText || "");
-          if (tokens.length === 0) return "";
-          const out = [];
-          for (const t of tokens) {
-            if (t.kind === "text") {
-              out.push(esc(t.text).replace(/\n/g, "<br>"));
-            } else if (t.kind === "link" || t.kind === "inline") {
-              const resolved = resolveUrl(t.url, ctx.resolveLocal);
-              if (!resolved) {
-                out.push(`<span class="qs-comment-link qs-comment-link-blocked" title="Blockierte URL">${esc(t.label || t.url)}</span>`);
-                continue;
-              }
-              if (isModelRef(t.url) && typeof ctx.openModel === "function") {
-                const rel = String(t.url).trim().replace(/^\/+/, "");
-                out.push(`<a class="qs-comment-link qs-comment-model" data-qs-model="${esc(rel)}" href="#" title="Modell ansehen: ${esc(rel)}">${esc(t.label || rel.split("/").pop())}</a>`);
-                continue;
-              }
-              const type = classify(resolved);
-              const dataAttrs = `data-qs-url="${esc(resolved)}" data-qs-type="${esc(type)}" data-qs-orig="${esc(t.url)}"`;
-              if (t.kind === "link") {
-                out.push(`<a class="qs-comment-link" ${dataAttrs} href="${esc(resolved)}" target="_blank" rel="noopener noreferrer">${esc(t.label)}</a>`);
-              } else {
-                out.push(
-                  `<div class="qs-comment-inline" ${dataAttrs}><div class="qs-comment-inline-actions"><button class="qs-cm-popup-btn" data-qs-act="pin" title="In Pin-Fenster fixieren">\u{1F4CC}</button><button class="qs-cm-popup-btn" data-qs-act="open" title="Im Browser \xF6ffnen">\u2197</button></div><div class="qs-comment-inline-preview">${buildPreviewHtml(resolved, type)}</div>` + (t.label ? `<div class="qs-comment-inline-caption">${esc(t.label)}</div>` : "") + `</div>`
-                );
-              }
-            }
-          }
-          return out.join("");
-        }
         const STYLE_ID = "qs-comment-media-style";
         function ensureStyles() {
           if (typeof document === "undefined" || !document.head) return;
@@ -405,7 +78,7 @@
                 color: var(--qs-text, #e6e8eb); overflow-wrap: anywhere; word-break: break-all;
             }
             .qs-comment-ext-hint { margin-top: 3px; font-size: 11px; color: var(--qs-text-mute, #aaa); }
-            /* Link-Vorschau (2026-11-26): Karte mit Bild, Titel, Beschreibung, Domain. */
+            /* Link-Vorschau: Karte mit Bild, Titel, Beschreibung, Domain. */
             .qs-comment-card {
                 display: flex; flex-direction: column; max-width: 520px; border-radius: 8px; overflow: hidden;
                 border: 1px solid var(--qs-border, #3a4150); background: var(--qs-panel-2, transparent);
@@ -595,10 +268,360 @@
         `;
           document.head.appendChild(s);
         }
+        return { STYLE_ID, ensureStyles };
+      });
+    }
+  });
+
+  // lib/bpmn-comment-media.js
+  var require_bpmn_comment_media = __commonJS({
+    "lib/bpmn-comment-media.js"(exports, module) {
+      "use strict";
+      (function(root, factory) {
+        const api = factory();
+        if (typeof module === "object" && module.exports) module.exports = api;
+        if (typeof root !== "undefined") root.qsCommentMedia = api;
+      })(typeof window !== "undefined" ? window : globalThis, function() {
+        "use strict";
+        function parseTokens(rawText) {
+          const tokens = [];
+          if (!rawText) return tokens;
+          const re = /(!?)\[([^\]]+)\]\(([^)\s]+)\)/g;
+          let lastIdx = 0;
+          let m;
+          while ((m = re.exec(rawText)) !== null) {
+            if (m.index > lastIdx) tokens.push({ kind: "text", text: rawText.slice(lastIdx, m.index) });
+            const isInline = m[1] === "!";
+            tokens.push({ kind: isInline ? "inline" : "link", label: m[2], url: m[3] });
+            lastIdx = re.lastIndex;
+          }
+          if (lastIdx < rawText.length) tokens.push({ kind: "text", text: rawText.slice(lastIdx) });
+          return tokens;
+        }
+        const RX_IMG = /\.(png|jpe?g|gif|webp|svg)(\?|#|$)/i;
+        const RX_VID = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+        const RX_AUD = /\.(mp3|wav|ogg|m4a)(\?|#|$)/i;
+        const RX_PDF = /\.pdf(\?|#|$)/i;
+        const RX_XML = /\.(xml|bpmn|dmn|xsd|wsdl|xhtml|html?)(\?|#|$)/i;
+        const RX_TXT = /\.(json|ya?ml|md|txt|log|csv|tsv|sh|bash|zsh|py|js|mjs|cjs|ts|tsx|jsx|css|scss|less|feel|toml|ini|conf|properties)(\?|#|$)/i;
+        const RX_YT = /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{6,})/i;
+        const RX_VIMEO = /vimeo\.com\/(?:video\/)?(\d+)/i;
+        const SAFE_PROTO = /^(https?|file):/i;
+        const HAS_PROTO = /^[a-z][a-z0-9+.-]*:/i;
+        function classify(url) {
+          if (!url) return "other";
+          const yt = url.match(RX_YT);
+          if (yt) return "youtube";
+          const vm = url.match(RX_VIMEO);
+          if (vm) return "vimeo";
+          if (RX_IMG.test(url)) return "image";
+          if (RX_VID.test(url)) return "video";
+          if (RX_AUD.test(url)) return "audio";
+          if (RX_PDF.test(url)) return "pdf";
+          if (RX_XML.test(url)) return "xml";
+          if (RX_TXT.test(url)) return "text";
+          if (/^https?:/i.test(url)) return "website";
+          return "other";
+        }
+        function isModelRef(url) {
+          return !!url && !isAbsoluteUrl(String(url).trim()) && /\.(bpmn|dmn)(\?|#|$)/i.test(String(url).trim());
+        }
+        function youtubeId(url) {
+          const m = url.match(RX_YT);
+          return m && m[1];
+        }
+        function vimeoId(url) {
+          const m = url.match(RX_VIMEO);
+          return m && m[1];
+        }
+        function isAbsoluteUrl(url) {
+          return HAS_PROTO.test(url);
+        }
+        function isSafeUrl(url) {
+          if (!isAbsoluteUrl(url)) return true;
+          return SAFE_PROTO.test(url);
+        }
+        function resolveUrl(url, resolveLocal) {
+          if (!url) return null;
+          if (!isSafeUrl(url)) return null;
+          if (isAbsoluteUrl(url)) return url;
+          try {
+            return resolveLocal && resolveLocal(url) || null;
+          } catch {
+            return null;
+          }
+        }
+        function allowList() {
+          try {
+            const a = typeof window !== "undefined" && window.SYNIXX_MEDIA_ALLOW;
+            return Array.isArray(a) ? a.filter((x) => typeof x === "string") : [];
+          } catch {
+            return [];
+          }
+        }
+        function originMatches(u, entry) {
+          const m = /^(https?):\/\/(\*\.)?([^/:]+|\[[^\]]+\])(?::(\d+))?$/i.exec(String(entry).trim());
+          if (!m) return false;
+          if (u.protocol !== m[1].toLowerCase() + ":") return false;
+          const port = m[4] || "";
+          if ((u.port || "") !== (port === (m[1].toLowerCase() === "https" ? "443" : "80") ? "" : port)) return false;
+          const host = u.hostname.toLowerCase(), want = m[3].toLowerCase();
+          return m[2] ? host.length > want.length + 1 && host.endsWith("." + want) : host === want;
+        }
+        function isExternal(url) {
+          let u;
+          try {
+            u = new URL(url, typeof location !== "undefined" && location.href || void 0);
+          } catch {
+            return true;
+          }
+          if (u.protocol === "file:") return false;
+          if (u.protocol !== "http:" && u.protocol !== "https:") return true;
+          try {
+            if (typeof location !== "undefined" && u.origin === location.origin) return false;
+          } catch {
+          }
+          return !allowList().some((e) => originMatches(u, e));
+        }
+        function foreignHttp(url) {
+          let u;
+          try {
+            u = new URL(url, typeof location !== "undefined" && location.href || void 0);
+          } catch {
+            return true;
+          }
+          if (u.protocol !== "http:" && u.protocol !== "https:") return false;
+          try {
+            return typeof location === "undefined" || u.origin !== location.origin;
+          } catch {
+            return true;
+          }
+        }
+        const EXT_KIND = { image: "Bild", video: "Video", audio: "Audio", pdf: "PDF", website: "Webseite", xml: "Datei", text: "Datei" };
+        function externalHtml(url, type) {
+          let host = "";
+          try {
+            host = new URL(url).host;
+          } catch {
+          }
+          const kind = EXT_KIND[type] || "Inhalt";
+          return `<div class="qs-comment-ext" data-qs-ext="1"><a class="qs-comment-ext-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Externer Inhalt \u2013 \xF6ffnen</a><div class="qs-comment-ext-url">${esc(url)}</div><div class="qs-comment-ext-hint">${esc(kind)}${host ? " von " + esc(host) : ""} wird nicht automatisch geladen.</div></div>`;
+        }
+        function linkPreviewOn() {
+          try {
+            return typeof window !== "undefined" && window.SYNIXX_LINK_PREVIEW === true;
+          } catch {
+            return false;
+          }
+        }
+        function cardHtml(url, type) {
+          return `<div class="qs-comment-card" data-qs-card="${esc(url)}" data-qs-card-type="${esc(type || "")}"><div class="qs-comment-card-load">Vorschau wird geladen \u2026</div><a class="qs-comment-card-open" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Im neuen Tab \xF6ffnen</a></div>`;
+        }
+        function fillCard(el, d) {
+          const url = el.getAttribute("data-qs-card") || "";
+          el.innerHTML = "";
+          if (!d || !d.ok) {
+            el.classList.add("qs-comment-card-err");
+            el.innerHTML = externalHtml(url, el.getAttribute("data-qs-card-type") || "website") + (d && d.error ? `<div class="qs-comment-ext-hint">Keine Vorschau: ${esc(d.error)}</div>` : "");
+            return;
+          }
+          el.classList.add("qs-comment-card-" + (d.kind || "page"));
+          if (d.image) {
+            const img = document.createElement("img");
+            img.className = "qs-comment-card-img";
+            img.alt = "";
+            img.loading = "lazy";
+            img.src = "/api/link-preview/image/" + encodeURIComponent(d.image);
+            img.onerror = () => {
+              img.remove();
+            };
+            el.appendChild(img);
+          }
+          const txt = document.createElement("div");
+          txt.className = "qs-comment-card-txt";
+          const t = document.createElement("div");
+          t.className = "qs-comment-card-title";
+          t.textContent = d.title || d.host || url;
+          txt.appendChild(t);
+          if (d.description) {
+            const s = document.createElement("div");
+            s.className = "qs-comment-card-desc";
+            s.textContent = d.description;
+            txt.appendChild(s);
+          }
+          const h = document.createElement("div");
+          h.className = "qs-comment-card-host";
+          h.textContent = [d.siteName, d.host].filter(Boolean).filter((v, i, a2) => a2.indexOf(v) === i).join(" \xB7 ");
+          txt.appendChild(h);
+          const a = document.createElement("a");
+          a.className = "qs-comment-card-open";
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Im neuen Tab \xF6ffnen";
+          txt.appendChild(a);
+          el.appendChild(txt);
+        }
+        const _cardCache = /* @__PURE__ */ new Map();
+        function hydrateCards(root) {
+          if (!root || !root.querySelectorAll) return;
+          root.querySelectorAll(".qs-comment-card[data-qs-card]").forEach((el) => {
+            if (el.__qsCard) return;
+            el.__qsCard = true;
+            const url = el.getAttribute("data-qs-card");
+            let p = _cardCache.get(url);
+            if (!p) {
+              p = fetch("/api/link-preview?url=" + encodeURIComponent(url), { cache: "no-store" }).then((r) => r.json().catch(() => ({ ok: false, error: "Fehler " + r.status }))).catch(() => ({ ok: false, error: "Synixx ist nicht erreichbar." }));
+              _cardCache.set(url, p);
+              p.then((d) => {
+                if (!d || !d.ok) setTimeout(() => _cardCache.delete(url), 3e4);
+              });
+            }
+            p.then((d) => fillCard(el, d));
+          });
+        }
+        function openUrl(url, ctx) {
+          if (!url) return;
+          if (ctx && typeof ctx.openExternal === "function") {
+            ctx.openExternal(url);
+            return;
+          }
+          try {
+            window.open(url, "_blank", "noopener,noreferrer");
+          } catch {
+          }
+        }
+        function sameOriginUrl(u) {
+          try {
+            return new URL(u, location.href).origin === location.origin;
+          } catch {
+            return true;
+          }
+        }
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+        function highlightXml(text) {
+          let s = esc(text);
+          s = s.replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="qs-tx-comment">$1</span>');
+          s = s.replace(/(&lt;!\[CDATA\[[\s\S]*?\]\]&gt;)/g, '<span class="qs-tx-cdata">$1</span>');
+          s = s.replace(/(&lt;\?[\s\S]*?\?&gt;)/g, '<span class="qs-tx-pi">$1</span>');
+          s = s.replace(/(&lt;!DOCTYPE[\s\S]*?&gt;)/g, '<span class="qs-tx-pi">$1</span>');
+          s = s.replace(
+            /(&lt;\/?)([a-zA-Z_][\w:.-]*)((?:\s+[\w:.-]+(?:=&quot;[^&]*?&quot;|=&#39;[^&]*?&#39;)?)*)\s*(\/?&gt;)/g,
+            function(_m, open, tag, attrs, close) {
+              const attrsHtml = attrs.replace(
+                /([\w:.-]+)(=)(&quot;[^&]*?&quot;|&#39;[^&]*?&#39;)/g,
+                '<span class="qs-tx-attr">$1</span><span class="qs-tx-eq">$2</span><span class="qs-tx-val">$3</span>'
+              ).replace(
+                /(\s)([\w:.-]+)(?=\s|$)/g,
+                // boolean-style attribute (no value)
+                '$1<span class="qs-tx-attr">$2</span>'
+              );
+              return `<span class="qs-tx-bracket">${open}</span><span class="qs-tx-tag">${tag}</span>${attrsHtml}<span class="qs-tx-bracket">${close}</span>`;
+            }
+          );
+          return s;
+        }
+        function buildPreviewHtml(url, type) {
+          const safe = esc(url);
+          if (type !== "youtube" && type !== "vimeo" && type !== "other" && isExternal(url)) {
+            return linkPreviewOn() && /^https?:/i.test(url) ? cardHtml(url, type) : externalHtml(url, type);
+          }
+          if ((type === "xml" || type === "text") && foreignHttp(url)) return externalHtml(url, type);
+          switch (type) {
+            case "image":
+              return `<img src="${safe}" alt="" style="max-width:100%; max-height:340px; display:block; border-radius:4px;" />`;
+            case "video":
+              return `<video src="${safe}" controls preload="metadata" style="max-width:100%; max-height:340px; display:block; border-radius:4px;"></video>`;
+            case "audio":
+              return `<audio src="${safe}" controls preload="metadata" style="width:100%;"></audio>`;
+            case "pdf":
+              return `<embed src="${safe}" type="application/pdf" style="width:520px; height:340px; border-radius:4px; border:1px solid #444;" />`;
+            case "youtube": {
+              const id = youtubeId(url);
+              if (!id) return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>`;
+              return `<iframe src="https://www.youtube.com/embed/${esc(id)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:520px; height:300px; border:0; border-radius:4px;"></iframe>`;
+            }
+            case "vimeo": {
+              const id = vimeoId(url);
+              if (!id) return `<a href="${safe}" target="_blank" rel="noopener noreferrer">${safe}</a>`;
+              return `<iframe src="https://player.vimeo.com/video/${esc(id)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="width:520px; height:300px; border:0; border-radius:4px;"></iframe>`;
+            }
+            case "website":
+              return `<iframe src="${safe}" sandbox="${sameOriginUrl(url) ? "" : "allow-scripts allow-same-origin allow-forms"}" style="width:520px; height:340px; border:0; border-radius:4px; background:#fff;"></iframe><div style="margin-top:6px; font-size:11px; color:#999;">Hinweis: manche Websites blockieren das Einbetten \u2014 dann Klick zum \xD6ffnen.</div>`;
+            case "xml":
+            case "text":
+              return `<div class="qs-comment-text-preview" data-qs-fetch="${safe}" data-qs-text-type="${esc(type)}"><div class="qs-comment-text-loading">\u23F3 wird geladen\u2026</div></div>`;
+            default:
+              return `<a href="${safe}" target="_blank" rel="noopener noreferrer" style="color:#9be7ff;">${safe}</a>`;
+          }
+        }
+        const TEXT_MAX_BYTES = 256 * 1024;
+        function hydrateFetchPreviews(root) {
+          if (!root || !root.querySelectorAll) return;
+          hydrateCards(root);
+          const placeholders = root.querySelectorAll(".qs-comment-text-preview[data-qs-fetch]");
+          for (const ph of placeholders) {
+            if (ph.__qsHydrated) continue;
+            ph.__qsHydrated = true;
+            const url = ph.getAttribute("data-qs-fetch");
+            const ttype = ph.getAttribute("data-qs-text-type") || "text";
+            fetch(url, { cache: "no-store" }).then((r) => {
+              if (!r.ok) throw new Error("HTTP " + r.status);
+              return r.text();
+            }).then((text) => {
+              let body = text;
+              let truncated = false;
+              if (body.length > TEXT_MAX_BYTES) {
+                body = body.slice(0, TEXT_MAX_BYTES);
+                truncated = true;
+              }
+              const html = ttype === "xml" ? highlightXml(body) : esc(body);
+              const note = truncated ? `<div class="qs-comment-text-trunc">\u2026 (Datei groesser als ${Math.round(TEXT_MAX_BYTES / 1024)} KB, gekuerzt)</div>` : "";
+              ph.innerHTML = `<pre class="qs-comment-text-pre"><code>${html}</code></pre>${note}`;
+            }).catch((err) => {
+              ph.innerHTML = `<div class="qs-comment-text-error">Laden fehlgeschlagen: ${esc(err.message)}</div>`;
+            });
+          }
+        }
+        function renderToHtml(rawText, ctx) {
+          ctx = ctx || {};
+          const tokens = parseTokens(rawText || "");
+          if (tokens.length === 0) return "";
+          const out = [];
+          for (const t of tokens) {
+            if (t.kind === "text") {
+              out.push(esc(t.text).replace(/\n/g, "<br>"));
+            } else if (t.kind === "link" || t.kind === "inline") {
+              const resolved = resolveUrl(t.url, ctx.resolveLocal);
+              if (!resolved) {
+                out.push(`<span class="qs-comment-link qs-comment-link-blocked" title="Blockierte URL">${esc(t.label || t.url)}</span>`);
+                continue;
+              }
+              if (isModelRef(t.url) && typeof ctx.openModel === "function") {
+                const rel = String(t.url).trim().replace(/^\/+/, "");
+                out.push(`<a class="qs-comment-link qs-comment-model" data-qs-model="${esc(rel)}" href="#" title="Modell ansehen: ${esc(rel)}">${esc(t.label || rel.split("/").pop())}</a>`);
+                continue;
+              }
+              const type = classify(resolved);
+              const dataAttrs = `data-qs-url="${esc(resolved)}" data-qs-type="${esc(type)}" data-qs-orig="${esc(t.url)}"`;
+              if (t.kind === "link") {
+                out.push(`<a class="qs-comment-link" ${dataAttrs} href="${esc(resolved)}" target="_blank" rel="noopener noreferrer">${esc(t.label)}</a>`);
+              } else {
+                out.push(
+                  `<div class="qs-comment-inline" ${dataAttrs}><div class="qs-comment-inline-actions"><button class="qs-cm-popup-btn" data-qs-act="pin" title="In Pin-Fenster fixieren">\u{1F4CC}</button><button class="qs-cm-popup-btn" data-qs-act="open" title="Im Browser \xF6ffnen">\u2197</button></div><div class="qs-comment-inline-preview">${buildPreviewHtml(resolved, type)}</div>` + (t.label ? `<div class="qs-comment-inline-caption">${esc(t.label)}</div>` : "") + `</div>`
+                );
+              }
+            }
+          }
+          return out.join("");
+        }
+        const { ensureStyles } = typeof window !== "undefined" && window.qsCommentMediaStile || (typeof __require === "function" ? require_bpmn_comment_media_stile() : { ensureStyles() {
+        } });
         let _hoverEl = null;
         let _hoverShowTimer = null;
         let _hoverHideTimer = null;
-        let _hoverCurrentLink = null;
         function getHoverPopup() {
           if (_hoverEl) return _hoverEl;
           const div = document.createElement("div");
@@ -630,7 +653,7 @@
             positionPopup(popup, rect.left, rect.bottom + 6);
             try {
               hydrateFetchPreviews(popup);
-            } catch (e) {
+            } catch {
             }
             popup.querySelector('[data-qs-act="pin"]').onclick = (ev) => {
               ev.stopPropagation();
@@ -642,7 +665,6 @@
               hideHover();
               openUrl(url, ctx);
             };
-            _hoverCurrentLink = linkEl;
           }, 200);
         }
         function scheduleHoverHide() {
@@ -656,7 +678,6 @@
           clearTimeout(_hoverHideTimer);
           _hoverShowTimer = _hoverHideTimer = null;
           if (_hoverEl) _hoverEl.style.display = "none";
-          _hoverCurrentLink = null;
         }
         function positionPopup(el, x, y) {
           const w = el.offsetWidth || 540;
@@ -671,7 +692,6 @@
           el.style.top = top + "px";
         }
         let _pinStackOffset = 0;
-        let _topZ = 9900;
         function bringToFront(el) {
           if (!el) return;
           if (window.qsRaiseWindow) {
@@ -679,7 +699,7 @@
               if (window.qsMakeWindowRaisable && !el.__qsRaisable) window.qsMakeWindowRaisable(el);
               else window.qsRaiseWindow(el);
               return;
-            } catch (e) {
+            } catch {
             }
           }
           const MIN = 9900, MAX = 9993;
@@ -690,7 +710,7 @@
               const z = parseInt(w.style.zIndex, 10);
               if (!isNaN(z) && z > maxZ) maxZ = z;
             });
-          } catch (e) {
+          } catch {
           }
           let next = maxZ + 1;
           if (next > MAX) {
@@ -701,11 +721,10 @@
                 w.style.zIndex = String(z++);
               });
               next = Math.min(MAX, z);
-            } catch (e) {
+            } catch {
               next = MAX;
             }
           }
-          _topZ = next;
           el.style.zIndex = String(next);
         }
         function createPin(url, type, label) {
@@ -718,7 +737,7 @@
           bringToFront(div);
           try {
             hydrateFetchPreviews(div);
-          } catch (e) {
+          } catch {
           }
           div.addEventListener("mousedown", () => bringToFront(div), true);
           const header = div.querySelector(".qs-cm-popup-header");
@@ -803,7 +822,7 @@
           }
           try {
             hydrateFetchPreviews(containerEl);
-          } catch (e) {
+          } catch {
           }
           const klickLinks = containerEl.querySelectorAll(".qs-comment-link");
           for (const el of klickLinks) {
@@ -816,7 +835,7 @@
                 ev.stopPropagation();
                 try {
                   if (typeof ctx.openModel === "function") ctx.openModel(modelRel, el.textContent || modelRel);
-                } catch (e) {
+                } catch {
                 }
               });
               continue;
@@ -879,11 +898,11 @@
           try {
             ta.focus();
             ta.setSelectionRange(pos, pos);
-          } catch (err) {
+          } catch {
           }
           try {
             ta.dispatchEvent(new Event("input", { bubbles: true }));
-          } catch (err) {
+          } catch {
           }
         }
         function attachInsertBar(textarea, opts) {
@@ -929,7 +948,7 @@
             let rel = null;
             try {
               rel = await opts.pickFile();
-            } catch (e) {
+            } catch {
             }
             if (!rel) return;
             const kind = classify(rel);
@@ -988,6 +1007,7 @@
   // lib/dmn-reference.js
   var require_dmn_reference = __commonJS({
     "lib/dmn-reference.js"() {
+      "use strict";
       (function() {
         "use strict";
         const STYLE_ID = "qs-dmnref-style";
@@ -1026,7 +1046,7 @@
               {
                 name: "Input Data",
                 syntax: "",
-                desc: "Externe Werte, die in Decisions einflie\xDFen. Im quixx-Plugin: kommen aus qs:dmnInput-Mappings am BusinessRuleTask oder aus dem Sim-Kontext (varValues).",
+                desc: "Externe Werte, die in Decisions einflie\xDFen. In Synixx: kommen aus qs:dmnInput-Mappings am BusinessRuleTask oder aus dem Sim-Kontext (varValues).",
                 example: '<qs:dmnInput name="alter" expression="kunde.alter"/>',
                 result: ""
               },
@@ -1287,7 +1307,7 @@
             ]
           },
           {
-            category: "qs:dmnDecision (quixx-Integration)",
+            category: "qs:dmnDecision (Synixx-Integration)",
             color: "#cffafe",
             items: [
               {
@@ -1551,7 +1571,7 @@
           ensureStyle();
           try {
             if (window.qsCommentMedia && window.qsCommentMedia.ensureStyles) window.qsCommentMedia.ensureStyles();
-          } catch (e) {
+          } catch {
           }
           let panel = null;
           let onCloseCb = null;
@@ -1587,12 +1607,12 @@
             div.style.top = "360px";
             try {
               window.qsCommentMedia && window.qsCommentMedia.bringToFront && window.qsCommentMedia.bringToFront(div);
-            } catch (e) {
+            } catch {
             }
             div.addEventListener("mousedown", () => {
               try {
                 window.qsCommentMedia && window.qsCommentMedia.bringToFront && window.qsCommentMedia.bringToFront(div);
-              } catch (e) {
+              } catch {
               }
             }, true);
             const header = div.querySelector(".qs-cm-popup-header");
@@ -1639,7 +1659,7 @@
               setTimeout(() => {
                 try {
                   searchInp.focus();
-                } catch (e) {
+                } catch {
                 }
               }, 50);
             }
@@ -1656,7 +1676,7 @@
             if (panel) {
               try {
                 window.qsCommentMedia && window.qsCommentMedia.bringToFront && window.qsCommentMedia.bringToFront(panel);
-              } catch (e) {
+              } catch {
               }
               return;
             }
@@ -1667,7 +1687,7 @@
             panel = null;
             try {
               if (typeof onCloseCb === "function") onCloseCb();
-            } catch (e) {
+            } catch {
             }
           }
           function refresh() {
@@ -1690,6 +1710,7 @@
   // lib/qs-cm-analyse-wrap.js
   var require_qs_cm_analyse_wrap = __commonJS({
     "lib/qs-cm-analyse-wrap.js"() {
+      "use strict";
       (function() {
         "use strict";
         const STYLE_ID = "qs-cm-analyse-style";
@@ -1722,7 +1743,7 @@
           },
           {
             id: "ref",
-            label: "Referenzen",
+            label: "Nachschlagen",
             grp: "neutral",
             col: 1,
             pills: [
@@ -1797,7 +1818,7 @@
         const GRP_COLORS = {
           inspect: "var(--qs-accent,#7dd3fc)",
           analysis: "var(--qs-accent,#7dd3fc)",
-          // = Simulation (Amber/Orange waren nicht unterscheidbar, 2026-10-09)
+          // = Simulation (Amber/Orange waren nicht unterscheidbar)
           structure: "var(--qs-purple,#c084fc)",
           process: "var(--qs-orange,#fb923c)",
           export: "var(--qs-purple,#c084fc)",
@@ -1828,7 +1849,7 @@
             .qs-cm-analyse-wrap .qs-cm-pill-analyse .qs-cm-pill-caret {
                 font-size: 0.7rem; margin-left: 2px; opacity: 0.7;
             }
-            /* Pfadspur-Zustand am SYNIXX-Trigger (Nutzer-Wunsch 2026-08-18):
+            /* Pfadspur-Zustand am SYNIXX-Trigger:
                orange = Pfade werden dargestellt, neutral = aus. */
             .qs-cm-analyse-wrap[data-trail-on="true"] > .qs-cm-pill-analyse {
                 background: #f59e0b !important; border-color: #d97706 !important;
@@ -1953,14 +1974,14 @@
         function _qsLoadCollapsed() {
           try {
             return JSON.parse(localStorage.getItem(COLLAPSE_LS) || "{}") || {};
-          } catch (e) {
+          } catch {
             return {};
           }
         }
         function _qsSaveCollapsed(state) {
           try {
             localStorage.setItem(COLLAPSE_LS, JSON.stringify(state || {}));
-          } catch (e) {
+          } catch {
           }
         }
         function ensureWrap(bar) {
@@ -1990,7 +2011,7 @@
               trail.__qsTrailSpiegel = true;
               new MutationObserver(spiegel).observe(trail, { attributes: true, attributeFilter: ["aria-pressed"] });
             }
-          } catch (e) {
+          } catch {
           }
           const menu = wrap.querySelector(".qs-cm-analyse-menu");
           if (menu) {
@@ -2013,7 +2034,10 @@
               t.textContent = (label.textContent || "").replace(/^[▸▾]\s*/, "").trim();
               t.style.cssText = "font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#6b7280; padding:4px 8px 6px;";
               fly.appendChild(t);
-              let n = 0;
+              let n = (
+                /** @type {any} */
+                0
+              );
               Array.from(group.children).forEach((orig) => {
                 const clone = orig.cloneNode(true);
                 clone.removeAttribute("id");
@@ -2023,7 +2047,7 @@
                   _qsHidePeek();
                   try {
                     orig.click();
-                  } catch (err) {
+                  } catch {
                   }
                 });
                 fly.appendChild(clone);
@@ -2059,7 +2083,16 @@
               _qsSaveCollapsed(st);
               _qsHidePeek();
             });
-            let _peekShowT = null, _peekHideT = null, _peekEl = null;
+            let _peekShowT = (
+              /** @type {any} */
+              null
+            ), _peekHideT = (
+              /** @type {any} */
+              null
+            ), _peekEl = (
+              /** @type {any} */
+              null
+            );
             menu.addEventListener("mouseover", (e) => {
               const label = e.target.closest && e.target.closest(".qs-cm-analyse-section-label");
               if (!label || !menu.contains(label)) return;
@@ -2125,7 +2158,7 @@
                 }
               });
             });
-            if (moves.length === 0) return;
+            if (moves.length === 0 && !bar.querySelector(":scope > .qs-cm-analyse-wrap")) return;
             const wrap = ensureWrap(bar);
             moves.forEach(({ pill, group, cls }) => {
               const target = wrap.querySelector('.qs-cm-analyse-group[data-group="' + group + '"]');
@@ -2135,11 +2168,19 @@
                 if (btn) btn.classList.add("qs-cm-chk");
               }
             });
+            const zeigt = (el) => {
+              const btn = el.classList.contains("qs-cm-pill") ? el : el.querySelector(".qs-cm-pill") || el;
+              return getComputedStyle(btn).display !== "none";
+            };
+            let irgendwas = false;
             wrap.querySelectorAll(".qs-cm-analyse-section").forEach((sec) => {
               const grp = sec.querySelector(".qs-cm-analyse-group");
-              sec.style.display = grp && grp.children.length > 0 ? "" : "none";
+              const da = !!grp && Array.from(grp.children).some(zeigt);
+              sec.style.display = da ? "" : "none";
+              if (da) irgendwas = true;
             });
-            bar.appendChild(wrap);
+            wrap.style.display = irgendwas ? "" : "none";
+            if (bar.lastElementChild !== wrap) bar.appendChild(wrap);
           });
         }
         function watch() {
@@ -2159,14 +2200,17 @@
         setTimeout(init, 800);
         setTimeout(init, 1500);
         setTimeout(init, 3e3);
-        let pendingTimer = null;
+        let pendingTimer = (
+          /** @type {any} */
+          null
+        );
         function scheduleInit() {
           if (pendingTimer) return;
           pendingTimer = setTimeout(() => {
             pendingTimer = null;
             try {
               init();
-            } catch (e) {
+            } catch {
             }
           }, 80);
         }
@@ -2175,7 +2219,11 @@
           const bodyObs = new MutationObserver((mutations) => {
             for (const m of mutations) {
               if (!m.addedNodes || m.addedNodes.length === 0) continue;
-              for (const n of m.addedNodes) {
+              for (
+                const n of
+                /** @type {any} */
+                m.addedNodes
+              ) {
                 if (n.nodeType !== 1) continue;
                 if (n.classList && n.classList.contains("qs-cm-pills")) {
                   scheduleInit();
@@ -2198,7 +2246,7 @@
           try {
             const pos = window.getComputedStyle(cont).position;
             if (pos === "static" || !pos) cont.style.position = "relative";
-          } catch (e) {
+          } catch {
           }
           let bar = cont.querySelector(":scope > .qs-cm-pills");
           if (!bar) {
@@ -2210,6 +2258,117 @@
         }
         if (typeof window !== "undefined") window.qsCmGetOrCreateToolbar = qsCmGetOrCreateToolbar;
         if (typeof window !== "undefined") window.qsCmArrangeAnalyse = autoArrange;
+      })();
+    }
+  });
+
+  // lib/qs-cm-plugins.js
+  var require_qs_cm_plugins = __commonJS({
+    "lib/qs-cm-plugins.js"(exports, module) {
+      "use strict";
+      (function() {
+        "use strict";
+        const PLUGINS = [
+          {
+            id: "tokenspur",
+            ordner: "tokenspur",
+            oeffnen: { label: "Synixx-Men\xFC \xF6ffnen", pill: "qs-cm-pill-analyse" },
+            taste: "T",
+            pills: [
+              "qs-cm-pill-tags",
+              "qs-cm-pill-tools",
+              "qs-cm-pill-variables",
+              "qs-cm-pill-feel",
+              "qs-cm-pill-dmn-pause",
+              "qs-cm-pill-ask-inputs",
+              "qs-cm-pill-msg-inputs",
+              "qs-cm-pill-trail",
+              "qs-cm-pill-sim-follow",
+              "qs-cm-pill-layers",
+              "qs-cm-pill-watch",
+              "qs-cm-pill-dmn-viewer",
+              "qs-cm-pill-simdef-trace",
+              "qs-cm-pill-sim-runs",
+              "qs-cm-pill-color",
+              "qs-cm-pill-kpi"
+            ],
+            extra: [".qs-filterbar", ".djs-context-pad .entry.qs-cm-cp"]
+          },
+          {
+            id: "kommentar",
+            ordner: "kommentar",
+            oeffnen: { label: "Dokumentation anzeigen", pill: "qs-cm-pill-comments" },
+            taste: "K",
+            pills: ["qs-cm-pill-comments"],
+            extra: [".qs-comment-dot"]
+          },
+          { id: "bpmn-graphviz", ordner: "bpmn-graphviz", oeffnen: { label: "XML (Graph) \xF6ffnen", pill: "qs-cm-pill-graphviz" }, taste: "G", pills: ["qs-cm-pill-graphviz"] },
+          {
+            id: "xml-inspector",
+            ordner: "xml-inspector",
+            oeffnen: { label: "XML (Element) anzeigen", pill: "qs-cm-pill-xmli" },
+            taste: "X",
+            pills: ["qs-cm-pill-xmli"],
+            extra: [".qs-xmli-dot"]
+          },
+          { id: "xml-full", ordner: "xml-full", oeffnen: { label: "XML (Gesamt) \xF6ffnen", pill: "qs-cm-pill-xmlfull" }, taste: "M", pills: ["qs-cm-pill-xmlfull"] },
+          { id: "notation", ordner: "notation", oeffnen: { label: "BPMN-Referenz \xF6ffnen", pill: "qs-cm-pill-notation" }, taste: "B", pills: ["qs-cm-pill-notation"] },
+          { id: "feel-reference", ordner: "feel-reference", oeffnen: { label: "FEEL-Referenz \xF6ffnen", pill: "qs-cm-pill-feel-ref" }, taste: "F", pills: ["qs-cm-pill-feel-ref"] },
+          { id: "dmn-reference", ordner: "dmn-reference", oeffnen: { label: "DMN-Referenz \xF6ffnen", pill: "qs-cm-pill-dmn-ref" }, taste: "D", pills: ["qs-cm-pill-dmn-ref"] },
+          { id: "dmn-tester", ordner: "dmn-tester", oeffnen: { label: "Tabellentest \xF6ffnen (in einer DMN-Datei)", pill: "qs-dmn-pill" }, pills: ["qs-dmn-pill"] }
+        ];
+        const AUS_SCHLUESSEL = "synixx-plugins-aus";
+        if (typeof module !== "undefined" && module.exports) module.exports = { PLUGINS, AUS_SCHLUESSEL };
+        if (typeof document === "undefined") return;
+        function pluginsAus() {
+          try {
+            const l = JSON.parse(localStorage.getItem(AUS_SCHLUESSEL) || "[]");
+            return Array.isArray(l) ? l.map(String) : [];
+          } catch {
+            return [];
+          }
+        }
+        function pluginAn(id) {
+          return pluginsAus().indexOf(id) < 0;
+        }
+        function schalterAnwenden() {
+          const aus = pluginsAus().filter((id) => PLUGINS.some((p) => p.id === id));
+          document.documentElement.setAttribute("data-synixx-aus", aus.join(" "));
+          if (!document.getElementById("qs-cm-plugins-schalter")) {
+            const st = document.createElement("style");
+            st.id = "qs-cm-plugins-schalter";
+            st.textContent = PLUGINS.map((p) => p.pills.map((c) => "." + c).concat(p.extra || []).map((sel) => 'html[data-synixx-aus~="' + p.id + '"] ' + sel).join(",\n") + " { display: none !important; }").join("\n");
+            document.head.appendChild(st);
+          }
+          try {
+            if (window.qsCmArrangeAnalyse) window.qsCmArrangeAnalyse();
+          } catch {
+          }
+        }
+        function oeffne(pillKlasse) {
+          const sichtbar = (el2) => {
+            const bar = el2.closest(".qs-cm-pills, .qs-dmn-pills");
+            return !!(bar && bar.offsetParent !== null);
+          };
+          const el = Array.from(document.querySelectorAll("." + pillKlasse)).find(sichtbar);
+          if (!el) return false;
+          const plugin = PLUGINS.find((p) => p.oeffnen && p.oeffnen.pill === pillKlasse);
+          if (plugin && !pluginAn(plugin.id)) return false;
+          el.click();
+          return true;
+        }
+        if (!window.__qsCmSchalter) {
+          window.__qsCmSchalter = true;
+          window.addEventListener("synixx-plugins", schalterAnwenden);
+          window.addEventListener("keydown", (ev) => {
+            if (!ev.altKey || !ev.shiftKey) return;
+            const p = PLUGINS.find((x) => x.taste && ev.code === "Key" + x.taste);
+            if (p && !pluginAn(p.id)) ev.stopImmediatePropagation();
+          }, true);
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", schalterAnwenden);
+          else setTimeout(schalterAnwenden, 0);
+        }
+        window.qsCmPlugins = { liste: PLUGINS, an: pluginAn, anwenden: schalterAnwenden, oeffne };
       })();
     }
   });
@@ -2336,6 +2495,7 @@
       require_bpmn_comment_media();
       require_dmn_reference();
       require_qs_cm_analyse_wrap();
+      require_qs_cm_plugins();
       var { registerBpmnJSPlugin: registerBpmnJSPlugin2, registerPlatformBpmnJSPlugin: registerPlatformBpmnJSPlugin2, registerCloudBpmnJSPlugin: registerCloudBpmnJSPlugin2 } = (init_camunda_modeler_plugin_helpers(), __toCommonJS(camunda_modeler_plugin_helpers_exports));
       var getOrCreateQsToolbar = (canvas) => window.qsCmGetOrCreateToolbar(canvas);
       function DmnReferencePlugin(eventBus, canvas, injector) {
@@ -2373,8 +2533,8 @@
           pillBtn.type = "button";
           pillBtn.className = "qs-cm-pill qs-cm-pill-dmn-ref";
           pillBtn.setAttribute("aria-pressed", "false");
-          pillBtn.title = "DMN-Referenz \u2014 Alt+Shift+D";
-          pillBtn.innerHTML = '<span class="qs-cm-pill-icon">\u{1F333}</span><span class="qs-cm-pill-label">DMN-Ref</span>';
+          pillBtn.title = "Nachschlagewerk zu DMN: Entscheidungstabellen, Hit-Policy \u2014 Alt+Umschalt+D";
+          pillBtn.innerHTML = '<span class="qs-cm-pill-icon"><span data-icon="table-2">\u{1F333}</span></span><span class="qs-cm-pill-label">DMN-Referenz</span>';
           pillBtn.addEventListener("click", togglePanel);
           bar.appendChild(pillBtn);
         }

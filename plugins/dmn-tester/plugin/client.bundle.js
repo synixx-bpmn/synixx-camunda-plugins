@@ -159,6 +159,672 @@
     }
   });
 
+  // lib/qs-cm-analyse-wrap.js
+  var require_qs_cm_analyse_wrap = __commonJS({
+    "lib/qs-cm-analyse-wrap.js"() {
+      "use strict";
+      (function() {
+        "use strict";
+        const STYLE_ID = "qs-cm-analyse-style";
+        const SECTIONS = [
+          {
+            id: "modellieren",
+            label: "Modellieren",
+            grp: "structure",
+            col: 1,
+            pills: [
+              "qs-cm-pill-tags",
+              // Modell klassifizieren
+              "qs-cm-pill-comments"
+              // Dokumentation
+            ]
+          },
+          {
+            id: "pruefen",
+            label: "Pr\xFCfen",
+            grp: "neutral",
+            col: 1,
+            pills: [
+              "qs-cm-pill-graphviz",
+              // XML (Graph)
+              "qs-cm-pill-xmli",
+              // XML (Element)
+              "qs-cm-pill-xmlfull"
+              // XML (Gesamt)
+            ]
+          },
+          {
+            id: "ref",
+            label: "Nachschlagen",
+            grp: "neutral",
+            col: 1,
+            pills: [
+              "qs-cm-pill-notation",
+              // BPMN-Notation
+              "qs-cm-pill-feel-ref",
+              // FEEL
+              "qs-cm-pill-dmn-ref"
+              // DMN
+            ]
+          },
+          {
+            id: "file",
+            label: "Datei",
+            grp: "export",
+            col: 1,
+            pills: ["qs-cm-pill-tools"]
+          },
+          {
+            id: "simulieren",
+            label: "Simulieren",
+            grp: "inspect",
+            col: 2,
+            pills: [
+              "qs-cm-pill-variables",
+              // FEEL-Editor (ehem. SIM-Def)
+              "qs-cm-pill-feel",
+              // FEEL-Script (Auto-Eval-Toggle)
+              "qs-cm-pill-dmn-pause",
+              // DMN auswerten
+              "qs-cm-pill-ask-inputs",
+              // UserTask-Formular
+              "qs-cm-pill-msg-inputs",
+              // Nachrichten-Formular
+              "qs-cm-pill-trail",
+              // Pfadspur an/aus
+              "qs-cm-pill-sim-follow"
+              // Simulation folgt Ebenen
+            ]
+          },
+          {
+            id: "beobachten",
+            label: "Beobachten",
+            grp: "inspect",
+            col: 2,
+            pills: [
+              "qs-cm-pill-layers",
+              // Sicht-Cockpit
+              "qs-cm-pill-watch",
+              // FEEL-Viewer (ehem. SIM-Watch)
+              "qs-cm-pill-dmn-viewer",
+              // DMN-Viewer
+              "qs-cm-pill-simdef-trace",
+              // Definitionen im Verlauf
+              "qs-cm-pill-sim-runs",
+              // Simulationsläufe
+              "qs-cm-pill-color"
+              // Farb-Override
+            ]
+          },
+          {
+            id: "analysieren",
+            label: "Analysieren",
+            grp: "process",
+            col: 2,
+            pills: [
+              "qs-cm-pill-kpi"
+              // KPI-Analyse
+            ]
+          }
+        ];
+        const GRP_COLORS = {
+          inspect: "var(--qs-accent,#7dd3fc)",
+          analysis: "var(--qs-accent,#7dd3fc)",
+          // = Simulation (Amber/Orange waren nicht unterscheidbar)
+          structure: "var(--qs-purple,#c084fc)",
+          process: "var(--qs-orange,#fb923c)",
+          export: "var(--qs-purple,#c084fc)",
+          neutral: "var(--qs-text-mute,#8a909a)"
+        };
+        const CHK_PILLS = /* @__PURE__ */ new Set([
+          "qs-cm-pill-trail",
+          // Pfadspur an/aus
+          "qs-cm-pill-feel",
+          // FEEL-Auto-Eval an/aus
+          "qs-cm-pill-ask-inputs",
+          // UserTask-Formular an/aus
+          "qs-cm-pill-msg-inputs",
+          // Nachrichten-Formular an/aus
+          "qs-cm-pill-dmn-pause",
+          // DMN auswerten (Pause) an/aus
+          "qs-cm-pill-sim-follow",
+          // Sim folgt Ebenen an/aus
+          "qs-cm-pill-color"
+          // Farb-Override an/aus
+        ]);
+        function ensureStyles() {
+          if (document.getElementById(STYLE_ID)) return;
+          const s = document.createElement("style");
+          s.id = STYLE_ID;
+          s.textContent = `
+            .qs-cm-analyse-wrap { position: relative; display: inline-block; }
+            .qs-cm-analyse-wrap .qs-cm-pill-analyse .qs-cm-pill-caret {
+                font-size: 0.7rem; margin-left: 2px; opacity: 0.7;
+            }
+            /* Pfadspur-Zustand am SYNIXX-Trigger:
+               orange = Pfade werden dargestellt, neutral = aus. */
+            .qs-cm-analyse-wrap[data-trail-on="true"] > .qs-cm-pill-analyse {
+                background: #f59e0b !important; border-color: #d97706 !important;
+                color: #1a1d22 !important;
+            }
+            .qs-cm-analyse-wrap[data-any-pressed="true"] > .qs-cm-pill-analyse {
+                border-color: #60a5fa; color: #93c5fd;
+            }
+            .qs-cm-analyse-menu {
+                position: absolute; top: 100%; right: 0;
+                margin-top: 4px; display: none;
+                /* Ueber Sticky-Tool-Windows (Watch=9998) bleiben, unter
+                   Toasts (9999) und Modals (10000+). */
+                z-index: 9995; min-width: 260px;
+                background: var(--qs-panel,#1a1d22); border: 1px solid var(--qs-border,#444);
+                border-radius: 8px; padding: 6px;
+                box-shadow: 0 20px 44px -18px var(--qs-shadow,rgba(0,0,0,0.65));
+            }
+            /* Click-gesteuertes Open/Close: data-open=true zeigt das Menue.
+               Offen = zwei Spalten, in denen die Zonen-Boxen GESTAPELT liegen
+               (wie v2-Studio: umrandete Bereiche mit farbiger \xDCberschrift,
+               direkt untereinander). Spalte per .qs-col2-Tag. */
+            .qs-cm-analyse-wrap[data-open="true"] .qs-cm-analyse-menu {
+                display: flex;
+                gap: 10px;
+                align-items: flex-start;
+                width: max-content;
+                max-width: 92vw;
+            }
+            .qs-cm-analyse-col {
+                display: flex; flex-direction: column; gap: 8px;
+                min-width: 210px;
+            }
+            .qs-cm-analyse-wrap[data-open="true"] > .qs-cm-pill-analyse {
+                background: rgba(96,165,250,0.18); color: #93c5fd; border-color: #60a5fa;
+            }
+            /* Pillen innerhalb des Menues wie Listeneintr\xE4ge rendern */
+            .qs-cm-analyse-menu .qs-cm-pill {
+                display: flex; width: 100%; height: auto;
+                padding: 7px 10px; border: none; background: transparent;
+                color: var(--qs-text-dim,#cbd5e1); font-size: 0.82rem;
+                border-radius: 4px; justify-content: flex-start;
+                gap: 8px;
+            }
+            .qs-cm-analyse-menu .qs-cm-pill:hover {
+                background: var(--qs-panel-2,rgba(255,255,255,0.05)); color: var(--qs-text,#fff);
+                border-color: transparent;
+            }
+            /* Status-Marker analog v2-Studio (keine gro\xDFe Farbfl\xE4che mehr):
+               feste Status-Spalte links via ::before \u2192 nichts springt.
+                 \xB7 .qs-cm-chk (echter An/Aus-Schalter, aria-pressed=true) \u2192 \u2713
+                 \xB7 aria-pressed=true OHNE .qs-cm-chk (Fenster offen)       \u2192 \u25CF
+                 \xB7 Aktionen (kein aria-pressed) \u2192 leer, aber gleiche Breite.
+               Semantik jetzt eindeutig; die blaue FL\xC4CHE entf\xE4llt (l\xF6st auch
+               das Kontrastproblem mittelblau-auf-hellblau). */
+            .qs-cm-analyse-menu .qs-cm-pill::before {
+                content: "";
+                flex: 0 0 auto;
+                width: 14px;
+                margin-right: 2px;
+                text-align: center;
+                font-size: 0.8em;
+                color: var(--qs-accent,#60a5fa);
+            }
+            .qs-cm-analyse-menu .qs-cm-pill.qs-cm-chk[aria-pressed="true"]::before { content: "\u2713"; }
+            .qs-cm-analyse-menu .qs-cm-pill[aria-pressed="true"]:not(.qs-cm-chk)::before { content: "\u25CF"; font-size: 0.6em; }
+            /* aktive Eintr\xE4ge nur dezent in Akzentfarbe, KEINE Fl\xE4chen-Hinterlegung */
+            .qs-cm-analyse-menu .qs-cm-pill[aria-pressed="true"] {
+                background: transparent; color: var(--qs-accent-strong,#2563eb);
+                border-color: transparent; font-weight: 600;
+            }
+            .qs-cm-analyse-sep {
+                height: 1px; background: var(--qs-border-soft,#2d3138); margin: 4px 6px;
+            }
+            /* Zonen-Box: umrandeter Bereich je Sektion (v2-Studio-Look). Die
+               Rahmenfarbe zieht dezent die Gruppen-Farbe (--qs-sec-grp, per JS
+               gesetzt) \u2192 farbige Zuordnung ohne laute Fl\xE4chen. */
+            .qs-cm-analyse-section {
+                border: 1px solid var(--qs-border-soft,#2d3138);
+                border-radius: 8px;
+                padding: 2px 4px 4px;
+                background: var(--qs-panel-2,rgba(255,255,255,0.02));
+            }
+            .qs-cm-analyse-section-label {
+                font-size: 0.68rem;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                /* farbige \xDCberschrift je Gruppe (v2-Studio) */
+                color: var(--qs-sec-grp, var(--qs-text-mute,#6b7280));
+                padding: 6px 6px 4px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                cursor: pointer;
+                user-select: none;
+                border-radius: 4px;
+            }
+            .qs-cm-analyse-section-label:hover {
+                background: var(--qs-panel-3,rgba(255,255,255,0.04));
+            }
+            .qs-cm-analyse-section-caret {
+                font-size: 0.6rem;
+                opacity: 0.7;
+                display: inline-block;
+                width: 9px;
+                text-align: center;
+            }
+            /* Eingeklappte Sektion: alles ausser dem Label verbergen. */
+            .qs-cm-analyse-section[data-collapsed="true"] {
+                padding-bottom: 2px;
+            }
+            .qs-cm-analyse-section[data-collapsed="true"] > *:not(.qs-cm-analyse-section-label) {
+                display: none !important;
+            }
+            /* Trail-Color-Popup soll aus dem Menue ausragen */
+            .qs-cm-analyse-menu { overflow: visible; }
+        `;
+          document.head.appendChild(s);
+        }
+        const COLLAPSE_LS = "qs-cm-werkzeuge-collapsed";
+        function _qsLoadCollapsed() {
+          try {
+            return JSON.parse(localStorage.getItem(COLLAPSE_LS) || "{}") || {};
+          } catch {
+            return {};
+          }
+        }
+        function _qsSaveCollapsed(state) {
+          try {
+            localStorage.setItem(COLLAPSE_LS, JSON.stringify(state || {}));
+          } catch {
+          }
+        }
+        function ensureWrap(bar) {
+          let wrap2 = bar.querySelector(":scope > .qs-cm-analyse-wrap");
+          if (wrap2) return wrap2;
+          wrap2 = document.createElement("div");
+          wrap2.className = "qs-cm-analyse-wrap";
+          const collapsed = _qsLoadCollapsed();
+          const secHtml = (sec) => {
+            const isCol = !!collapsed[sec.id];
+            const grpColor = GRP_COLORS[sec.grp] || "";
+            const grpStyle = grpColor ? ' style="--qs-sec-grp:' + grpColor + ';"' : "";
+            return '<div class="qs-cm-analyse-section" data-section="' + sec.id + '" data-collapsed="' + (isCol ? "true" : "false") + '"' + grpStyle + '><div class="qs-cm-analyse-section-label" data-toggle-section="' + sec.id + '"><span class="qs-cm-analyse-section-caret">' + (isCol ? "\u25B8" : "\u25BE") + "</span>" + sec.label + '</div><div class="qs-cm-analyse-group" data-group="' + sec.id + '"></div></div>';
+          };
+          const col1 = SECTIONS.filter((s) => (s.col || 1) === 1).map(secHtml).join("");
+          const col2 = SECTIONS.filter((s) => s.col === 2).map(secHtml).join("");
+          wrap2.innerHTML = '<button type="button" class="qs-cm-pill qs-cm-pill-analyse" title="Synixx-Werkzeuge \u2014 orange = Pfadspur wird dargestellt"><span class="qs-cm-pill-icon"><span data-icon="sliders-vertical"></span></span><span class="qs-cm-pill-label">Synixx</span><span class="qs-cm-pill-caret">\u25BE</span></button><div class="qs-cm-analyse-menu" role="menu"><div class="qs-cm-analyse-col">' + col1 + '</div><div class="qs-cm-analyse-col">' + col2 + "</div></div>";
+          bar.appendChild(wrap2);
+          try {
+            const trail = wrap2.querySelector(".qs-cm-pill-trail") || document.querySelector(".qs-cm-pill-trail");
+            const spiegel = () => {
+              const t2 = wrap2.querySelector(".qs-cm-pill-trail") || document.querySelector(".qs-cm-pill-trail");
+              wrap2.setAttribute("data-trail-on", t2 && t2.getAttribute("aria-pressed") === "true" ? "true" : "false");
+            };
+            spiegel();
+            if (trail && !trail.__qsTrailSpiegel) {
+              trail.__qsTrailSpiegel = true;
+              new MutationObserver(spiegel).observe(trail, { attributes: true, attributeFilter: ["aria-pressed"] });
+            }
+          } catch {
+          }
+          const menu = wrap2.querySelector(".qs-cm-analyse-menu");
+          if (menu) {
+            let _qsHidePeek = function() {
+              if (_peekEl) {
+                _peekEl.remove();
+                _peekEl = null;
+              }
+            }, _qsScheduleHidePeek = function() {
+              clearTimeout(_peekHideT);
+              _peekHideT = setTimeout(_qsHidePeek, 180);
+            }, _qsShowPeek = function(label, section) {
+              _qsHidePeek();
+              const group = section.querySelector(".qs-cm-analyse-group");
+              if (!group) return;
+              const fly = document.createElement("div");
+              fly.className = "qs-cm-analyse-peek";
+              fly.style.cssText = "position:fixed; z-index:11000; background:var(--qs-panel,#1a1d22); border:1px solid var(--qs-border,#444); border-radius:10px; box-shadow:0 10px 40px rgba(0,0,0,.5); padding:6px; display:flex; flex-direction:column; gap:2px; min-width:200px; max-width:340px; max-height:70vh; overflow:auto;";
+              const t2 = document.createElement("div");
+              t2.textContent = (label.textContent || "").replace(/^[▸▾]\s*/, "").trim();
+              t2.style.cssText = "font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#6b7280; padding:4px 8px 6px;";
+              fly.appendChild(t2);
+              let n = (
+                /** @type {any} */
+                0
+              );
+              Array.from(group.children).forEach((orig) => {
+                const clone = orig.cloneNode(true);
+                clone.removeAttribute("id");
+                clone.style.display = "";
+                clone.addEventListener("click", (e) => {
+                  e.stopPropagation();
+                  _qsHidePeek();
+                  try {
+                    orig.click();
+                  } catch {
+                  }
+                });
+                fly.appendChild(clone);
+                n++;
+              });
+              if (!n) return;
+              document.body.appendChild(fly);
+              const r = label.getBoundingClientRect();
+              const fr = fly.getBoundingClientRect();
+              let left = r.right + 6, top = r.top;
+              if (left + fr.width > window.innerWidth - 8) left = Math.max(8, r.left - fr.width - 6);
+              if (top + fr.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - fr.height - 8);
+              fly.style.left = left + "px";
+              fly.style.top = top + "px";
+              fly.addEventListener("mouseenter", () => clearTimeout(_peekHideT));
+              fly.addEventListener("mouseleave", _qsScheduleHidePeek);
+              _peekEl = fly;
+            };
+            menu.addEventListener("click", (e) => {
+              const label = e.target.closest && e.target.closest(".qs-cm-analyse-section-label");
+              if (!label || !menu.contains(label)) return;
+              const section = label.parentElement;
+              const id2 = section && section.dataset.section;
+              if (!id2) return;
+              e.stopPropagation();
+              const wasCol = section.getAttribute("data-collapsed") === "true";
+              const next = !wasCol;
+              section.setAttribute("data-collapsed", next ? "true" : "false");
+              const caret = label.querySelector(".qs-cm-analyse-section-caret");
+              if (caret) caret.textContent = next ? "\u25B8" : "\u25BE";
+              const st = _qsLoadCollapsed();
+              st[id2] = next;
+              _qsSaveCollapsed(st);
+              _qsHidePeek();
+            });
+            let _peekShowT = (
+              /** @type {any} */
+              null
+            ), _peekHideT = (
+              /** @type {any} */
+              null
+            ), _peekEl = (
+              /** @type {any} */
+              null
+            );
+            menu.addEventListener("mouseover", (e) => {
+              const label = e.target.closest && e.target.closest(".qs-cm-analyse-section-label");
+              if (!label || !menu.contains(label)) return;
+              const section = label.parentElement;
+              clearTimeout(_peekShowT);
+              if (!section || section.getAttribute("data-collapsed") !== "true") return;
+              _peekShowT = setTimeout(() => {
+                if (section.getAttribute("data-collapsed") === "true") _qsShowPeek(label, section);
+              }, 500);
+            });
+            menu.addEventListener("mouseout", (e) => {
+              const label = e.target.closest && e.target.closest(".qs-cm-analyse-section-label");
+              if (label) {
+                clearTimeout(_peekShowT);
+                _qsScheduleHidePeek();
+              }
+            });
+          }
+          const obs = new MutationObserver(() => {
+            const any = wrap2.querySelectorAll('.qs-cm-pill[aria-pressed="true"]').length > 0;
+            wrap2.setAttribute("data-any-pressed", any ? "true" : "false");
+          });
+          obs.observe(wrap2, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+          const trigger = wrap2.querySelector(".qs-cm-pill-analyse");
+          if (trigger) {
+            trigger.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const isOpen = wrap2.getAttribute("data-open") === "true";
+              wrap2.setAttribute("data-open", isOpen ? "false" : "true");
+            });
+          }
+          document.addEventListener("mousedown", (e) => {
+            if (wrap2.getAttribute("data-open") !== "true") return;
+            if (wrap2.contains(e.target)) return;
+            wrap2.setAttribute("data-open", "false");
+          }, true);
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && wrap2.getAttribute("data-open") === "true") {
+              wrap2.setAttribute("data-open", "false");
+            }
+          });
+          return wrap2;
+        }
+        function _qsFindPillUnit(bar, cls) {
+          const pill = bar.querySelector("." + cls);
+          if (!pill) return null;
+          let unit = pill;
+          while (unit.parentElement && unit.parentElement !== bar) {
+            unit = unit.parentElement;
+          }
+          return unit.parentElement === bar ? unit : null;
+        }
+        function autoArrange() {
+          ensureStyles();
+          const bars = document.querySelectorAll(".qs-cm-pills");
+          bars.forEach((bar) => {
+            const moves = [];
+            SECTIONS.forEach((sec) => {
+              sec.pills.forEach((cls) => {
+                const p = _qsFindPillUnit(bar, cls);
+                if (p && !p.classList.contains("qs-cm-analyse-wrap")) {
+                  moves.push({ pill: p, group: sec.id, cls });
+                }
+              });
+            });
+            if (moves.length === 0 && !bar.querySelector(":scope > .qs-cm-analyse-wrap")) return;
+            const wrap2 = ensureWrap(bar);
+            moves.forEach(({ pill, group, cls }) => {
+              const target = wrap2.querySelector('.qs-cm-analyse-group[data-group="' + group + '"]');
+              if (target) target.appendChild(pill);
+              if (cls && CHK_PILLS.has(cls)) {
+                const btn = pill.classList.contains("qs-cm-pill") ? pill : pill.querySelector(".qs-cm-pill");
+                if (btn) btn.classList.add("qs-cm-chk");
+              }
+            });
+            const zeigt = (el) => {
+              const btn = el.classList.contains("qs-cm-pill") ? el : el.querySelector(".qs-cm-pill") || el;
+              return getComputedStyle(btn).display !== "none";
+            };
+            let irgendwas = false;
+            wrap2.querySelectorAll(".qs-cm-analyse-section").forEach((sec) => {
+              const grp = sec.querySelector(".qs-cm-analyse-group");
+              const da = !!grp && Array.from(grp.children).some(zeigt);
+              sec.style.display = da ? "" : "none";
+              if (da) irgendwas = true;
+            });
+            wrap2.style.display = irgendwas ? "" : "none";
+            if (bar.lastElementChild !== wrap2) bar.appendChild(wrap2);
+          });
+        }
+        function watch() {
+          document.querySelectorAll(".qs-cm-pills").forEach((bar) => {
+            if (bar.__qsAnalyseWatched) return;
+            bar.__qsAnalyseWatched = true;
+            const obs = new MutationObserver(() => autoArrange());
+            obs.observe(bar, { childList: true });
+          });
+        }
+        function init() {
+          autoArrange();
+          watch();
+        }
+        setTimeout(init, 50);
+        setTimeout(init, 250);
+        setTimeout(init, 800);
+        setTimeout(init, 1500);
+        setTimeout(init, 3e3);
+        let pendingTimer = (
+          /** @type {any} */
+          null
+        );
+        function scheduleInit() {
+          if (pendingTimer) return;
+          pendingTimer = setTimeout(() => {
+            pendingTimer = null;
+            try {
+              init();
+            } catch {
+            }
+          }, 80);
+        }
+        if (typeof MutationObserver !== "undefined" && document.body && !window.__qsCmAnalyseBodyObsInstalled) {
+          window.__qsCmAnalyseBodyObsInstalled = true;
+          const bodyObs = new MutationObserver((mutations) => {
+            for (const m of mutations) {
+              if (!m.addedNodes || m.addedNodes.length === 0) continue;
+              for (
+                const n of
+                /** @type {any} */
+                m.addedNodes
+              ) {
+                if (n.nodeType !== 1) continue;
+                if (n.classList && n.classList.contains("qs-cm-pills")) {
+                  scheduleInit();
+                  return;
+                }
+                if (n.querySelector && n.querySelector(".qs-cm-pills, .qs-cm-pill")) {
+                  scheduleInit();
+                  return;
+                }
+              }
+            }
+          });
+          bodyObs.observe(document.body, { childList: true, subtree: true });
+        } else if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", () => setTimeout(init, 50));
+        }
+        function qsCmGetOrCreateToolbar(canvas) {
+          const cont = canvas.getContainer && canvas.getContainer();
+          if (!cont) return null;
+          try {
+            const pos = window.getComputedStyle(cont).position;
+            if (pos === "static" || !pos) cont.style.position = "relative";
+          } catch {
+          }
+          let bar = cont.querySelector(":scope > .qs-cm-pills");
+          if (!bar) {
+            bar = document.createElement("div");
+            bar.className = "qs-cm-pills";
+            cont.appendChild(bar);
+          }
+          return bar;
+        }
+        if (typeof window !== "undefined") window.qsCmGetOrCreateToolbar = qsCmGetOrCreateToolbar;
+        if (typeof window !== "undefined") window.qsCmArrangeAnalyse = autoArrange;
+      })();
+    }
+  });
+
+  // lib/qs-cm-plugins.js
+  var require_qs_cm_plugins = __commonJS({
+    "lib/qs-cm-plugins.js"(exports, module) {
+      "use strict";
+      (function() {
+        "use strict";
+        const PLUGINS = [
+          {
+            id: "tokenspur",
+            ordner: "tokenspur",
+            oeffnen: { label: "Synixx-Men\xFC \xF6ffnen", pill: "qs-cm-pill-analyse" },
+            taste: "T",
+            pills: [
+              "qs-cm-pill-tags",
+              "qs-cm-pill-tools",
+              "qs-cm-pill-variables",
+              "qs-cm-pill-feel",
+              "qs-cm-pill-dmn-pause",
+              "qs-cm-pill-ask-inputs",
+              "qs-cm-pill-msg-inputs",
+              "qs-cm-pill-trail",
+              "qs-cm-pill-sim-follow",
+              "qs-cm-pill-layers",
+              "qs-cm-pill-watch",
+              "qs-cm-pill-dmn-viewer",
+              "qs-cm-pill-simdef-trace",
+              "qs-cm-pill-sim-runs",
+              "qs-cm-pill-color",
+              "qs-cm-pill-kpi"
+            ],
+            extra: [".qs-filterbar", ".djs-context-pad .entry.qs-cm-cp"]
+          },
+          {
+            id: "kommentar",
+            ordner: "kommentar",
+            oeffnen: { label: "Dokumentation anzeigen", pill: "qs-cm-pill-comments" },
+            taste: "K",
+            pills: ["qs-cm-pill-comments"],
+            extra: [".qs-comment-dot"]
+          },
+          { id: "bpmn-graphviz", ordner: "bpmn-graphviz", oeffnen: { label: "XML (Graph) \xF6ffnen", pill: "qs-cm-pill-graphviz" }, taste: "G", pills: ["qs-cm-pill-graphviz"] },
+          {
+            id: "xml-inspector",
+            ordner: "xml-inspector",
+            oeffnen: { label: "XML (Element) anzeigen", pill: "qs-cm-pill-xmli" },
+            taste: "X",
+            pills: ["qs-cm-pill-xmli"],
+            extra: [".qs-xmli-dot"]
+          },
+          { id: "xml-full", ordner: "xml-full", oeffnen: { label: "XML (Gesamt) \xF6ffnen", pill: "qs-cm-pill-xmlfull" }, taste: "M", pills: ["qs-cm-pill-xmlfull"] },
+          { id: "notation", ordner: "notation", oeffnen: { label: "BPMN-Referenz \xF6ffnen", pill: "qs-cm-pill-notation" }, taste: "B", pills: ["qs-cm-pill-notation"] },
+          { id: "feel-reference", ordner: "feel-reference", oeffnen: { label: "FEEL-Referenz \xF6ffnen", pill: "qs-cm-pill-feel-ref" }, taste: "F", pills: ["qs-cm-pill-feel-ref"] },
+          { id: "dmn-reference", ordner: "dmn-reference", oeffnen: { label: "DMN-Referenz \xF6ffnen", pill: "qs-cm-pill-dmn-ref" }, taste: "D", pills: ["qs-cm-pill-dmn-ref"] },
+          { id: "dmn-tester", ordner: "dmn-tester", oeffnen: { label: "Tabellentest \xF6ffnen (in einer DMN-Datei)", pill: "qs-dmn-pill" }, pills: ["qs-dmn-pill"] }
+        ];
+        const AUS_SCHLUESSEL = "synixx-plugins-aus";
+        if (typeof module !== "undefined" && module.exports) module.exports = { PLUGINS, AUS_SCHLUESSEL };
+        if (typeof document === "undefined") return;
+        function pluginsAus() {
+          try {
+            const l = JSON.parse(localStorage.getItem(AUS_SCHLUESSEL) || "[]");
+            return Array.isArray(l) ? l.map(String) : [];
+          } catch {
+            return [];
+          }
+        }
+        function pluginAn(id2) {
+          return pluginsAus().indexOf(id2) < 0;
+        }
+        function schalterAnwenden() {
+          const aus = pluginsAus().filter((id2) => PLUGINS.some((p) => p.id === id2));
+          document.documentElement.setAttribute("data-synixx-aus", aus.join(" "));
+          if (!document.getElementById("qs-cm-plugins-schalter")) {
+            const st = document.createElement("style");
+            st.id = "qs-cm-plugins-schalter";
+            st.textContent = PLUGINS.map((p) => p.pills.map((c) => "." + c).concat(p.extra || []).map((sel) => 'html[data-synixx-aus~="' + p.id + '"] ' + sel).join(",\n") + " { display: none !important; }").join("\n");
+            document.head.appendChild(st);
+          }
+          try {
+            if (window.qsCmArrangeAnalyse) window.qsCmArrangeAnalyse();
+          } catch {
+          }
+        }
+        function oeffne(pillKlasse) {
+          const sichtbar = (el2) => {
+            const bar = el2.closest(".qs-cm-pills, .qs-dmn-pills");
+            return !!(bar && bar.offsetParent !== null);
+          };
+          const el = Array.from(document.querySelectorAll("." + pillKlasse)).find(sichtbar);
+          if (!el) return false;
+          const plugin = PLUGINS.find((p) => p.oeffnen && p.oeffnen.pill === pillKlasse);
+          if (plugin && !pluginAn(plugin.id)) return false;
+          el.click();
+          return true;
+        }
+        if (!window.__qsCmSchalter) {
+          window.__qsCmSchalter = true;
+          window.addEventListener("synixx-plugins", schalterAnwenden);
+          window.addEventListener("keydown", (ev) => {
+            if (!ev.altKey || !ev.shiftKey) return;
+            const p = PLUGINS.find((x) => x.taste && ev.code === "Key" + x.taste);
+            if (p && !pluginAn(p.id)) ev.stopImmediatePropagation();
+          }, true);
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", schalterAnwenden);
+          else setTimeout(schalterAnwenden, 0);
+        }
+        window.qsCmPlugins = { liste: PLUGINS, an: pluginAn, anwenden: schalterAnwenden, oeffne };
+      })();
+    }
+  });
+
   // node_modules/temporal-polyfill/chunks/root.js
   var NativeTemporal;
   var init_root = __esm({
@@ -11859,6 +12525,7 @@
   // lib/qs-feel-name.js
   var require_qs_feel_name = __commonJS({
     "lib/qs-feel-name.js"(exports, module) {
+      "use strict";
       (function(root, factory) {
         const api = factory();
         if (typeof module === "object" && module.exports) module.exports = api;
@@ -12529,6 +13196,7 @@
   var import_qs_feel_name, FEELNAME, _LOGIC_TAGS, BKM_MAX_DEPTH, QS_DRD_STYLE_ID;
   var init_dmn_eval_core = __esm({
     "lib/dmn-eval-core.js"() {
+      "use strict";
       init_dist6();
       import_qs_feel_name = __toESM(require_qs_feel_name());
       FEELNAME = globalThis.QsFeelName;
@@ -12556,6 +13224,8 @@
   var require_entry = __commonJS({
     "plugins/dmn-tester/entry.js"() {
       var helpers = (init_camunda_modeler_plugin_helpers(), __toCommonJS(camunda_modeler_plugin_helpers_exports));
+      require_qs_cm_analyse_wrap();
+      require_qs_cm_plugins();
       var {
         registerDmnJSPlugin: registerDmnJSPlugin2,
         registerCloudDmnJSPlugin: registerCloudDmnJSPlugin2,
@@ -12728,8 +13398,8 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "qs-dmn-pill";
-        btn.innerHTML = "\u{1F9EA} Test";
-        btn.title = "DMN-Test-Panel \xF6ffnen/schlie\xDFen";
+        btn.innerHTML = "\u{1F9EA} Tabellentest";
+        btn.title = "Tabellentest: Eingaben setzen und die Entscheidung auswerten (\xF6ffnen/schlie\xDFen)";
         btn.setAttribute("aria-pressed", "false");
         btn.addEventListener("click", () => {
           _togglePanel(state);
@@ -12873,7 +13543,7 @@
         document.head.appendChild(s);
       }
       function _cssEsc(s) {
-        return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/(["\\\.\#\:])/g, "\\$1");
+        return window.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/(["\\.#:])/g, "\\$1");
       }
       function _clearHighlightMarkers() {
         document.querySelectorAll(".qs-dmn-dec-matched, .qs-dmn-dec-nomatch, .qs-dmn-matched-row").forEach((el) => {

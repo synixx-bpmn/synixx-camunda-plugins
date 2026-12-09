@@ -24,6 +24,13 @@ entpacken nach:
 
 Camunda Modeler neu starten — fertig.
 
+## Im Modeler bedienen
+
+Jedes Plugin steht im Menü **Plugins** des Camunda Modelers mit drei Einträgen: dem Zustand
+(ein- oder ausgeschaltet), **öffnen** und **Ausschalten** bzw. **Einschalten**. Ausgeschaltet
+verschwinden seine Einträge, Marken und Tastenkürzel sofort; der Zustand bleibt über den Neustart
+erhalten. Im Diagramm selbst liegen die Werkzeuge im Menü **Synixx** oben rechts auf der Zeichenfläche.
+
 ## Selbst bauen
 
 ```bash
