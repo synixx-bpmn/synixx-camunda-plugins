@@ -110,7 +110,7 @@ function _leafInputs(graph) {
                 key: d.variable,
                 label: (m && m.label) || d.name || d.variable,
                 allowedValues: (m && m.allowedValues) || [],
-                expressionTypeRef: (m && m.expressionTypeRef) || null,
+                expressionTypeRef: (m && (m.typeRef || m.expressionTypeRef)) || d.typeRef || null,
             };
         });
         tableInputs.forEach((inp) => {
@@ -121,7 +121,7 @@ function _leafInputs(graph) {
             out.push({
                 key, label: inp.label || inp.expression || inp.id,
                 allowedValues: inp.allowedValues || [],
-                expressionTypeRef: inp.expressionTypeRef || null,
+                expressionTypeRef: inp.typeRef || inp.expressionTypeRef || null,
             });
         });
         return out;
@@ -134,13 +134,34 @@ function _leafInputs(graph) {
         seen.set(key, {
             key, label: inp.label || inp.expression || inp.id,
             allowedValues: inp.allowedValues || [],
-            expressionTypeRef: inp.expressionTypeRef || null,
+            expressionTypeRef: inp.typeRef || inp.expressionTypeRef || null,
         });
     });
     return Array.from(seen.values());
 }
 
 // Type-Mismatch-Warnungen (analog public/admin.html:4475-4509).
+// Datentyp eines Eingabefelds: Art, Platzhalter, Erklaerung (wie im Tabellentest von Synixx BPMN)
+const _TYP = { '': ['', 'FEEL-Wert', 'FEEL-Wert, z. B. 12, "Text", true'],
+    string: ['string', 'Text', 'Text. Anführungszeichen werden selbst gesetzt.'],
+    boolean: ['boolean', 'ja/nein', 'true oder false'],
+    number: ['number', 'Zahl', 'Zahl, z. B. 12 oder 12,5'], integer: ['number', 'Zahl', 'Ganze Zahl'],
+    long: ['number', 'Zahl', 'Ganze Zahl'], double: ['number', 'Zahl', 'Zahl, z. B. 12,5'],
+    date: ['date', 'JJJJ-MM-TT', 'Datum, z. B. date("2026-12-24")'] };
+function _typOf(lf) { return _TYP[String((lf && lf.expressionTypeRef) || '').toLowerCase()] || _TYP['']; }
+// Eingabe als FEEL-Text: Text ohne Anfuehrungszeichen wird bei Text-Feldern zur Zeichenkette
+// (sonst waere „Mittel“ eine unbekannte Variable = null), Zahl mit Komma zur Zahl, ja/nein zu true/false.
+function _feelText(raw, typ) {
+    if (typ === 'number' && /^-?\d+,\d+$/.test(raw)) return raw.replace(',', '.');
+    if (typ === 'boolean' && /^(ja|wahr)$/i.test(raw)) return 'true';
+    if (typ === 'boolean' && /^(nein|falsch)$/i.test(raw)) return 'false';
+    if (typ === 'string' && !/^["']/.test(raw) && raw !== 'null') {
+        let v; try { v = _feelEval(raw, {}); } catch (e) { v = undefined; }
+        if (typeof v !== 'string') return JSON.stringify(raw);
+    }
+    return raw;
+}
+
 function _typeWarnings(graph) {
     const warns = [];
     const decs = (graph && graph.decisions) || [];
@@ -562,7 +583,7 @@ async function _refreshTestPanel(state) {
         else { warnBox.style.display = 'none'; warnBox.innerHTML = ''; }
 
         // Re-Render-Skip: Eingabewerte bei View-Wechsel erhalten
-        const sig = JSON.stringify(leaves.map((l) => ({ k: l.key, l: l.label, v: l.allowedValues || [] })));
+        const sig = JSON.stringify(leaves.map((l) => ({ k: l.key, l: l.label, t: l.expressionTypeRef || '', v: l.allowedValues || [] })));
         if (sig === state.inputSig && list.children.length > 0) return;
         const prev = {};
         list.querySelectorAll('input').forEach((el) => { prev[el.dataset.k] = el.value; });
@@ -570,10 +591,13 @@ async function _refreshTestPanel(state) {
         state.inputs = {};
         leaves.forEach((lf, idx) => {
             const label = document.createElement('label');
-            label.innerHTML = '<span>' + _esc(lf.label) + ' <small style="color:#64748b;">(' + _esc(lf.key) + ')</small></span>';
+            const art = _typOf(lf);
+            label.dataset.typ = art[0];
+            label.innerHTML = '<span>' + _esc(lf.label) + (lf.label !== lf.key ? ' <small style="color:#64748b;">(' + _esc(lf.key) + ')</small>' : '') +
+                (art[0] ? ' <small class="qs-dmn-test-typ" title="' + _esc(art[2]) + '">' + _esc(art[1]) + '</small>' : '') + '</span>';
             const inp = document.createElement('input');
-            inp.type = 'text'; inp.dataset.k = lf.key;
-            inp.placeholder = 'FEEL-Wert';
+            inp.type = 'text'; inp.dataset.k = lf.key; inp.dataset.typ = art[0];
+            inp.placeholder = art[1]; inp.title = art[2];
             if (prev[lf.key] !== undefined) inp.value = prev[lf.key];
             inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') _runEval(state); });
             // Bei Wertaenderung in einem Input: vorheriges Eval-Ergebnis
@@ -597,7 +621,19 @@ async function _refreshTestPanel(state) {
                 label.appendChild(dl);
                 inp.setAttribute('list', dlid);
             }
-            label.appendChild(inp);
+            const zeile = document.createElement('span'); zeile.className = 'qs-dmn-test-feld';
+            zeile.appendChild(inp);
+            // Wahrheitswert: zwei Tasten schreiben true bzw. false ins Feld
+            if (art[0] === 'boolean') {
+                const zeig = () => zeile.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(inp.value.trim() === b.dataset.wert)));
+                [['true', 'ja'], ['false', 'nein']].forEach((w) => {
+                    const b = document.createElement('button'); b.type = 'button'; b.className = 'qs-dmn-test-wahl'; b.dataset.wert = w[0]; b.textContent = w[1];
+                    b.addEventListener('click', (e) => { e.preventDefault(); inp.value = inp.value.trim() === w[0] ? '' : w[0]; _resetEvalDisplay(state); zeig(); });
+                    zeile.appendChild(b);
+                });
+                inp.addEventListener('input', zeig); zeig();
+            }
+            label.appendChild(zeile);
             list.appendChild(label);
             state.inputs[lf.key] = inp;
         });
@@ -616,8 +652,9 @@ async function _runEval(state) {
         if (!graph) { _qsToast('XML konnte nicht geparst werden', 'error'); return; }
         const inputs = {};
         Object.entries(state.inputs).forEach(([k, el]) => {
-            const raw = el.value.trim();
-            if (!raw) return;
+            const eingabe = el.value.trim();
+            if (!eingabe) return;
+            const raw = _feelText(eingabe, el.dataset.typ || '');
             try { inputs[k] = _feelEval(raw, {}); }
             catch (e) { inputs[k] = raw; /* fallback */ }
         });

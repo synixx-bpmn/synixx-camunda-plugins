@@ -27,8 +27,7 @@ function buildMarkerHtml(elementId) {
     const d = document.createElement('div');
     d.className = 'qs-comment-dot';
     d.setAttribute('data-qs-elid', String(elementId));
-    d.title = 'Kommentar';
-    d.textContent = '!';
+    d.title = 'Dokumentation';   // das Symbol zeichnet style.css
     return d;
 }
 function getDocText(element) {
@@ -109,7 +108,7 @@ function computeMarkerPosition(element) {
     }
     let minX = Infinity, minY = Infinity;
     for (const wp of wps) { if (wp.x < minX) minX = wp.x; if (wp.y < minY) minY = wp.y; }
-    return { left: (mx - minX) - 9, top: (my - minY) - 9 };
+    return { left: (mx - minX) - 8, top: (my - minY) - 8 };
 }
 
 // Toolbar-Bauer kommt GETEILT aus qs-cm-analyse-wrap.js.

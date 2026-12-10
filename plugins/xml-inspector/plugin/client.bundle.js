@@ -1127,107 +1127,121 @@
       (function() {
         "use strict";
         const STYLE_ID = "qs-cm-analyse-style";
-        const SECTIONS = [
-          {
-            id: "modellieren",
-            label: "Modellieren",
-            grp: "structure",
-            col: 1,
-            pills: [
-              "qs-cm-pill-tags",
-              // Modell klassifizieren
-              "qs-cm-pill-comments"
-              // Dokumentation
-            ]
-          },
-          {
-            id: "pruefen",
-            label: "Pr\xFCfen",
-            grp: "neutral",
-            col: 1,
-            pills: [
-              "qs-cm-pill-graphviz",
-              // XML (Graph)
-              "qs-cm-pill-xmli",
-              // XML (Element)
-              "qs-cm-pill-xmlfull"
-              // XML (Gesamt)
-            ]
-          },
-          {
-            id: "ref",
-            label: "Nachschlagen",
-            grp: "neutral",
-            col: 1,
-            pills: [
-              "qs-cm-pill-notation",
-              // BPMN-Notation
-              "qs-cm-pill-feel-ref",
-              // FEEL
-              "qs-cm-pill-dmn-ref"
-              // DMN
-            ]
-          },
-          {
-            id: "file",
-            label: "Datei",
-            grp: "export",
-            col: 1,
-            pills: ["qs-cm-pill-tools"]
-          },
-          {
-            id: "simulieren",
-            label: "Simulieren",
-            grp: "inspect",
-            col: 2,
-            pills: [
-              "qs-cm-pill-variables",
-              // FEEL-Editor (ehem. SIM-Def)
-              "qs-cm-pill-feel",
-              // FEEL-Script (Auto-Eval-Toggle)
-              "qs-cm-pill-dmn-pause",
-              // DMN auswerten
-              "qs-cm-pill-ask-inputs",
-              // UserTask-Formular
-              "qs-cm-pill-msg-inputs",
-              // Nachrichten-Formular
-              "qs-cm-pill-trail",
-              // Pfadspur an/aus
-              "qs-cm-pill-sim-follow"
-              // Simulation folgt Ebenen
-            ]
-          },
-          {
-            id: "beobachten",
-            label: "Beobachten",
-            grp: "inspect",
-            col: 2,
-            pills: [
-              "qs-cm-pill-layers",
-              // Sicht-Cockpit
-              "qs-cm-pill-watch",
-              // FEEL-Viewer (ehem. SIM-Watch)
-              "qs-cm-pill-dmn-viewer",
-              // DMN-Viewer
-              "qs-cm-pill-simdef-trace",
-              // Definitionen im Verlauf
-              "qs-cm-pill-sim-runs",
-              // Simulationsläufe
-              "qs-cm-pill-color"
-              // Farb-Override
-            ]
-          },
-          {
-            id: "analysieren",
-            label: "Analysieren",
-            grp: "process",
-            col: 2,
-            pills: [
-              "qs-cm-pill-kpi"
-              // KPI-Analyse
-            ]
-          }
-        ];
+        const SECTIONS = sektionen();
+        function sektionen() {
+          return [
+            {
+              id: "modellieren",
+              label: "Modellieren",
+              grp: "structure",
+              col: 1,
+              pills: [
+                "qs-cm-pill-tags",
+                // Modell klassifizieren
+                "qs-cm-pill-comments"
+                // Dokumentation
+              ]
+            },
+            {
+              id: "pruefen",
+              label: "Pr\xFCfen",
+              grp: "neutral",
+              col: 1,
+              pills: [
+                "qs-cm-pill-graphviz",
+                // XML (Graph)
+                "qs-cm-pill-xmli",
+                // XML (Element)
+                "qs-cm-pill-xmlfull"
+                // XML (Gesamt)
+              ]
+            },
+            {
+              id: "ref",
+              label: "Nachschlagen",
+              grp: "neutral",
+              col: 1,
+              pills: [
+                "qs-cm-pill-notation",
+                // BPMN-Notation
+                "qs-cm-pill-feel-ref",
+                // FEEL
+                "qs-cm-pill-dmn-ref"
+                // DMN
+              ]
+            },
+            {
+              id: "file",
+              label: "Datei",
+              grp: "export",
+              col: 1,
+              pills: ["qs-cm-pill-tools"]
+            },
+            {
+              id: "simulieren",
+              label: "Simulieren",
+              grp: "inspect",
+              col: 2,
+              pills: [
+                "qs-cm-pill-simdisp",
+                // SIM-Einstellungen (mit ihr wandern die Schalter darunter aus dem Menü)
+                "qs-cm-pill-variables",
+                // FEEL-Editor (ehem. SIM-Def)
+                "qs-cm-pill-feel",
+                // FEEL-Script (Auto-Eval-Toggle)
+                "qs-cm-pill-dmn-pause",
+                // DMN auswerten
+                "qs-cm-pill-ask-inputs",
+                // UserTask-Formular
+                "qs-cm-pill-msg-inputs",
+                // Nachrichten-Formular
+                "qs-cm-pill-trail",
+                // Pfadspur an/aus
+                "qs-cm-pill-sim-follow"
+                // Simulation folgt Ebenen
+              ]
+            },
+            {
+              id: "beobachten",
+              label: "Beobachten",
+              grp: "inspect",
+              col: 2,
+              pills: [
+                "qs-cm-pill-layers",
+                // Sicht-Cockpit
+                "qs-cm-pill-watch",
+                // FEEL-Viewer (ehem. SIM-Watch)
+                "qs-cm-pill-dmn-viewer",
+                // DMN-Viewer
+                "qs-cm-pill-simdef-trace",
+                // Definitionen im Verlauf
+                "qs-cm-pill-sim-runs",
+                // Simulationsläufe
+                "qs-cm-pill-color"
+                // Farb-Override
+              ]
+            },
+            {
+              id: "analysieren",
+              label: "Analysieren",
+              grp: "process",
+              col: 2,
+              pills: [
+                "qs-cm-pill-kpi-edit",
+                // KPI-Editor
+                "qs-cm-pill-kpi"
+                // KPI-Analyse
+              ]
+            },
+            {
+              id: "fenster",
+              label: "Fenster",
+              grp: "neutral",
+              col: 2,
+              pills: ["qs-cm-pill-closewins"]
+            }
+          ];
+        }
         const GRP_COLORS = {
           inspect: "var(--qs-accent,#7dd3fc)",
           analysis: "var(--qs-accent,#7dd3fc)",
@@ -1237,6 +1251,14 @@
           export: "var(--qs-purple,#c084fc)",
           neutral: "var(--qs-text-mute,#8a909a)"
         };
+        const SIM_SCHALTER = [
+          "qs-cm-pill-feel",
+          "qs-cm-pill-dmn-pause",
+          "qs-cm-pill-ask-inputs",
+          "qs-cm-pill-msg-inputs",
+          "qs-cm-pill-trail",
+          "qs-cm-pill-sim-follow"
+        ];
         const CHK_PILLS = /* @__PURE__ */ new Set([
           "qs-cm-pill-trail",
           // Pfadspur an/aus
@@ -1264,7 +1286,8 @@
             }
             /* Pfadspur-Zustand am SYNIXX-Trigger:
                orange = Pfade werden dargestellt, neutral = aus. */
-            .qs-cm-analyse-wrap[data-trail-on="true"] > .qs-cm-pill-analyse {
+            /* Im Camunda Modeler mit Tokenspur (Knopfreihe links) bleibt der Knopf blau: die Pfadspur hat dort ihren eigenen Schalter in der Simulationsleiste. */
+            .qs-cm-pills:not(.qs-cm-pills-links) .qs-cm-analyse-wrap[data-trail-on="true"] > .qs-cm-pill-analyse {
                 background: #f59e0b !important; border-color: #d97706 !important;
                 color: #1a1d22 !important;
             }
@@ -1604,6 +1627,20 @@
                 if (btn) btn.classList.add("qs-cm-chk");
               }
             });
+            if (wrap.querySelector(".qs-cm-pill-simdisp")) {
+              let vb = wrap.querySelector(":scope > .qs-cm-analyse-verborgen");
+              if (!vb) {
+                vb = document.createElement("div");
+                vb.className = "qs-cm-analyse-verborgen";
+                vb.style.display = "none";
+                wrap.appendChild(vb);
+              }
+              SIM_SCHALTER.forEach((cls) => {
+                let u = wrap.querySelector(".qs-cm-analyse-group ." + cls);
+                while (u && u.parentElement && !u.parentElement.classList.contains("qs-cm-analyse-group")) u = u.parentElement;
+                if (u) vb.appendChild(u);
+              });
+            }
             const zeigt = (el) => {
               const btn = el.classList.contains("qs-cm-pill") ? el : el.querySelector(".qs-cm-pill") || el;
               return getComputedStyle(btn).display !== "none";
@@ -1726,9 +1763,12 @@
               "qs-cm-pill-simdef-trace",
               "qs-cm-pill-sim-runs",
               "qs-cm-pill-color",
-              "qs-cm-pill-kpi"
+              "qs-cm-pill-kpi",
+              "qs-cm-pill-simdisp",
+              "qs-cm-pill-kpi-edit",
+              "qs-cm-pill-closewins"
             ],
-            extra: [".qs-filterbar", ".djs-context-pad .entry.qs-cm-cp"]
+            extra: [".qs-filterbar", ".djs-context-pad .entry.qs-cm-cp", ".bts-entry.qs-sim-tog"]
           },
           {
             id: "kommentar",
@@ -1829,11 +1869,10 @@
         d.className = "qs-xmli-dot";
         d.setAttribute("data-qs-elid", String(elementId));
         d.title = "XML zu diesem Element";
-        d.textContent = "C";
         return d;
       }
       function computeMarkerPosition(element) {
-        const DOT_H = 18;
+        const DOT_H = 16;
         if (!element.waypoints) {
           const t = element.type || "";
           if (t.indexOf("Event") !== -1) return { bottom: -4 + DOT_H, right: 4 };
@@ -1851,7 +1890,7 @@
           totalLen += len;
         }
         if (totalLen === 0) return null;
-        const halfLen = totalLen / 2;
+        const halfLen = totalLen < 44 ? totalLen / 2 : totalLen / 2 - 20;
         let traversed = 0, mx = wps[0].x, my = wps[0].y;
         for (let i = 0; i < segLens.length; i++) {
           if (traversed + segLens[i] >= halfLen) {
@@ -1867,7 +1906,7 @@
           if (wp.x < minX) minX = wp.x;
           if (wp.y < minY) minY = wp.y;
         }
-        return { left: mx - minX - 9 - 22, top: my - minY - 9 };
+        return { left: mx - minX - 8, top: my - minY - 8 };
       }
       function escHtml(s) {
         return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");

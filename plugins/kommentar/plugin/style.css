@@ -1,24 +1,38 @@
-/* Marker (Eckbadge mit "!") und Hover-Tooltip fuer das Kommentar-Plugin.
+/* Marke (Kreis mit Blatt-Symbol) und Hover-Tooltip fuer das Kommentar-Plugin.
    Marker liegt als bpmn-js-Overlay im Diagram-Container und wird ueber
    data-qs-elid mit dem zugehoerigen BPMN-Element verknuepft. */
 
+/* Info-Marken am Element sind eine Familie (wie in Synixx BPMN): 16 px, weiße Fläche,
+   dünner farbiger Rand, Liniensymbol, kein Schatten. Die Farbe nennt die Art. */
 .qs-comment-dot {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
+    box-sizing: border-box;
     border-radius: 50%;
-    background: #fbbf24;
-    color: #000;
+    background: #fff;
+    color: #64748b;
+    border: 1px solid currentColor;
+    opacity: .85;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
-    font-weight: 900;
+    font-size: 0;
     line-height: 1;
     cursor: pointer;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35), 0 0 0 2px #fff;
     user-select: none;
     pointer-events: auto;
+}
+.qs-comment-dot::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M9 12h6M9 16h6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6z'/%3E%3Cpath d='M9 12h6M9 16h6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.qs-comment-dot:hover {
+    opacity: 1;
+    background: color-mix(in srgb, currentColor 12%, #fff);
 }
 
 .qs-comment-tooltip {
@@ -31,7 +45,7 @@
     font-size: 13px;
     line-height: 1.35;
     border-radius: 6px;
-    border: 1px solid #fbbf24;
+    border: 1px solid #4b5563;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
     pointer-events: auto;  /* Bridge-Hover: Maus über Tooltip haelt ihn offen */
     white-space: pre-wrap;

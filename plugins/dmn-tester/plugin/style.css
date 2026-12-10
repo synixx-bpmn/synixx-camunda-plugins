@@ -203,3 +203,36 @@
     min-width: 0;
     width: auto !important;
 }
+
+/* Datentyp am Eingabefeld, Tasten ja/nein bei Wahrheitswerten */
+.qs-dmn-test-typ {
+    float: right;
+    color: #64748b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0 6px;
+    font-size: 0.68rem;
+}
+.qs-dmn-test-feld {
+    display: flex;
+    gap: 4px;
+}
+.qs-dmn-test-feld input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.qs-dmn-test-wahl {
+    flex: 0 0 auto;
+    background: #0f172a;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 0 9px;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+.qs-dmn-test-wahl[aria-pressed="true"] {
+    background: #9be7ff;
+    border-color: #9be7ff;
+    color: #0a1f29;
+}

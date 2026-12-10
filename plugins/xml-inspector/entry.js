@@ -47,7 +47,6 @@ function buildMarkerHtml(elementId) {
     d.className = 'qs-xmli-dot';
     d.setAttribute('data-qs-elid', String(elementId));
     d.title = 'XML zu diesem Element';
-    d.textContent = 'C';
     return d;
 }
 
@@ -56,15 +55,14 @@ function buildMarkerHtml(elementId) {
 // Hoehe (18 px) mitrechnen, weil bpmn-js' position.bottom als
 // `top = -bottom + element.height` umgesetzt wird (siehe bpmn-xml-inspector.js).
 function computeMarkerPosition(element) {
-    const DOT_H = 18;
+    const DOT_H = 16;
     if (!element.waypoints) {
         const t = element.type || '';
         if (t.indexOf('Event') !== -1)   return { bottom: -4 + DOT_H, right: 4 };
         if (t.indexOf('Gateway') !== -1) return { bottom:  4 + DOT_H, right: 8 };
         return { bottom: 4 + DOT_H, right: 4 };
     }
-    // Connection: Mittelpunkt der Polyline, 22 px nach LINKS verschoben (analog
-    // Kommentar-Mittelpunkt + Inspector-Versatz im Web-Plugin).
+    // Verbindung: auf der Linie vor dem Mittelpunkt (wie im Web).
     const wps = element.waypoints;
     if (wps.length < 2) return null;
     const segLens = []; let totalLen = 0;
@@ -73,7 +71,8 @@ function computeMarkerPosition(element) {
         const len = Math.hypot(dx, dy); segLens.push(len); totalLen += len;
     }
     if (totalLen === 0) return null;
-    const halfLen = totalLen / 2;
+    // auf der Linie, 20 px vor der Mitte (dort sitzt die Dokumentations-Marke)
+    const halfLen = totalLen < 44 ? totalLen / 2 : totalLen / 2 - 20;
     let traversed = 0, mx = wps[0].x, my = wps[0].y;
     for (let i = 0; i < segLens.length; i++) {
         if (traversed + segLens[i] >= halfLen) {
@@ -86,7 +85,7 @@ function computeMarkerPosition(element) {
     }
     let minX = Infinity, minY = Infinity;
     for (const wp of wps) { if (wp.x < minX) minX = wp.x; if (wp.y < minY) minY = wp.y; }
-    return { left: (mx - minX) - 9 - 22, top: (my - minY) - 9 };
+    return { left: (mx - minX) - 8, top: (my - minY) - 8 };
 }
 
 function escHtml(s) {
