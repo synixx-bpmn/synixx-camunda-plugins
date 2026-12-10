@@ -1461,6 +1461,7 @@
                 padding: 4px;
             }
             .qs-notation-symbol svg { display: block; }
+            .qs-notation-info > .name .en { font-weight: 400; color: var(--qs-text-mute,#94a3b8); margin-left: 4px; }
             .qs-notation-info > .name {
                 color: var(--qs-blue-soft,#93c5fd);
                 font-weight: 600;
@@ -1492,13 +1493,60 @@
           document.head.appendChild(s);
         }
         function renderCatalog() {
+          const NAME_DE = {
+            "Start Event (None)": "Startereignis",
+            "Intermediate Event (None)": "Zwischenereignis",
+            "End Event (None)": "Endereignis",
+            "Intermediate Catch Event (mit Trigger)": "Eintretendes Zwischenereignis",
+            "Intermediate Throw Event (mit Trigger)": "Ausl\xF6sendes Zwischenereignis",
+            "Start Event (Event-SubProcess, unterbrechend)": "Start eines Ereignis-Teilprozesses (unterbrechend)",
+            "Start Event (Event-SubProcess, nicht unterbrechend)": "Start eines Ereignis-Teilprozesses (nicht unterbrechend)",
+            "Boundary Event (unterbrechend)": "Angeheftetes Ereignis (unterbrechend)",
+            "Boundary Event (nicht unterbrechend)": "Angeheftetes Ereignis (nicht unterbrechend)",
+            "Terminate End Event": "Terminierungs-Endereignis",
+            "Message": "Nachricht",
+            "Timer": "Zeit",
+            "Signal": "Signal",
+            "Error": "Fehler",
+            "Cancel": "Abbruch",
+            "Compensation": "Kompensation",
+            "Conditional": "Bedingung",
+            "Escalation": "Eskalation",
+            "Link": "Link",
+            "Multiple": "Mehrfach",
+            "Parallel Multiple": "Mehrfach parallel",
+            "Terminate": "Terminierung",
+            "Task (generisch)": "Aufgabe",
+            "User Task": "Benutzeraufgabe",
+            "Service Task": "Service-Aufgabe",
+            "Send Task": "Sendeaufgabe",
+            "Receive Task": "Empfangsaufgabe",
+            "Manual Task": "Manuelle Aufgabe",
+            "Business Rule Task": "Gesch\xE4ftsregelaufgabe",
+            "Script Task": "Skriptaufgabe",
+            "SubProcess (eingebettet)": "Teilprozess (eingebettet)",
+            "Transaction": "Transaktion",
+            "Call Activity": "Aufrufaktivit\xE4t",
+            "Exclusive Gateway (XOR)": "Exklusives Gateway",
+            "Inclusive Gateway (OR)": "Inklusives Gateway",
+            "Parallel Gateway (AND)": "Paralleles Gateway",
+            "Event-Based Gateway": "Ereignisbasiertes Gateway",
+            "Complex Gateway": "Komplexes Gateway",
+            "Data Object": "Datenobjekt",
+            "Data Store": "Datenspeicher",
+            "Data Input": "Dateneingabe",
+            "Data Output": "Datenausgabe",
+            "Sequence Flow": "Sequenzfluss",
+            "Message Flow": "Nachrichtenfluss",
+            "Association": "Assoziation",
+            "Default Flow": "Standardfluss",
+            "Conditional Flow": "Bedingter Fluss",
+            "Pool (Participant)": "Pool (Teilnehmer)",
+            "Lane": "Lane",
+            "Group": "Gruppe",
+            "Text Annotation": "Textanmerkung"
+          };
           const out = [];
-          out.push('<div class="qs-notation-toplinks">');
-          out.push('<strong style="color:var(--qs-text-dim,#cbd5e1);">\u{1F4D6} Mehr Info:</strong>');
-          out.push(`<a href="${esc(LINKS.omg)}" target="_blank" rel="noopener">OMG BPMN-Spec</a>`);
-          out.push(`<a href="${esc(LINKS.poster)}" target="_blank" rel="noopener">BPMN-Poster (DE)</a>`);
-          out.push(`<a href="${esc(LINKS.camunda)}" target="_blank" rel="noopener">Camunda Symbol Reference</a>`);
-          out.push("</div>");
           for (const cat of CATALOG) {
             out.push(`<div class="qs-notation-cat">`);
             out.push(`<div class="qs-notation-cat-head"><span class="qs-notation-cat-swatch" style="background:${esc(cat.color)};"></span>${esc(cat.category)}</div>`);
@@ -1510,16 +1558,25 @@
               const iconHtml = getIcon(it);
               out.push(`<div class="qs-notation-symbol">${iconHtml || esc(it.symbol || "\xB7")}</div>`);
               out.push('<div class="qs-notation-info">');
-              out.push(`<div class="name">${esc(it.name)}</div>`);
+              {
+                const de = NAME_DE[it.name];
+                out.push(de && de !== it.name ? `<div class="name">${esc(de)} <span class="en">${esc(it.name)}</span></div>` : `<div class="name">${esc(it.name)}</div>`);
+              }
               out.push(`<div class="desc">${esc(it.desc)}</div>`);
               out.push("</div>");
               out.push('<div class="qs-notation-links">');
-              if (it.cam) out.push(`<a href="${esc(it.cam)}" target="_blank" rel="noopener" title="Camunda BPMN Symbol Reference">Cam</a>`);
+              if (it.cam) out.push(`<a href="${esc(it.cam)}" target="_blank" rel="noopener" title="Dieses Symbol im Nachschlagewerk von Camunda \xF6ffnen">Camunda</a>`);
               out.push("</div>");
               out.push("</div>");
             }
             out.push("</div>");
           }
+          out.push('<div class="qs-notation-toplinks">');
+          out.push('<strong style="color:var(--qs-text-dim,#cbd5e1);">Weiterf\xFChrend:</strong>');
+          out.push(`<a href="${esc(LINKS.omg)}" target="_blank" rel="noopener">OMG BPMN-Spec</a>`);
+          out.push(`<a href="${esc(LINKS.poster)}" target="_blank" rel="noopener">BPMN-Poster (DE)</a>`);
+          out.push(`<a href="${esc(LINKS.camunda)}" target="_blank" rel="noopener">Camunda Symbol Reference</a>`);
+          out.push("</div>");
           return out.join("");
         }
         function attachBpmnNotation(viewer) {
@@ -1613,7 +1670,7 @@
           function buildPanel() {
             const div = document.createElement("div");
             div.className = "qs-cm-popup qs-cm-popup-pinned qs-notation-panel";
-            div.innerHTML = `<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#93c5fd;"><span data-icon="book-open"></span>BPMN-Notation</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus">\u26F6</button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen">\u2715</button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-notation-body">${renderCatalog()}</div></div>`;
+            div.innerHTML = `<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#93c5fd;"><span data-icon="book-open"></span>BPMN-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-notation-body">${renderCatalog()}</div></div>`;
             document.body.appendChild(div);
             div.style.left = "40px";
             div.style.top = "320px";

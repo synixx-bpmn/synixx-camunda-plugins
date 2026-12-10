@@ -1917,13 +1917,6 @@
         }
         function renderCatalog() {
           const out = [];
-          out.push('<div class="qs-feelref-toplinks">');
-          out.push('<strong style="color:var(--qs-text-dim,#cbd5e1);">\u{1F4D0} Externe Refs:</strong>');
-          out.push('<a href="' + esc(LINKS.omgDmn) + '" target="_blank" rel="noopener">DMN/FEEL Spec (OMG)</a>');
-          out.push('<a href="' + esc(LINKS.feelinGh) + '" target="_blank" rel="noopener">feelin GitHub</a>');
-          out.push('<a href="' + esc(LINKS.playground) + '" target="_blank" rel="noopener">Feel-Playground</a>');
-          out.push('<a href="' + esc(LINKS.camFeel) + '" target="_blank" rel="noopener">Camunda FEEL-Docs</a>');
-          out.push("</div>");
           out.push('<div class="qs-feelref-search"><input type="text" placeholder="Suche (Name, Syntax, Beschreibung)\u2026" autofocus></div>');
           for (const cat of CATALOG) {
             out.push('<div class="qs-feelref-cat" data-cat="' + esc(cat.category) + '">');
@@ -1945,6 +1938,13 @@
             }
             out.push("</div></div>");
           }
+          out.push('<div class="qs-feelref-toplinks">');
+          out.push('<strong style="color:var(--qs-text-dim,#cbd5e1);">Weiterf\xFChrend:</strong>');
+          out.push('<a href="' + esc(LINKS.omgDmn) + '" target="_blank" rel="noopener">DMN/FEEL Spec (OMG)</a>');
+          out.push('<a href="' + esc(LINKS.feelinGh) + '" target="_blank" rel="noopener">feelin GitHub</a>');
+          out.push('<a href="' + esc(LINKS.playground) + '" target="_blank" rel="noopener">Feel-Playground</a>');
+          out.push('<a href="' + esc(LINKS.camFeel) + '" target="_blank" rel="noopener">Camunda FEEL-Docs</a>');
+          out.push("</div>");
           return out.join("");
         }
         function attachFeelReference(viewer) {
@@ -1983,7 +1983,7 @@
           function buildPanel() {
             const div = document.createElement("div");
             div.className = "qs-cm-popup qs-cm-popup-pinned qs-feelref-panel";
-            div.innerHTML = '<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--qs-blue-soft,#93c5fd);"><span data-icon="sigma"></span>FEEL-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus">\u26F6</button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen">\u2715</button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-feelref-body">' + renderCatalog() + "</div></div>";
+            div.innerHTML = '<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--qs-blue-soft,#93c5fd);"><span data-icon="sigma"></span>FEEL-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-feelref-body">' + renderCatalog() + "</div></div>";
             document.body.appendChild(div);
             div.style.left = "60px";
             div.style.top = "340px";
