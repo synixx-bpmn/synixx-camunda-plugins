@@ -13442,7 +13442,7 @@
                 if (!m || m[0] !== o.name) return;
                 if (inp.expressionTypeRef && inp.expressionTypeRef !== o.typeRef) {
                   warns.push(
-                    "\u26A0 Typ-Konflikt: \xAB" + (dOut.name || dOut.id) + "\xBB liefert \u201E" + o.name + '" als <b>' + o.typeRef + "</b>, aber \xAB" + (dIn.name || dIn.id) + "\xBB erwartet im Input \u201E" + ex + '" <b>' + inp.expressionTypeRef + "</b>."
+                    "\u26A0 Typ-Konflikt: \xAB" + _esc(dOut.name || dOut.id) + "\xBB liefert \u201E" + _esc(o.name) + '" als <b>' + _esc(o.typeRef) + "</b>, aber \xAB" + _esc(dIn.name || dIn.id) + "\xBB erwartet im Input \u201E" + _esc(ex) + '" <b>' + _esc(inp.expressionTypeRef) + "</b>."
                   );
                 }
               });

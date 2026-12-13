@@ -55,7 +55,11 @@
           if (document.getElementById(STYLE_ID)) return;
           const s = document.createElement("style");
           s.id = STYLE_ID;
-          s.textContent = `
+          s.textContent = cssLinkVorschau() + cssPopup() + cssTextVorschau();
+          document.head.appendChild(s);
+        }
+        function cssLinkVorschau() {
+          return `
             .qs-comment-link { color: #9be7ff; text-decoration: underline; cursor: pointer; }
             .qs-comment-link-blocked { color: #f87171; cursor: not-allowed; }
             .qs-comment-inline { display: block; margin: 6px 0; position: relative; }
@@ -124,7 +128,10 @@
                 font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 12px; line-height: 1.4;
             }
-            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
+`;
+        }
+        function cssPopup() {
+          return `            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
             .qs-cm-popup:not(.qs-cm-popup-pinned) {
                 max-width: 540px; max-height: 420px;
                 overflow: auto;
@@ -205,7 +212,10 @@
             .qs-cm-popup-body img,
             .qs-cm-popup-body video { max-height: 340px; }
 
-            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
+`;
+        }
+        function cssTextVorschau() {
+          return `            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
                im Pin-Modus fuellt das pre den Body komplett. */
             .qs-comment-text-preview {
                 background: var(--qs-panel-3,#1a1d22);
@@ -266,7 +276,6 @@
             .qs-tx-eq      { color: var(--qs-text-mute,#94a3b8); }
             .qs-tx-val     { color: var(--qs-orange,#fb923c); }
         `;
-          document.head.appendChild(s);
         }
         return { STYLE_ID, ensureStyles };
       });
@@ -1017,778 +1026,793 @@
           playground: "https://nikku.github.io/feel-playground",
           camFeel: "https://docs.camunda.io/docs/components/modeler/feel/what-is-feel/"
         };
-        const CATALOG = [
-          {
-            category: "Datentypen & Literale",
-            color: "#fef3c7",
-            items: [
-              {
-                name: "Zahl",
-                syntax: "number",
-                desc: "Ganzzahl oder Dezimalzahl. Trennzeichen ist der Punkt.",
-                example: "42  -3.14  1.5e3",
-                result: "42, -3.14, 1500"
-              },
-              {
-                name: "String",
-                syntax: "string",
-                desc: "Text in doppelten Anf\xFChrungszeichen.",
-                example: '"gold"',
-                result: '"gold"'
-              },
-              {
-                name: "Boolean",
-                syntax: "true | false",
-                desc: "Wahrheitswerte (Kleinschreibung).",
-                example: "true",
-                result: "true"
-              },
-              {
-                name: "Null",
-                syntax: "null",
-                desc: "Abwesenheit eines Werts. Operationen auf null geben oft null zur\xFCck.",
-                example: "null",
-                result: "null"
-              },
-              {
-                name: "Liste",
-                syntax: "[v1, v2, ...]",
-                desc: "Geordnete Sammlung beliebiger Werte. 1-basiert indexierbar.",
-                example: "[1, 2, 3]",
-                result: "[1, 2, 3]"
-              },
-              {
-                name: "Context (Objekt)",
-                syntax: "{key: value, ...}",
-                desc: "Map mit benannten Eintr\xE4gen. Sp\xE4tere Eintr\xE4ge sehen fr\xFChere (Selbst-Referenz).",
-                example: "{a: 1, b: a + 1}",
-                result: "{a: 1, b: 2}"
-              },
-              {
-                name: "Datum",
-                syntax: 'date("YYYY-MM-DD")',
-                desc: "Datums-Literal ohne Zeitanteil.",
-                example: 'date("2026-05-28")',
-                result: "2026-05-28"
-              },
-              {
-                name: "Zeit",
-                syntax: 'time("HH:MM:SS")',
-                desc: "Tageszeit ohne Datum.",
-                example: 'time("14:30:00")',
-                result: "14:30:00"
-              },
-              {
-                name: "Date & Time",
-                syntax: 'date and time("YYYY-MM-DDTHH:MM:SS")',
-                desc: "Vollst\xE4ndiger Zeitstempel.",
-                example: 'date and time("2026-05-28T14:30:00")',
-                result: "2026-05-28T14:30:00"
-              },
-              {
-                name: "Days-and-Time Duration",
-                syntax: 'duration("PnDTnHnMnS")',
-                desc: "ISO-8601-Dauer in Tagen/Stunden/Minuten/Sekunden.",
-                example: 'duration("PT2H30M")',
-                result: "2h30min"
-              },
-              {
-                name: "Years-and-Months Duration",
-                syntax: 'duration("PnYnM")',
-                desc: "ISO-8601-Dauer in Jahren/Monaten.",
-                example: 'duration("P1Y6M")',
-                result: "1y6mo"
-              }
-            ]
-          },
-          {
-            category: "Operatoren",
-            color: "#fce7f3",
-            items: [
-              {
-                name: "Arithmetik",
-                syntax: "+ - * / **",
-                desc: "Plus, Minus, Mal, Geteilt, Potenz.",
-                example: "2 ** 3",
-                result: "8"
-              },
-              {
-                name: "Gleichheit",
-                syntax: "=",
-                desc: "Gleichheits-Vergleich (NICHT == wie in JS).",
-                example: "5 = 5",
-                result: "true"
-              },
-              {
-                name: "Ungleichheit",
-                syntax: "!=",
-                desc: "Ungleich-Vergleich.",
-                example: "5 != 6",
-                result: "true"
-              },
-              {
-                name: "Vergleich",
-                syntax: "< <= > >=",
-                desc: "Auf Zahlen, Datum, Zeit, String.",
-                example: "5 < 10",
-                result: "true"
-              },
-              {
-                name: "Und",
-                syntax: "and",
-                desc: "Logisches Und (klein, kein && wie in JS).",
-                example: "true and false",
-                result: "false"
-              },
-              {
-                name: "Oder",
-                syntax: "or",
-                desc: "Logisches Oder (klein, kein ||).",
-                example: "5 = 5 or 5 = 6",
-                result: "true"
-              },
-              {
-                name: "Nicht",
-                syntax: "not(expr)",
-                desc: "Logische Negation als Funktion.",
-                example: "not(true)",
-                result: "false"
-              },
-              {
-                name: "Bereichs-Literal",
-                syntax: "[lo..hi], (lo..hi]",
-                desc: "Geschlossener (eckig) bzw. offener (rund) Range. Haupts\xE4chlich in DMN-Unary-Tests.",
-                example: "5 in [1..10]",
-                result: "true"
-              },
-              {
-                name: "Listen-Mitglied",
-                syntax: "x in list",
-                desc: "Pr\xFCfung ob Wert in Liste.",
-                example: "3 in [1, 2, 3]",
-                result: "true"
-              },
-              {
-                name: "Modulo (Built-In)",
-                syntax: "modulo(n, divisor)",
-                desc: "Rest bei Ganzzahldivision. Hinweis: `mod` als Infix-Operator funktioniert in feelin NICHT.",
-                example: "modulo(10, 3)",
-                result: "1",
-                note: "`10 mod 3` bricht in feelin mit Parse-Error."
-              }
-            ]
-          },
-          {
-            category: "Kontrollfluss",
-            color: "#dbeafe",
-            items: [
-              {
-                name: "If-Then-Else",
-                syntax: "if cond then a else b",
-                desc: "Bedingter Ausdruck. else-Branch ist Pflicht (kein Schl\xFCsselwort wegnehmbar).",
-                example: 'if 5 > 3 then "ja" else "nein"',
-                result: '"ja"'
-              },
-              {
-                name: "For-In-Return",
-                syntax: "for x in list return expr",
-                desc: "Listen-Komprehension. Liefert eine neue Liste mit ausgewertetem expr pro Element.",
-                example: "for x in [1,2,3] return x * 2",
-                result: "[2, 4, 6]"
-              },
-              {
-                name: "For mit Range",
-                syntax: "for i in lo..hi return expr",
-                desc: "Iteriert \xFCber numerischen Bereich (inklusiv).",
-                example: "for i in 1..3 return i * i",
-                result: "[1, 4, 9]"
-              },
-              {
-                name: "Every-Satisfies",
-                syntax: "every x in list satisfies cond",
-                desc: "Wahr wenn cond f\xFCr ALLE Elemente wahr ist.",
-                example: "every x in [2,4,6] satisfies even(x)",
-                result: "true"
-              },
-              {
-                name: "Some-Satisfies",
-                syntax: "some x in list satisfies cond",
-                desc: "Wahr wenn cond f\xFCr MINDESTENS EIN Element wahr ist.",
-                example: "some x in [1,2,3] satisfies x > 2",
-                result: "true"
-              },
-              {
-                name: "let..in",
-                syntax: "let x = ... in expr",
-                desc: "Lokale Variable.",
-                example: "let t = 5 in t * 2",
-                result: "10 (theoretisch)",
-                note: "In feelin nicht zuverl\xE4ssig \u2014 gibt manchmal `false` zur\xFCck. Stattdessen Context mit Selbst-Referenz nutzen: `{t: 5, r: t*2}.r`."
-              }
-            ]
-          },
-          {
-            category: "Funktionen definieren",
-            color: "#f3e8ff",
-            items: [
-              {
-                name: "Anonyme Funktion",
-                syntax: "function(p1, p2) expression",
-                desc: "FEEL-Funktionsliteral. Liefert ein aufrufbares Wert-Objekt.",
-                example: "function(x) x * 2",
-                result: "\u0192 (callable)"
-              },
-              {
-                name: "Sofort-Aufruf",
-                syntax: "(function(p) ...)(arg)",
-                desc: "Anonyme Funktion direkt aufrufen.",
-                example: "(function(x) x*x)(4)",
-                result: "16"
-              },
-              {
-                name: "In Variable speichern",
-                syntax: "name = function(p) ...",
-                desc: "Funktion in einer Variable (qs:assign oder qs:function) ablegen, von \xFCberall aufrufbar.",
-                example: "umfuellen(klein, gross)",
-                result: "(siehe ScriptUmfuellen.md)"
-              },
-              {
-                name: "Closure mit dyn. Lookup",
-                syntax: "function() outerVar",
-                desc: "Au\xDFere Variablen werden beim Aufruf (nicht beim Definieren) aufgel\xF6st. Aktuelle Werte gelten.",
-                example: "definieren: f = function() x\nsp\xE4ter: x = 99; f()",
-                result: "99"
-              },
-              {
-                name: "Mehrere Parameter",
-                syntax: "function(a, b, c) ...",
-                desc: "Parameter werden positional \xFCbergeben.",
-                example: "(function(a,b) a + b)(3, 4)",
-                result: "7"
-              },
-              {
-                name: "DMN: Gesch\xE4ftswissensmodell aufrufen",
-                syntax: "BKM: Name(arg1, arg2)",
-                desc: "In einer DMN-Entscheidung wird ein Gesch\xE4ftswissensmodell (BKM) wie eine Funktion aufgerufen; die Argumente gehen in der Reihenfolge seiner Parameter hinein. Beispiel aus CarBoost: BKM Stundensatz(klasse) mit Tabelle Kompakt 95 \xB7 Mittel 110 \xB7 SUV 130.",
-                example: 'Stundensatz(fahrzeug.klasse) * zusatz_aw / 10\nmit klasse = "SUV", zusatz_aw = 20',
-                result: "260"
-              },
-              {
-                name: "DMN: benannte Argumente",
-                syntax: "BKM: Name(param: wert, \u2026)",
-                desc: "Argumente mit dem Parameternamen \u2014 Reihenfolge egal.",
-                example: 'Rabattsatz(typ: "Premium", betrag: 455)',
-                result: "0.05"
-              },
-              {
-                name: "DMN: Null-Falle",
-                syntax: "BKM ohne Treffer \u2192 null",
-                desc: "Greift im Gesch\xE4ftswissensmodell keine Regel, liefert es null; jede Rechnung damit wird ebenfalls null \u2014 still, ohne Fehler (auch in Camunda 8). Eine Regel f\xFCr \u201Esonst\u201C (-) vorsehen.",
-                example: 'Stundensatz("Transporter") * 10 / 10',
-                result: "null (mit Warnung)"
-              }
-            ]
-          },
-          {
-            category: "Built-In \xB7 Zahlen",
-            color: "#fef3c7",
-            items: [
-              {
-                name: "min",
-                syntax: "min(n1, n2, ...)",
-                desc: "Kleinster Wert. Variadisch oder mit Liste.",
-                example: "min(3, 1, 2)",
-                result: "1"
-              },
-              {
-                name: "max",
-                syntax: "max(n1, n2, ...)",
-                desc: "Gr\xF6\xDFter Wert.",
-                example: "max([3, 7, 2])",
-                result: "7"
-              },
-              {
-                name: "sum",
-                syntax: "sum(list)",
-                desc: "Summe aller Listen-Elemente.",
-                example: "sum([1, 2, 3])",
-                result: "6"
-              },
-              {
-                name: "mean",
-                syntax: "mean(list)",
-                desc: "Arithmetisches Mittel.",
-                example: "mean([2, 4, 6])",
-                result: "4"
-              },
-              {
-                name: "count",
-                syntax: "count(list)",
-                desc: "Anzahl der Elemente.",
-                example: "count([1, 2, 3, 4])",
-                result: "4"
-              },
-              {
-                name: "abs",
-                syntax: "abs(n)",
-                desc: "Absolutbetrag.",
-                example: "abs(-5.5)",
-                result: "5.5"
-              },
-              {
-                name: "floor",
-                syntax: "floor(n)",
-                desc: "Abrundung auf n\xE4chste ganze Zahl.",
-                example: "floor(2.7)",
-                result: "2"
-              },
-              {
-                name: "ceiling",
-                syntax: "ceiling(n)",
-                desc: "Aufrundung auf n\xE4chste ganze Zahl.",
-                example: "ceiling(2.3)",
-                result: "3"
-              },
-              {
-                name: "round",
-                syntax: "round(n, scale)",
-                desc: "Auf scale Dezimalstellen runden (Half-Even).",
-                example: "round(3.14159, 2)",
-                result: "3.14"
-              },
-              {
-                name: "decimal",
-                syntax: "decimal(n, scale)",
-                desc: "Wie round, FEEL-Standardname.",
-                example: "decimal(1/3, 3)",
-                result: "0.333"
-              },
-              {
-                name: "modulo",
-                syntax: "modulo(n, d)",
-                desc: "Rest der Division n/d.",
-                example: "modulo(7, 3)",
-                result: "1"
-              },
-              {
-                name: "even",
-                syntax: "even(n)",
-                desc: "Wahr wenn n gerade.",
-                example: "even(4)",
-                result: "true"
-              },
-              {
-                name: "odd",
-                syntax: "odd(n)",
-                desc: "Wahr wenn n ungerade.",
-                example: "odd(5)",
-                result: "true"
-              },
-              {
-                name: "sqrt",
-                syntax: "sqrt(n)",
-                desc: "Quadratwurzel.",
-                example: "sqrt(16)",
-                result: "4"
-              },
-              {
-                name: "product",
-                syntax: "product(list)",
-                desc: "Produkt aller Listen-Elemente.",
-                example: "product([2, 3, 4])",
-                result: "24"
-              }
-            ]
-          },
-          {
-            category: "Built-In \xB7 Listen",
-            color: "#dcfce7",
-            items: [
-              {
-                name: "list contains",
-                syntax: "list contains(list, value)",
-                desc: "Pr\xFCft ob value in list enthalten ist.",
-                example: "list contains([1,2,3], 2)",
-                result: "true"
-              },
-              {
-                name: "append",
-                syntax: "append(list, v1, v2, ...)",
-                desc: "F\xFCgt Werte ans Ende einer Liste an. Liefert neue Liste.",
-                example: "append([1,2], 3, 4)",
-                result: "[1, 2, 3, 4]"
-              },
-              {
-                name: "concatenate",
-                syntax: "concatenate(l1, l2, ...)",
-                desc: "Verkettet mehrere Listen.",
-                example: "concatenate([1,2], [3,4])",
-                result: "[1, 2, 3, 4]"
-              },
-              {
-                name: "insert before",
-                syntax: "insert before(list, pos, v)",
-                desc: "F\xFCgt v an Position pos ein (1-basiert).",
-                example: "insert before([1,3], 2, 2)",
-                result: "[1, 2, 3]"
-              },
-              {
-                name: "remove",
-                syntax: "remove(list, pos)",
-                desc: "Entfernt Element an Position pos.",
-                example: "remove([1,2,3], 2)",
-                result: "[1, 3]"
-              },
-              {
-                name: "reverse",
-                syntax: "reverse(list)",
-                desc: "Liste umkehren.",
-                example: "reverse([1,2,3])",
-                result: "[3, 2, 1]"
-              },
-              {
-                name: "sort",
-                syntax: "sort(list, precedes)",
-                desc: "Sortiert Liste anhand precedes-Funktion (a vor b \u21D2 true).",
-                example: "sort([3,1,2], function(a,b) a<b)",
-                result: "[1, 2, 3]"
-              },
-              {
-                name: "distinct values",
-                syntax: "distinct values(list)",
-                desc: "Doppelte Werte entfernen.",
-                example: "distinct values([1,2,2,3])",
-                result: "[1, 2, 3]"
-              },
-              {
-                name: "sublist",
-                syntax: "sublist(list, start [, length])",
-                desc: "Teilliste ab start (1-basiert), optional L\xE4nge.",
-                example: "sublist([1,2,3,4], 2, 2)",
-                result: "[2, 3]"
-              },
-              {
-                name: "flatten",
-                syntax: "flatten(nested)",
-                desc: "Verschachtelte Listen rekursiv pl\xE4tten.",
-                example: "flatten([[1,2], [3,[4]]])",
-                result: "[1, 2, 3, 4]"
-              },
-              {
-                name: "index of",
-                syntax: "index of(list, value)",
-                desc: "Liste der Positionen (1-basiert) an denen value vorkommt.",
-                example: "index of([1,2,3,2], 2)",
-                result: "[2, 4]"
-              }
-            ]
-          },
-          {
-            category: "Built-In \xB7 Strings",
-            color: "#cffafe",
-            items: [
-              {
-                name: "string length",
-                syntax: "string length(s)",
-                desc: "Anzahl Zeichen.",
-                example: 'string length("FEEL")',
-                result: "4"
-              },
-              {
-                name: "substring",
-                syntax: "substring(s, start [, len])",
-                desc: "Teilstring ab start (1-basiert), optional mit L\xE4nge.",
-                example: 'substring("hallo", 2, 3)',
-                result: '"all"'
-              },
-              {
-                name: "upper case",
-                syntax: "upper case(s)",
-                desc: "In Gro\xDFbuchstaben.",
-                example: 'upper case("feel")',
-                result: '"FEEL"'
-              },
-              {
-                name: "lower case",
-                syntax: "lower case(s)",
-                desc: "In Kleinbuchstaben.",
-                example: 'lower case("FEEL")',
-                result: '"feel"'
-              },
-              {
-                name: "contains",
-                syntax: "contains(s, sub)",
-                desc: "Pr\xFCft ob sub in s vorkommt.",
-                example: 'contains("hallo welt", "welt")',
-                result: "true"
-              },
-              {
-                name: "starts with",
-                syntax: "starts with(s, prefix)",
-                desc: "Pr\xFCft Anfang.",
-                example: 'starts with("hallo", "ha")',
-                result: "true"
-              },
-              {
-                name: "ends with",
-                syntax: "ends with(s, suffix)",
-                desc: "Pr\xFCft Ende.",
-                example: 'ends with("hallo", "lo")',
-                result: "true"
-              },
-              {
-                name: "replace",
-                syntax: "replace(s, regex, replacement)",
-                desc: "Regex-basierter Ersatz.",
-                example: 'replace("a-b-c", "-", "_")',
-                result: '"a_b_c"'
-              },
-              {
-                name: "split",
-                syntax: "split(s, regex)",
-                desc: "Zerlegt String anhand Regex-Trenner.",
-                example: 'split("a,b,c", ",")',
-                result: '["a", "b", "c"]'
-              },
-              {
-                name: "matches",
-                syntax: "matches(s, regex)",
-                desc: "Pr\xFCft ob String dem Regex entspricht.",
-                example: 'matches("abc123", "[a-z]+\\d+")',
-                result: "true"
-              }
-            ]
-          },
-          {
-            category: "Built-In \xB7 Context (Objekte)",
-            color: "#fae8ff",
-            items: [
-              {
-                name: "context put",
-                syntax: "context put(ctx, key, val)",
-                desc: "Liefert neuen Context mit gesetztem/ersetztem Eintrag. Alle anderen Felder unver\xE4ndert.",
-                example: 'context put({a:1, b:2}, "a", 99)',
-                result: "{a: 99, b: 2}"
-              },
-              {
-                name: "context merge",
-                syntax: "context merge([c1, c2, ...])",
-                desc: "Vereinigt mehrere Contexts (sp\xE4tere \xFCberschreiben fr\xFChere).",
-                example: "context merge([{a:1}, {b:2}])",
-                result: "{a: 1, b: 2}"
-              },
-              {
-                name: "get value",
-                syntax: "get value(ctx, key)",
-                desc: "Wert f\xFCr key abfragen (entspricht ctx.key).",
-                example: 'get value({a:1, b:2}, "a")',
-                result: "1"
-              },
-              {
-                name: "get entries",
-                syntax: "get entries(ctx)",
-                desc: "Liefert Liste von {key, value}-Records.",
-                example: "get entries({a:1, b:2})",
-                result: '[{key:"a",value:1}, {key:"b",value:2}]'
-              },
-              {
-                name: "Punkt-Zugriff",
-                syntax: "obj.feld",
-                desc: "Direkter Property-Zugriff (Standard-FEEL-Syntax).",
-                example: "{a: 5}.a",
-                result: "5"
-              },
-              {
-                name: "Verschachtelt",
-                syntax: "obj.sub.feld",
-                desc: "Tiefer Zugriff durch Verkettung.",
-                example: "{a: {b: 5}}.a.b",
-                result: "5"
-              }
-            ]
-          },
-          {
-            category: "Built-In \xB7 Datum & Zeit",
-            color: "#fed7aa",
-            items: [
-              {
-                name: "now",
-                syntax: "now()",
-                desc: "Aktueller Zeitstempel (date and time).",
-                example: "now()",
-                result: "2026-05-28T..."
-              },
-              {
-                name: "today",
-                syntax: "today()",
-                desc: "Heutiges Datum.",
-                example: "today()",
-                result: "2026-05-28"
-              },
-              {
-                name: "day of week",
-                syntax: "day of week(date)",
-                desc: 'Wochentag als Name ("Monday" .. "Sunday").',
-                example: 'day of week(date("2026-05-28"))',
-                result: '"Thursday"'
-              },
-              {
-                name: "day of year",
-                syntax: "day of year(date)",
-                desc: "Tag-Nummer im Jahr (1-366).",
-                example: 'day of year(date("2026-12-31"))',
-                result: "365"
-              },
-              {
-                name: "month of year",
-                syntax: "month of year(date)",
-                desc: 'Monatsname ("January" .. "December").',
-                example: 'month of year(date("2026-05-28"))',
-                result: '"May"'
-              },
-              {
-                name: "Datum-Differenz",
-                syntax: "a - b",
-                desc: "Subtraktion zweier Daten ergibt days-and-time duration.",
-                example: 'date("2026-12-31") - date("2026-05-28")',
-                result: "P217D"
-              },
-              {
-                name: "Datum + Duration",
-                syntax: "date + duration",
-                desc: "Verschiebt das Datum.",
-                example: 'date("2026-05-28") + duration("P7D")',
-                result: "2026-06-04"
-              }
-            ]
-          },
-          {
-            category: "Built-In \xB7 Konvertierung",
-            color: "#e0e7ff",
-            items: [
-              {
-                name: "number",
-                syntax: "number(s, group, decimal)",
-                desc: "String zu Zahl. group/decimal Separator-Strings (oder null).",
-                example: 'number("1234.5", null, ".")',
-                result: "1234.5"
-              },
-              {
-                name: "string",
-                syntax: "string(x)",
-                desc: "Beliebigen Wert zu String konvertieren.",
-                example: "string(42)",
-                result: '"42"'
-              },
-              {
-                name: "is defined",
-                syntax: "is defined(x)",
-                desc: "Pr\xFCfung ob x nicht null/undefined ist. Nur in Camunda \u2014 die Synixx-Simulation kennt die Funktion nicht (liefert null); dort x != null schreiben.",
-                example: "is defined(null)",
-                result: "false (Camunda) \xB7 null (Synixx)"
-              },
-              {
-                name: "Typ-Check",
-                syntax: "x instance of T",
-                desc: "Typpr\xFCfung.",
-                example: "5 instance of number",
-                result: "true"
-              }
-            ]
-          },
-          {
-            category: "Patterns & Tipps",
-            color: "#fee2e2",
-            items: [
-              {
-                name: "Null-sicher zugreifen",
-                syntax: "if x != null then x.feld else null",
-                desc: "Vor Punkt-Zugriff auf null pr\xFCfen \u2014 sonst null.feld \u2192 null mit Warning.",
-                example: 'if user != null then user.name else "anon"',
-                result: "(je nach user)"
-              },
-              {
-                name: "Default-Wert",
-                syntax: "if x != null then x else default",
-                desc: "Fallback wenn x null ist.",
-                example: "if menge != null then menge else 0",
-                result: "(0 falls null)"
-              },
-              {
-                name: "Mehrere Felder updaten",
-                syntax: "context put + context put",
-                desc: "Da FEEL pure ist: nacheinander mehrere context put aufrufen.",
-                example: 'context put(context put(o, "a", 1), "b", 2)',
-                result: "o mit a=1, b=2"
-              },
-              {
-                name: "Hilfs-Variable im Context",
-                syntax: "{t: berechnung, r: t * 2}",
-                desc: "Wenn ein Wert mehrfach gebraucht wird \u2014 Context mit Selbst-Referenz statt Wiederholung.",
-                example: "{t: 5+5, doppelt: t*2}.doppelt",
-                result: "20"
-              },
-              {
-                name: "Liste filtern",
-                syntax: "list[cond]",
-                desc: "Eckige Klammern mit Bedingung filtern eine Liste. `item` ist das aktuelle Element; bei Listen von Kontexten gehen die Feldnamen direkt.",
-                example: "[1,2,3,4][item > 2]",
-                result: "[3, 4]",
-                note: "Z\xE4hlen und Summieren dar\xFCber: count([1,2,3,4][item > 2]) \u2192 2, sum(\u2026) \u2192 7. Mit einer Zahl statt Bedingung: [1,2,3,4][2] \u2192 2 (Index, ab 1)."
-              }
-            ]
-          },
-          {
-            category: "feelin-spezifische Hinweise",
-            color: "#fef3c7",
-            items: [
-              {
-                name: "Engine",
-                syntax: "feelin 8.x",
-                desc: "JavaScript-Implementierung von Nico Rehwaldt. Deckt DMN-1.3\u20131.5-FEEL ab, nicht 100% TCK.",
-                example: "\u2014",
-                result: "\u2014"
-              },
-              {
-                name: "`let in` bricht",
-                syntax: "let x = 5 in x*2",
-                desc: "Parse-OK aber liefert oft falsche Ergebnisse (`false`). Workaround: Context mit Selbst-Referenz.",
-                example: "let t = 5 in t * 2",
-                result: "(unzuverl\xE4ssig)",
-                note: "Stattdessen: `{t: 5, r: t*2}.r` \u2192 liefert 10 zuverl\xE4ssig."
-              },
-              {
-                name: "`mod` Infix nicht supported",
-                syntax: "10 mod 3",
-                desc: "Parse-Error. modulo() als Funktion nutzen.",
-                example: "modulo(10, 3)",
-                result: "1"
-              },
-              {
-                name: "Warnings statt Errors",
-                syntax: "evaluate(expr, ctx).warnings",
-                desc: 'Bei undefinierten Variablen liefert feelin null + Warning statt Exception. Watch-Panel zeigt "ad-hoc" f\xFCr unerwartet entstandene Variablen.',
-                example: "unknown_var",
-                result: "null (mit warning)"
-              },
-              {
-                name: "Zahlen: Gleitkomma statt Dezimal",
-                syntax: "0.1 + 0.2",
-                desc: "feelin rechnet mit JavaScript-Gleitkommazahlen, Camunda 8 mit Dezimalzahlen. Abweichungen nur in den letzten Stellen und bei Rundung genau auf der Grenze (gegen Camunda 8.9 gepr\xFCft).",
-                example: "0.1 + 0.2\ndecimal(2.345, 2)",
-                result: "Synixx 0.30000000000000004 \xB7 2.35 \u2014 Camunda 0.3 \xB7 2.34",
-                note: "Testf\xE4lle mit Geldbetr\xE4gen: f\xFCr Grenzwerte die Camunda-Zahl erwarten oder ganzzahlig rechnen."
-              },
-              {
-                name: "Playground f\xFCr Tests",
-                syntax: "nikku.github.io/feel-playground",
-                desc: "Selbe Engine, interaktiv testbar im Browser.",
-                example: "\u2014",
-                result: "(siehe Top-Link)"
-              }
-            ]
-          }
-        ];
+        function feelGrundlagen() {
+          return [
+            {
+              category: "Datentypen & Literale",
+              color: "#fef3c7",
+              items: [
+                {
+                  name: "Zahl",
+                  syntax: "number",
+                  desc: "Ganzzahl oder Dezimalzahl. Trennzeichen ist der Punkt.",
+                  example: "42  -3.14  1.5e3",
+                  result: "42, -3.14, 1500"
+                },
+                {
+                  name: "String",
+                  syntax: "string",
+                  desc: "Text in doppelten Anf\xFChrungszeichen.",
+                  example: '"gold"',
+                  result: '"gold"'
+                },
+                {
+                  name: "Boolean",
+                  syntax: "true | false",
+                  desc: "Wahrheitswerte (Kleinschreibung).",
+                  example: "true",
+                  result: "true"
+                },
+                {
+                  name: "Null",
+                  syntax: "null",
+                  desc: "Abwesenheit eines Werts. Operationen auf null geben oft null zur\xFCck.",
+                  example: "null",
+                  result: "null"
+                },
+                {
+                  name: "Liste",
+                  syntax: "[v1, v2, ...]",
+                  desc: "Geordnete Sammlung beliebiger Werte. 1-basiert indexierbar.",
+                  example: "[1, 2, 3]",
+                  result: "[1, 2, 3]"
+                },
+                {
+                  name: "Context (Objekt)",
+                  syntax: "{key: value, ...}",
+                  desc: "Map mit benannten Eintr\xE4gen. Sp\xE4tere Eintr\xE4ge sehen fr\xFChere (Selbst-Referenz).",
+                  example: "{a: 1, b: a + 1}",
+                  result: "{a: 1, b: 2}"
+                },
+                {
+                  name: "Datum",
+                  syntax: 'date("YYYY-MM-DD")',
+                  desc: "Datums-Literal ohne Zeitanteil.",
+                  example: 'date("2026-05-28")',
+                  result: "2026-05-28"
+                },
+                {
+                  name: "Zeit",
+                  syntax: 'time("HH:MM:SS")',
+                  desc: "Tageszeit ohne Datum.",
+                  example: 'time("14:30:00")',
+                  result: "14:30:00"
+                },
+                {
+                  name: "Date & Time",
+                  syntax: 'date and time("YYYY-MM-DDTHH:MM:SS")',
+                  desc: "Vollst\xE4ndiger Zeitstempel.",
+                  example: 'date and time("2026-05-28T14:30:00")',
+                  result: "2026-05-28T14:30:00"
+                },
+                {
+                  name: "Days-and-Time Duration",
+                  syntax: 'duration("PnDTnHnMnS")',
+                  desc: "ISO-8601-Dauer in Tagen/Stunden/Minuten/Sekunden.",
+                  example: 'duration("PT2H30M")',
+                  result: "2h30min"
+                },
+                {
+                  name: "Years-and-Months Duration",
+                  syntax: 'duration("PnYnM")',
+                  desc: "ISO-8601-Dauer in Jahren/Monaten.",
+                  example: 'duration("P1Y6M")',
+                  result: "1y6mo"
+                }
+              ]
+            },
+            {
+              category: "Operatoren",
+              color: "#fce7f3",
+              items: [
+                {
+                  name: "Arithmetik",
+                  syntax: "+ - * / **",
+                  desc: "Plus, Minus, Mal, Geteilt, Potenz.",
+                  example: "2 ** 3",
+                  result: "8"
+                },
+                {
+                  name: "Gleichheit",
+                  syntax: "=",
+                  desc: "Gleichheits-Vergleich (NICHT == wie in JS).",
+                  example: "5 = 5",
+                  result: "true"
+                },
+                {
+                  name: "Ungleichheit",
+                  syntax: "!=",
+                  desc: "Ungleich-Vergleich.",
+                  example: "5 != 6",
+                  result: "true"
+                },
+                {
+                  name: "Vergleich",
+                  syntax: "< <= > >=",
+                  desc: "Auf Zahlen, Datum, Zeit, String.",
+                  example: "5 < 10",
+                  result: "true"
+                },
+                {
+                  name: "Und",
+                  syntax: "and",
+                  desc: "Logisches Und (klein, kein && wie in JS).",
+                  example: "true and false",
+                  result: "false"
+                },
+                {
+                  name: "Oder",
+                  syntax: "or",
+                  desc: "Logisches Oder (klein, kein ||).",
+                  example: "5 = 5 or 5 = 6",
+                  result: "true"
+                },
+                {
+                  name: "Nicht",
+                  syntax: "not(expr)",
+                  desc: "Logische Negation als Funktion.",
+                  example: "not(true)",
+                  result: "false"
+                },
+                {
+                  name: "Bereichs-Literal",
+                  syntax: "[lo..hi], (lo..hi]",
+                  desc: "Geschlossener (eckig) bzw. offener (rund) Range. Haupts\xE4chlich in DMN-Unary-Tests.",
+                  example: "5 in [1..10]",
+                  result: "true"
+                },
+                {
+                  name: "Listen-Mitglied",
+                  syntax: "x in list",
+                  desc: "Pr\xFCfung ob Wert in Liste.",
+                  example: "3 in [1, 2, 3]",
+                  result: "true"
+                },
+                {
+                  name: "Modulo (Built-In)",
+                  syntax: "modulo(n, divisor)",
+                  desc: "Rest bei Ganzzahldivision. Hinweis: `mod` als Infix-Operator funktioniert in feelin NICHT.",
+                  example: "modulo(10, 3)",
+                  result: "1",
+                  note: "`10 mod 3` bricht in feelin mit Parse-Error."
+                }
+              ]
+            },
+            {
+              category: "Kontrollfluss",
+              color: "#dbeafe",
+              items: [
+                {
+                  name: "If-Then-Else",
+                  syntax: "if cond then a else b",
+                  desc: "Bedingter Ausdruck. else-Branch ist Pflicht (kein Schl\xFCsselwort wegnehmbar).",
+                  example: 'if 5 > 3 then "ja" else "nein"',
+                  result: '"ja"'
+                },
+                {
+                  name: "For-In-Return",
+                  syntax: "for x in list return expr",
+                  desc: "Listen-Komprehension. Liefert eine neue Liste mit ausgewertetem expr pro Element.",
+                  example: "for x in [1,2,3] return x * 2",
+                  result: "[2, 4, 6]"
+                },
+                {
+                  name: "For mit Range",
+                  syntax: "for i in lo..hi return expr",
+                  desc: "Iteriert \xFCber numerischen Bereich (inklusiv).",
+                  example: "for i in 1..3 return i * i",
+                  result: "[1, 4, 9]"
+                },
+                {
+                  name: "Every-Satisfies",
+                  syntax: "every x in list satisfies cond",
+                  desc: "Wahr wenn cond f\xFCr ALLE Elemente wahr ist.",
+                  example: "every x in [2,4,6] satisfies even(x)",
+                  result: "true"
+                },
+                {
+                  name: "Some-Satisfies",
+                  syntax: "some x in list satisfies cond",
+                  desc: "Wahr wenn cond f\xFCr MINDESTENS EIN Element wahr ist.",
+                  example: "some x in [1,2,3] satisfies x > 2",
+                  result: "true"
+                },
+                {
+                  name: "let..in",
+                  syntax: "let x = ... in expr",
+                  desc: "Lokale Variable.",
+                  example: "let t = 5 in t * 2",
+                  result: "10 (theoretisch)",
+                  note: "In feelin nicht zuverl\xE4ssig \u2014 gibt manchmal `false` zur\xFCck. Stattdessen Context mit Selbst-Referenz nutzen: `{t: 5, r: t*2}.r`."
+                }
+              ]
+            },
+            {
+              category: "Funktionen definieren",
+              color: "#f3e8ff",
+              items: [
+                {
+                  name: "Anonyme Funktion",
+                  syntax: "function(p1, p2) expression",
+                  desc: "FEEL-Funktionsliteral. Liefert ein aufrufbares Wert-Objekt.",
+                  example: "function(x) x * 2",
+                  result: "\u0192 (callable)"
+                },
+                {
+                  name: "Sofort-Aufruf",
+                  syntax: "(function(p) ...)(arg)",
+                  desc: "Anonyme Funktion direkt aufrufen.",
+                  example: "(function(x) x*x)(4)",
+                  result: "16"
+                },
+                {
+                  name: "In Variable speichern",
+                  syntax: "name = function(p) ...",
+                  desc: "Funktion in einer Variable (qs:assign oder qs:function) ablegen, von \xFCberall aufrufbar.",
+                  example: "umfuellen(klein, gross)",
+                  result: "(siehe ScriptUmfuellen.md)"
+                },
+                {
+                  name: "Closure mit dyn. Lookup",
+                  syntax: "function() outerVar",
+                  desc: "Au\xDFere Variablen werden beim Aufruf (nicht beim Definieren) aufgel\xF6st. Aktuelle Werte gelten.",
+                  example: "definieren: f = function() x\nsp\xE4ter: x = 99; f()",
+                  result: "99"
+                },
+                {
+                  name: "Mehrere Parameter",
+                  syntax: "function(a, b, c) ...",
+                  desc: "Parameter werden positional \xFCbergeben.",
+                  example: "(function(a,b) a + b)(3, 4)",
+                  result: "7"
+                },
+                {
+                  name: "DMN: Gesch\xE4ftswissensmodell aufrufen",
+                  syntax: "BKM: Name(arg1, arg2)",
+                  desc: "In einer DMN-Entscheidung wird ein Gesch\xE4ftswissensmodell (BKM) wie eine Funktion aufgerufen; die Argumente gehen in der Reihenfolge seiner Parameter hinein. Beispiel aus CarBoost: BKM Stundensatz(klasse) mit Tabelle Kompakt 95 \xB7 Mittel 110 \xB7 SUV 130.",
+                  example: 'Stundensatz(fahrzeug.klasse) * zusatz_aw / 10\nmit klasse = "SUV", zusatz_aw = 20',
+                  result: "260"
+                },
+                {
+                  name: "DMN: benannte Argumente",
+                  syntax: "BKM: Name(param: wert, \u2026)",
+                  desc: "Argumente mit dem Parameternamen \u2014 Reihenfolge egal.",
+                  example: 'Rabattsatz(typ: "Premium", betrag: 455)',
+                  result: "0.05"
+                },
+                {
+                  name: "DMN: Null-Falle",
+                  syntax: "BKM ohne Treffer \u2192 null",
+                  desc: "Greift im Gesch\xE4ftswissensmodell keine Regel, liefert es null; jede Rechnung damit wird ebenfalls null \u2014 still, ohne Fehler (auch in Camunda 8). Eine Regel f\xFCr \u201Esonst\u201C (-) vorsehen.",
+                  example: 'Stundensatz("Transporter") * 10 / 10',
+                  result: "null (mit Warnung)"
+                }
+              ]
+            }
+          ];
+        }
+        function feelBuiltInZahlenListen() {
+          return [
+            {
+              category: "Built-In \xB7 Zahlen",
+              color: "#fef3c7",
+              items: [
+                {
+                  name: "min",
+                  syntax: "min(n1, n2, ...)",
+                  desc: "Kleinster Wert. Variadisch oder mit Liste.",
+                  example: "min(3, 1, 2)",
+                  result: "1"
+                },
+                {
+                  name: "max",
+                  syntax: "max(n1, n2, ...)",
+                  desc: "Gr\xF6\xDFter Wert.",
+                  example: "max([3, 7, 2])",
+                  result: "7"
+                },
+                {
+                  name: "sum",
+                  syntax: "sum(list)",
+                  desc: "Summe aller Listen-Elemente.",
+                  example: "sum([1, 2, 3])",
+                  result: "6"
+                },
+                {
+                  name: "mean",
+                  syntax: "mean(list)",
+                  desc: "Arithmetisches Mittel.",
+                  example: "mean([2, 4, 6])",
+                  result: "4"
+                },
+                {
+                  name: "count",
+                  syntax: "count(list)",
+                  desc: "Anzahl der Elemente.",
+                  example: "count([1, 2, 3, 4])",
+                  result: "4"
+                },
+                {
+                  name: "abs",
+                  syntax: "abs(n)",
+                  desc: "Absolutbetrag.",
+                  example: "abs(-5.5)",
+                  result: "5.5"
+                },
+                {
+                  name: "floor",
+                  syntax: "floor(n)",
+                  desc: "Abrundung auf n\xE4chste ganze Zahl.",
+                  example: "floor(2.7)",
+                  result: "2"
+                },
+                {
+                  name: "ceiling",
+                  syntax: "ceiling(n)",
+                  desc: "Aufrundung auf n\xE4chste ganze Zahl.",
+                  example: "ceiling(2.3)",
+                  result: "3"
+                },
+                {
+                  name: "round",
+                  syntax: "round(n, scale)",
+                  desc: "Auf scale Dezimalstellen runden (Half-Even).",
+                  example: "round(3.14159, 2)",
+                  result: "3.14"
+                },
+                {
+                  name: "decimal",
+                  syntax: "decimal(n, scale)",
+                  desc: "Wie round, FEEL-Standardname.",
+                  example: "decimal(1/3, 3)",
+                  result: "0.333"
+                },
+                {
+                  name: "modulo",
+                  syntax: "modulo(n, d)",
+                  desc: "Rest der Division n/d.",
+                  example: "modulo(7, 3)",
+                  result: "1"
+                },
+                {
+                  name: "even",
+                  syntax: "even(n)",
+                  desc: "Wahr wenn n gerade.",
+                  example: "even(4)",
+                  result: "true"
+                },
+                {
+                  name: "odd",
+                  syntax: "odd(n)",
+                  desc: "Wahr wenn n ungerade.",
+                  example: "odd(5)",
+                  result: "true"
+                },
+                {
+                  name: "sqrt",
+                  syntax: "sqrt(n)",
+                  desc: "Quadratwurzel.",
+                  example: "sqrt(16)",
+                  result: "4"
+                },
+                {
+                  name: "product",
+                  syntax: "product(list)",
+                  desc: "Produkt aller Listen-Elemente.",
+                  example: "product([2, 3, 4])",
+                  result: "24"
+                }
+              ]
+            },
+            {
+              category: "Built-In \xB7 Listen",
+              color: "#dcfce7",
+              items: [
+                {
+                  name: "list contains",
+                  syntax: "list contains(list, value)",
+                  desc: "Pr\xFCft ob value in list enthalten ist.",
+                  example: "list contains([1,2,3], 2)",
+                  result: "true"
+                },
+                {
+                  name: "append",
+                  syntax: "append(list, v1, v2, ...)",
+                  desc: "F\xFCgt Werte ans Ende einer Liste an. Liefert neue Liste.",
+                  example: "append([1,2], 3, 4)",
+                  result: "[1, 2, 3, 4]"
+                },
+                {
+                  name: "concatenate",
+                  syntax: "concatenate(l1, l2, ...)",
+                  desc: "Verkettet mehrere Listen.",
+                  example: "concatenate([1,2], [3,4])",
+                  result: "[1, 2, 3, 4]"
+                },
+                {
+                  name: "insert before",
+                  syntax: "insert before(list, pos, v)",
+                  desc: "F\xFCgt v an Position pos ein (1-basiert).",
+                  example: "insert before([1,3], 2, 2)",
+                  result: "[1, 2, 3]"
+                },
+                {
+                  name: "remove",
+                  syntax: "remove(list, pos)",
+                  desc: "Entfernt Element an Position pos.",
+                  example: "remove([1,2,3], 2)",
+                  result: "[1, 3]"
+                },
+                {
+                  name: "reverse",
+                  syntax: "reverse(list)",
+                  desc: "Liste umkehren.",
+                  example: "reverse([1,2,3])",
+                  result: "[3, 2, 1]"
+                },
+                {
+                  name: "sort",
+                  syntax: "sort(list, precedes)",
+                  desc: "Sortiert Liste anhand precedes-Funktion (a vor b \u21D2 true).",
+                  example: "sort([3,1,2], function(a,b) a<b)",
+                  result: "[1, 2, 3]"
+                },
+                {
+                  name: "distinct values",
+                  syntax: "distinct values(list)",
+                  desc: "Doppelte Werte entfernen.",
+                  example: "distinct values([1,2,2,3])",
+                  result: "[1, 2, 3]"
+                },
+                {
+                  name: "sublist",
+                  syntax: "sublist(list, start [, length])",
+                  desc: "Teilliste ab start (1-basiert), optional L\xE4nge.",
+                  example: "sublist([1,2,3,4], 2, 2)",
+                  result: "[2, 3]"
+                },
+                {
+                  name: "flatten",
+                  syntax: "flatten(nested)",
+                  desc: "Verschachtelte Listen rekursiv pl\xE4tten.",
+                  example: "flatten([[1,2], [3,[4]]])",
+                  result: "[1, 2, 3, 4]"
+                },
+                {
+                  name: "index of",
+                  syntax: "index of(list, value)",
+                  desc: "Liste der Positionen (1-basiert) an denen value vorkommt.",
+                  example: "index of([1,2,3,2], 2)",
+                  result: "[2, 4]"
+                }
+              ]
+            }
+          ];
+        }
+        function feelBuiltInTextZeit() {
+          return [
+            {
+              category: "Built-In \xB7 Strings",
+              color: "#cffafe",
+              items: [
+                {
+                  name: "string length",
+                  syntax: "string length(s)",
+                  desc: "Anzahl Zeichen.",
+                  example: 'string length("FEEL")',
+                  result: "4"
+                },
+                {
+                  name: "substring",
+                  syntax: "substring(s, start [, len])",
+                  desc: "Teilstring ab start (1-basiert), optional mit L\xE4nge.",
+                  example: 'substring("hallo", 2, 3)',
+                  result: '"all"'
+                },
+                {
+                  name: "upper case",
+                  syntax: "upper case(s)",
+                  desc: "In Gro\xDFbuchstaben.",
+                  example: 'upper case("feel")',
+                  result: '"FEEL"'
+                },
+                {
+                  name: "lower case",
+                  syntax: "lower case(s)",
+                  desc: "In Kleinbuchstaben.",
+                  example: 'lower case("FEEL")',
+                  result: '"feel"'
+                },
+                {
+                  name: "contains",
+                  syntax: "contains(s, sub)",
+                  desc: "Pr\xFCft ob sub in s vorkommt.",
+                  example: 'contains("hallo welt", "welt")',
+                  result: "true"
+                },
+                {
+                  name: "starts with",
+                  syntax: "starts with(s, prefix)",
+                  desc: "Pr\xFCft Anfang.",
+                  example: 'starts with("hallo", "ha")',
+                  result: "true"
+                },
+                {
+                  name: "ends with",
+                  syntax: "ends with(s, suffix)",
+                  desc: "Pr\xFCft Ende.",
+                  example: 'ends with("hallo", "lo")',
+                  result: "true"
+                },
+                {
+                  name: "replace",
+                  syntax: "replace(s, regex, replacement)",
+                  desc: "Regex-basierter Ersatz.",
+                  example: 'replace("a-b-c", "-", "_")',
+                  result: '"a_b_c"'
+                },
+                {
+                  name: "split",
+                  syntax: "split(s, regex)",
+                  desc: "Zerlegt String anhand Regex-Trenner.",
+                  example: 'split("a,b,c", ",")',
+                  result: '["a", "b", "c"]'
+                },
+                {
+                  name: "matches",
+                  syntax: "matches(s, regex)",
+                  desc: "Pr\xFCft ob String dem Regex entspricht.",
+                  example: 'matches("abc123", "[a-z]+\\d+")',
+                  result: "true"
+                }
+              ]
+            },
+            {
+              category: "Built-In \xB7 Context (Objekte)",
+              color: "#fae8ff",
+              items: [
+                {
+                  name: "context put",
+                  syntax: "context put(ctx, key, val)",
+                  desc: "Liefert neuen Context mit gesetztem/ersetztem Eintrag. Alle anderen Felder unver\xE4ndert.",
+                  example: 'context put({a:1, b:2}, "a", 99)',
+                  result: "{a: 99, b: 2}"
+                },
+                {
+                  name: "context merge",
+                  syntax: "context merge([c1, c2, ...])",
+                  desc: "Vereinigt mehrere Contexts (sp\xE4tere \xFCberschreiben fr\xFChere).",
+                  example: "context merge([{a:1}, {b:2}])",
+                  result: "{a: 1, b: 2}"
+                },
+                {
+                  name: "get value",
+                  syntax: "get value(ctx, key)",
+                  desc: "Wert f\xFCr key abfragen (entspricht ctx.key).",
+                  example: 'get value({a:1, b:2}, "a")',
+                  result: "1"
+                },
+                {
+                  name: "get entries",
+                  syntax: "get entries(ctx)",
+                  desc: "Liefert Liste von {key, value}-Records.",
+                  example: "get entries({a:1, b:2})",
+                  result: '[{key:"a",value:1}, {key:"b",value:2}]'
+                },
+                {
+                  name: "Punkt-Zugriff",
+                  syntax: "obj.feld",
+                  desc: "Direkter Property-Zugriff (Standard-FEEL-Syntax).",
+                  example: "{a: 5}.a",
+                  result: "5"
+                },
+                {
+                  name: "Verschachtelt",
+                  syntax: "obj.sub.feld",
+                  desc: "Tiefer Zugriff durch Verkettung.",
+                  example: "{a: {b: 5}}.a.b",
+                  result: "5"
+                }
+              ]
+            },
+            {
+              category: "Built-In \xB7 Datum & Zeit",
+              color: "#fed7aa",
+              items: [
+                {
+                  name: "now",
+                  syntax: "now()",
+                  desc: "Aktueller Zeitstempel (date and time).",
+                  example: "now()",
+                  result: "2026-05-28T..."
+                },
+                {
+                  name: "today",
+                  syntax: "today()",
+                  desc: "Heutiges Datum.",
+                  example: "today()",
+                  result: "2026-05-28"
+                },
+                {
+                  name: "day of week",
+                  syntax: "day of week(date)",
+                  desc: 'Wochentag als Name ("Monday" .. "Sunday").',
+                  example: 'day of week(date("2026-05-28"))',
+                  result: '"Thursday"'
+                },
+                {
+                  name: "day of year",
+                  syntax: "day of year(date)",
+                  desc: "Tag-Nummer im Jahr (1-366).",
+                  example: 'day of year(date("2026-12-31"))',
+                  result: "365"
+                },
+                {
+                  name: "month of year",
+                  syntax: "month of year(date)",
+                  desc: 'Monatsname ("January" .. "December").',
+                  example: 'month of year(date("2026-05-28"))',
+                  result: '"May"'
+                },
+                {
+                  name: "Datum-Differenz",
+                  syntax: "a - b",
+                  desc: "Subtraktion zweier Daten ergibt days-and-time duration.",
+                  example: 'date("2026-12-31") - date("2026-05-28")',
+                  result: "P217D"
+                },
+                {
+                  name: "Datum + Duration",
+                  syntax: "date + duration",
+                  desc: "Verschiebt das Datum.",
+                  example: 'date("2026-05-28") + duration("P7D")',
+                  result: "2026-06-04"
+                }
+              ]
+            },
+            {
+              category: "Built-In \xB7 Konvertierung",
+              color: "#e0e7ff",
+              items: [
+                {
+                  name: "number",
+                  syntax: "number(s, group, decimal)",
+                  desc: "String zu Zahl. group/decimal Separator-Strings (oder null).",
+                  example: 'number("1234.5", null, ".")',
+                  result: "1234.5"
+                },
+                {
+                  name: "string",
+                  syntax: "string(x)",
+                  desc: "Beliebigen Wert zu String konvertieren.",
+                  example: "string(42)",
+                  result: '"42"'
+                },
+                {
+                  name: "is defined",
+                  syntax: "is defined(x)",
+                  desc: "Pr\xFCfung ob x nicht null/undefined ist. Nur in Camunda \u2014 die Synixx-Simulation kennt die Funktion nicht (liefert null); dort x != null schreiben.",
+                  example: "is defined(null)",
+                  result: "false (Camunda) \xB7 null (Synixx)"
+                },
+                {
+                  name: "Typ-Check",
+                  syntax: "x instance of T",
+                  desc: "Typpr\xFCfung.",
+                  example: "5 instance of number",
+                  result: "true"
+                }
+              ]
+            }
+          ];
+        }
+        function feelHinweise() {
+          return [
+            {
+              category: "Patterns & Tipps",
+              color: "#fee2e2",
+              items: [
+                {
+                  name: "Null-sicher zugreifen",
+                  syntax: "if x != null then x.feld else null",
+                  desc: "Vor Punkt-Zugriff auf null pr\xFCfen \u2014 sonst null.feld \u2192 null mit Warning.",
+                  example: 'if user != null then user.name else "anon"',
+                  result: "(je nach user)"
+                },
+                {
+                  name: "Default-Wert",
+                  syntax: "if x != null then x else default",
+                  desc: "Fallback wenn x null ist.",
+                  example: "if menge != null then menge else 0",
+                  result: "(0 falls null)"
+                },
+                {
+                  name: "Mehrere Felder updaten",
+                  syntax: "context put + context put",
+                  desc: "Da FEEL pure ist: nacheinander mehrere context put aufrufen.",
+                  example: 'context put(context put(o, "a", 1), "b", 2)',
+                  result: "o mit a=1, b=2"
+                },
+                {
+                  name: "Hilfs-Variable im Context",
+                  syntax: "{t: berechnung, r: t * 2}",
+                  desc: "Wenn ein Wert mehrfach gebraucht wird \u2014 Context mit Selbst-Referenz statt Wiederholung.",
+                  example: "{t: 5+5, doppelt: t*2}.doppelt",
+                  result: "20"
+                },
+                {
+                  name: "Liste filtern",
+                  syntax: "list[cond]",
+                  desc: "Eckige Klammern mit Bedingung filtern eine Liste. `item` ist das aktuelle Element; bei Listen von Kontexten gehen die Feldnamen direkt.",
+                  example: "[1,2,3,4][item > 2]",
+                  result: "[3, 4]",
+                  note: "Z\xE4hlen und Summieren dar\xFCber: count([1,2,3,4][item > 2]) \u2192 2, sum(\u2026) \u2192 7. Mit einer Zahl statt Bedingung: [1,2,3,4][2] \u2192 2 (Index, ab 1)."
+                }
+              ]
+            },
+            {
+              category: "feelin-spezifische Hinweise",
+              color: "#fef3c7",
+              items: [
+                {
+                  name: "Engine",
+                  syntax: "feelin 8.x",
+                  desc: "JavaScript-Implementierung von Nico Rehwaldt. Deckt DMN-1.3\u20131.5-FEEL ab, nicht 100% TCK.",
+                  example: "\u2014",
+                  result: "\u2014"
+                },
+                {
+                  name: "`let in` bricht",
+                  syntax: "let x = 5 in x*2",
+                  desc: "Parse-OK aber liefert oft falsche Ergebnisse (`false`). Workaround: Context mit Selbst-Referenz.",
+                  example: "let t = 5 in t * 2",
+                  result: "(unzuverl\xE4ssig)",
+                  note: "Stattdessen: `{t: 5, r: t*2}.r` \u2192 liefert 10 zuverl\xE4ssig."
+                },
+                {
+                  name: "`mod` Infix nicht supported",
+                  syntax: "10 mod 3",
+                  desc: "Parse-Error. modulo() als Funktion nutzen.",
+                  example: "modulo(10, 3)",
+                  result: "1"
+                },
+                {
+                  name: "Warnings statt Errors",
+                  syntax: "evaluate(expr, ctx).warnings",
+                  desc: 'Bei undefinierten Variablen liefert feelin null + Warning statt Exception. Watch-Panel zeigt "ad-hoc" f\xFCr unerwartet entstandene Variablen.',
+                  example: "unknown_var",
+                  result: "null (mit warning)"
+                },
+                {
+                  name: "Zahlen: Gleitkomma statt Dezimal",
+                  syntax: "0.1 + 0.2",
+                  desc: "feelin rechnet mit JavaScript-Gleitkommazahlen, Camunda 8 mit Dezimalzahlen. Abweichungen nur in den letzten Stellen und bei Rundung genau auf der Grenze (gegen Camunda 8.9 gepr\xFCft).",
+                  example: "0.1 + 0.2\ndecimal(2.345, 2)",
+                  result: "Synixx 0.30000000000000004 \xB7 2.35 \u2014 Camunda 0.3 \xB7 2.34",
+                  note: "Testf\xE4lle mit Geldbetr\xE4gen: f\xFCr Grenzwerte die Camunda-Zahl erwarten oder ganzzahlig rechnen."
+                },
+                {
+                  name: "Playground f\xFCr Tests",
+                  syntax: "nikku.github.io/feel-playground",
+                  desc: "Selbe Engine, interaktiv testbar im Browser.",
+                  example: "\u2014",
+                  result: "(siehe Top-Link)"
+                }
+              ]
+            }
+          ];
+        }
+        const CATALOG = [].concat(feelGrundlagen(), feelBuiltInZahlenListen(), feelBuiltInTextZeit(), feelHinweise());
         function esc(s) {
           return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }

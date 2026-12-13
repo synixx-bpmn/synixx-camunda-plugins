@@ -171,7 +171,11 @@
           if (document.getElementById(STYLE_ID)) return;
           const s = document.createElement("style");
           s.id = STYLE_ID;
-          s.textContent = `
+          s.textContent = cssLinkVorschau() + cssPopup() + cssTextVorschau();
+          document.head.appendChild(s);
+        }
+        function cssLinkVorschau() {
+          return `
             .qs-comment-link { color: #9be7ff; text-decoration: underline; cursor: pointer; }
             .qs-comment-link-blocked { color: #f87171; cursor: not-allowed; }
             .qs-comment-inline { display: block; margin: 6px 0; position: relative; }
@@ -240,7 +244,10 @@
                 font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 12px; line-height: 1.4;
             }
-            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
+`;
+        }
+        function cssPopup() {
+          return `            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
             .qs-cm-popup:not(.qs-cm-popup-pinned) {
                 max-width: 540px; max-height: 420px;
                 overflow: auto;
@@ -321,7 +328,10 @@
             .qs-cm-popup-body img,
             .qs-cm-popup-body video { max-height: 340px; }
 
-            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
+`;
+        }
+        function cssTextVorschau() {
+          return `            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
                im Pin-Modus fuellt das pre den Body komplett. */
             .qs-comment-text-preview {
                 background: var(--qs-panel-3,#1a1d22);
@@ -382,7 +392,6 @@
             .qs-tx-eq      { color: var(--qs-text-mute,#94a3b8); }
             .qs-tx-val     { color: var(--qs-orange,#fb923c); }
         `;
-          document.head.appendChild(s);
         }
         return { STYLE_ID, ensureStyles };
       });

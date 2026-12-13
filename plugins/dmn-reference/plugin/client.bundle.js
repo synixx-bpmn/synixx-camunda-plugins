@@ -55,7 +55,11 @@
           if (document.getElementById(STYLE_ID)) return;
           const s = document.createElement("style");
           s.id = STYLE_ID;
-          s.textContent = `
+          s.textContent = cssLinkVorschau() + cssPopup() + cssTextVorschau();
+          document.head.appendChild(s);
+        }
+        function cssLinkVorschau() {
+          return `
             .qs-comment-link { color: #9be7ff; text-decoration: underline; cursor: pointer; }
             .qs-comment-link-blocked { color: #f87171; cursor: not-allowed; }
             .qs-comment-inline { display: block; margin: 6px 0; position: relative; }
@@ -124,7 +128,10 @@
                 font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 12px; line-height: 1.4;
             }
-            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
+`;
+        }
+        function cssPopup() {
+          return `            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
             .qs-cm-popup:not(.qs-cm-popup-pinned) {
                 max-width: 540px; max-height: 420px;
                 overflow: auto;
@@ -205,7 +212,10 @@
             .qs-cm-popup-body img,
             .qs-cm-popup-body video { max-height: 340px; }
 
-            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
+`;
+        }
+        function cssTextVorschau() {
+          return `            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
                im Pin-Modus fuellt das pre den Body komplett. */
             .qs-comment-text-preview {
                 background: var(--qs-panel-3,#1a1d22);
@@ -266,7 +276,6 @@
             .qs-tx-eq      { color: var(--qs-text-mute,#94a3b8); }
             .qs-tx-val     { color: var(--qs-orange,#fb923c); }
         `;
-          document.head.appendChild(s);
         }
         return { STYLE_ID, ensureStyles };
       });
@@ -1017,406 +1026,417 @@
           dmnTck: "https://dmn-tck.github.io/tck/",
           feelinGh: "https://github.com/nikku/feelin"
         };
-        const CATALOG = [
-          {
-            category: "Konzepte (DRG)",
-            color: "#dbeafe",
-            items: [
-              {
-                name: "Decision",
-                syntax: "<bpmn:businessRuleTask>",
-                desc: "Eine Entscheidung. Hat genau eine Ausgabe-Logik, typischerweise eine Decision Table. Im BPMN wird sie \xFCber einen BusinessRuleTask referenziert (qs:dmnDecision).",
-                example: '<qs:dmnDecision src="entscheidungen.dmn" decisionId="rabatt"/>',
-                result: "(DMN wird ausgewertet)"
-              },
-              {
-                name: "Decision Table",
-                syntax: "rows \xD7 (inputs|outputs)",
-                desc: "Tabellarische Repr\xE4sentation einer Entscheidung. Jede Zeile = eine Regel; Spalten links = Input-Tests, Spalten rechts = Outputs.",
-                example: '(siehe \u201EHit Policies" unten)',
-                result: ""
-              },
-              {
-                name: "DRG (Decision Requirements Graph)",
-                syntax: "",
-                desc: "Diagramm das Decisions, ihre Input-Daten und Beziehungen visualisiert. Eine DMN-Datei kann mehrere verkettete Decisions enthalten.",
-                example: "",
-                result: ""
-              },
-              {
-                name: "Input Data",
-                syntax: "",
-                desc: "Externe Werte, die in Decisions einflie\xDFen. In Synixx: kommen aus qs:dmnInput-Mappings am BusinessRuleTask oder aus dem Sim-Kontext (varValues).",
-                example: '<qs:dmnInput name="alter" expression="kunde.alter"/>',
-                result: ""
-              },
-              {
-                name: "BKM (Business Knowledge Model)",
-                syntax: "Gesch\xE4ftswissensmodell",
-                desc: "Wiederverwendbare Logik mit Parametern (Tabelle oder FEEL-Ausdruck), die mehrere Decisions aufrufen. Synixx wertet BKMs aus \u2014 siehe Kategorie \u201EGesch\xE4ftswissen & Ausdr\xFCcke\u201C.",
-                example: "",
-                result: ""
-              },
-              {
-                name: "Information Requirement",
-                syntax: "\u2192",
-                desc: "Verbindungspfeil im DRG: zeigt dass eine Decision Werte einer anderen oder Input-Daten ben\xF6tigt.",
-                example: "",
-                result: ""
-              }
-            ]
-          },
-          {
-            category: "Gesch\xE4ftswissen & Ausdr\xFCcke",
-            color: "var(--qs-dmnref-bkm, #ede9fe)",
-            items: [
-              {
-                name: "Gesch\xE4ftswissensmodell (BKM)",
-                syntax: "Name(parameter)",
-                desc: "Logik einmal, Aufruf \xFCberall: ein BKM hat Parameter und einen Rumpf (Entscheidungstabelle oder FEEL-Ausdruck), der NUR die Parameter liest. Beispiel CarBoost: Stundensatz(klasse). Mit Tabelle anlegen: BKM im DRD \u2192 Ersetzen \u2192 \u201EDecision table\u201C.",
-                result: 'Stundensatz("SUV") = 130',
-                example: 'BKM Stundensatz(klasse: string) \u2014 UNIQUE\n klasse        \u2502 Stundensatz\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n "Kompakt"     \u2502 95\n "Mittel"      \u2502 110\n "SUV"         \u2502 130'
-              },
-              {
-                name: "Literal-Ausdruck (Decision)",
-                syntax: "Entscheidung = FEEL",
-                desc: "Die Entscheidung ist ein einzelner FEEL-Ausdruck \xFCber ihre Eingaben und vorgelagerte Entscheidungen.",
-                example: "Inspektionspreis = Satz * inspektion_aw / 10\nmit Satz = 130, inspektion_aw = 15",
-                result: "195"
-              },
-              {
-                name: "Aufruf im Ausdruck",
-                syntax: "BKM(argumente)",
-                desc: "Ein Literal-Ausdruck ruft das BKM wie eine Funktion auf (Argumente in Parameter-Reihenfolge oder benannt).",
-                example: 'Zusatzpreis = Stundensatz(fahrzeug.klasse) * zusatz_aw / 10\nmit klasse = "SUV", zusatz_aw = 20',
-                result: "260"
-              },
-              {
-                name: "Aufruf (Invocation)",
-                syntax: "BKM + Binding je Parameter",
-                desc: "Eigene Entscheidungslogik ohne Formel: aufgerufenes BKM und je Parameter ein Binding \u201EParameter = Ausdruck\u201C. Anlegen in Synixx: Entscheidung im DRD \u2192 Ersetzen \u2192 \u201EInvocation (BKM call)\u201C. Im DRD tr\xE4gt sie das Abzeichen \u201E\u0192 Aufruf\u201C; Klick \xF6ffnet die Bindings.",
-                example: 'Satz = Stundensatz mit klasse = fahrzeug.klasse\n(fahrzeug.klasse = "SUV")',
-                result: "130"
-              },
-              {
-                name: "Wissensanforderung",
-                syntax: "- - \u25B8",
-                desc: "Gestrichelter Pfeil vom BKM zur aufrufenden Entscheidung. Synixx legt ihn an, sobald ein Ausdruck das BKM aufruft; die Pr\xFCfung meldet Aufrufe ohne Pfeil und Pfeile ohne Aufruf.",
-                example: "",
-                result: ""
-              },
-              {
-                name: "Null-Falle",
-                syntax: "kein Treffer \u2192 null",
-                desc: "Greift im BKM keine Regel, ist das Ergebnis null \u2014 und jede Rechnung damit auch. Kein Fehler, auch in Camunda 8 nicht; nur die Synixx-Pr\xFCfung warnt vorher (\u201Ekeine Regel greift bei \u2026 = anderer Wert\u201C).",
-                example: 'Stundensatz("Transporter")\nAbhilfe: Regel f\xFCr \u201Esonst\u201C (-) mit einem Wert oder einer Kennzeichnung',
-                result: "null"
-              }
-            ]
-          },
-          {
-            category: "Hit Policies (Single Output)",
-            color: "#dcfce7",
-            items: [
-              {
-                name: "UNIQUE (U)",
-                syntax: "Default",
-                desc: "Genau EINE Regel darf matchen. Bei mehreren Treffern = Validierungs-Fehler. Sicherste Wahl f\xFCr gut definierte Regelwerke.",
-                example: "Eingabe: alter=18 \u2192 erste Tabelle unten",
-                result: "genau 1 Treffer \u2192 liefert dessen Output"
-              },
-              {
-                name: "FIRST (F)",
-                syntax: "",
-                desc: "Mehrere Regeln d\xFCrfen matchen \u2014 der erste Treffer (zeilenweise von oben) wird genommen. Pragmatisch wenn Regel-Reihenfolge die Priorit\xE4t ist.",
-                example: 'Regel 1: alter < 18 \u2192 "rabatt 50%"\nRegel 2: alter < 25 \u2192 "rabatt 20%"\nEingabe: 17',
-                result: '"rabatt 50%" (Regel 1 first)'
-              },
-              {
-                name: "PRIORITY (P)",
-                syntax: "",
-                desc: 'Mehrere Treffer erlaubt \u2014 der mit der h\xF6chsten Output-Priorit\xE4t gewinnt (Output-Werte sind hierarchisch geordnet, z.B. "high","medium","low").',
-                example: "Outputs: high > medium > low (so deklariert)",
-                result: 'Bei Treffer "low" + "high" \u2192 "high"'
-              },
-              {
-                name: "ANY (A)",
-                syntax: "",
-                desc: "Mehrere Regeln d\xFCrfen matchen, aber ALLE M\xDCSSEN denselben Output liefern (redundante Regeln). Bei Diskrepanz = Fehler.",
-                example: 'Regel A: x>10 \u2192 "ja"\nRegel B: y>5 \u2192 "ja"\nx=12, y=10',
-                result: '"ja" (beide treffen, gleicher Output)'
-              }
-            ]
-          },
-          {
-            category: "Hit Policies (Multiple Outputs)",
-            color: "#bbf7d0",
-            items: [
-              {
-                name: "COLLECT (C)",
-                syntax: "",
-                desc: "Sammelt ALLE Treffer als Liste. Reihenfolge unbestimmt. Ohne Aggregator: Liste von Outputs. Mit Aggregator: ein einzelner Wert (siehe unten).",
-                example: "Eingabe matched 3 Regeln",
-                result: "liste mit 3 Output-Werten"
-              },
-              {
-                name: "COLLECT + SUM (C+)",
-                syntax: "C+",
-                desc: "Aggregator: addiert Output-Werte aller Treffer. Output muss numerisch sein.",
-                example: "Treffer-Outputs: 10, 20, 5",
-                result: "35"
-              },
-              {
-                name: "COLLECT + MIN (C<)",
-                syntax: "C<",
-                desc: "Aggregator: Minimum aller Treffer.",
-                example: "Treffer-Outputs: 10, 20, 5",
-                result: "5"
-              },
-              {
-                name: "COLLECT + MAX (C>)",
-                syntax: "C>",
-                desc: "Aggregator: Maximum aller Treffer.",
-                example: "Treffer-Outputs: 10, 20, 5",
-                result: "20"
-              },
-              {
-                name: "COLLECT + COUNT (C#)",
-                syntax: "C#",
-                desc: "Aggregator: Anzahl Treffer.",
-                example: "Treffer-Outputs: 10, 20, 5",
-                result: "3"
-              },
-              {
-                name: "RULE ORDER (R)",
-                syntax: "R",
-                desc: "Wie COLLECT, aber Reihenfolge = XML-Reihenfolge der Regeln.",
-                example: "Regeln 1,3,5 treffen",
-                result: "[output1, output3, output5]"
-              },
-              {
-                name: "OUTPUT ORDER (O)",
-                syntax: "O",
-                desc: "Wie COLLECT, aber sortiert nach Output-Priorit\xE4t (wie PRIORITY, aber mit allen Treffern).",
-                example: "Outputs sortiert high > medium > low",
-                result: '["high", "high", "medium", "low"]'
-              }
-            ]
-          },
-          {
-            category: "Input-Spalten \xB7 Unary Tests",
-            color: "#fef3c7",
-            items: [
-              {
-                name: "Konstante",
-                syntax: "value",
-                desc: "Direkter Vergleich auf Gleichheit. Strings IN ANF\xDCHRUNGSZEICHEN.",
-                example: '5  \xB7  "gold"  \xB7  true',
-                result: "matched wenn Input gleich"
-              },
-              {
-                name: "Vergleichs-Operator",
-                syntax: "< <= > >= = !=",
-                desc: "Beziehung zum Input-Wert.",
-                example: '>= 18  \xB7  != "blocked"',
-                result: "matched wenn Bedingung wahr"
-              },
-              {
-                name: "Bereich (geschlossen)",
-                syntax: "[lo..hi]",
-                desc: "Inklusiv beide Grenzen.",
-                example: "[18..65]",
-                result: "matched wenn 18 \u2264 x \u2264 65"
-              },
-              {
-                name: "Bereich (offen)",
-                syntax: "(lo..hi)  oder  [lo..hi)",
-                desc: "Runde Klammer = exklusiv, eckig = inklusiv. Kombinationen m\xF6glich.",
-                example: "[0..100)",
-                result: "matched wenn 0 \u2264 x < 100"
-              },
-              {
-                name: "Liste / OR-Verkn\xFCpfung",
-                syntax: "v1, v2, v3",
-                desc: "Komma-separierte Liste \u2014 matched wenn Input EINEN dieser Werte hat.",
-                example: '"gold", "silver", "bronze"',
-                result: "matched bei einem der drei"
-              },
-              {
-                name: "Negation",
-                syntax: "not(...)",
-                desc: "Negiert einen Unary Test.",
-                example: 'not(0)  \xB7  not("blocked", "fraud")',
-                result: "matched wenn NICHT 0 / nicht in Liste"
-              },
-              {
-                name: "Wildcard",
-                syntax: "-",
-                desc: 'Bindestrich = \u201Eegal" / \u201Ematched immer". Praktisch wenn nur andere Spalten relevant sind.',
-                example: "-",
-                result: "matched immer"
-              },
-              {
-                name: "FEEL-Ausdruck",
-                syntax: "? expr",
-                desc: "Verweis auf den Input-Wert via `?` (Standard-FEEL). Erlaubt komplexe Logik.",
-                example: "? > preis * 1.5",
-                result: "matched wenn input > preis*1.5"
-              }
-            ]
-          },
-          {
-            category: "Output-Spalten",
-            color: "#fae8ff",
-            items: [
-              {
-                name: "Konstante",
-                syntax: "literal",
-                desc: "Direkter Wert. Strings in Anf\xFChrungszeichen, Zahlen ohne.",
-                example: '"Gold-Kunde"  \xB7  42  \xB7  true',
-                result: "wird als Output geliefert"
-              },
-              {
-                name: "FEEL-Expression",
-                syntax: "beliebige FEEL",
-                desc: "Output kann jeder FEEL-Ausdruck sein \u2014 referenziert Inputs und andere Decisions.",
-                example: "preis * (1 - rabatt/100)",
-                result: "berechneter Wert"
-              },
-              {
-                name: "Context (Objekt)",
-                syntax: "{f1: ..., f2: ...}",
-                desc: "Output kann ein Context sein \u2014 mehrere Output-Felder zugleich.",
-                example: '{rabatt: 20, gruppe: "premium"}',
-                result: "Objekt mit beiden Feldern"
-              },
-              {
-                name: "Liste",
-                syntax: "[v1, v2, ...]",
-                desc: "Output als Liste, z.B. bei COLLECT-Hit-Policy aggregierte Treffer.",
-                example: "[product1, product2]",
-                result: "Liste"
-              },
-              {
-                name: "null",
-                syntax: "null",
-                desc: "Explizit kein Wert. Wird oft als Default-Output gesetzt wenn keine Regel matched.",
-                example: "null",
-                result: "null"
-              }
-            ]
-          },
-          {
-            category: "qs:dmnDecision (Synixx-Integration)",
-            color: "#cffafe",
-            items: [
-              {
-                name: "BusinessRuleTask + DMN",
-                syntax: "<qs:dmnDecision>",
-                desc: "Verkn\xFCpft einen BusinessRuleTask mit einer Decision in einer DMN-Datei. Wird beim Token-Eintritt evaluiert.",
-                example: '<qs:dmnDecision src="./entscheidungen.dmn" decisionId="rabatt" pause="false">',
-                result: "DMN l\xE4uft, Output \u2192 Sim-Kontext"
-              },
-              {
-                name: "Input-Mapping",
-                syntax: '<qs:dmnInput name="..." expression="..."/>',
-                desc: "Berechnet einen FEEL-Ausdruck und \xFCbergibt ihn unter `name` an die DMN. Leeres expression = Variable gleichen Namens aus varValues nehmen.",
-                example: '<qs:dmnInput name="alter" expression="kunde.alter"/>',
-                result: "DMN sieht alter=\u2026"
-              },
-              {
-                name: "Output-Mapping",
-                syntax: '<qs:dmnOutput from="..." to="..."/>',
-                desc: "Mappt einen DMN-Output-Namen (from) auf einen Sim-Variablennamen (to). Mehrfach m\xF6glich.",
-                example: '<qs:dmnOutput from="kategorie" to="rabattKategorie"/>',
-                result: "varValues.rabattKategorie wird gesetzt"
-              },
-              {
-                name: "Pause-Modus",
-                syntax: 'pause="true"',
-                desc: "Zwingt das Modal zur DMN-Auswertung statt Auto-Eval. Praktisch f\xFCr Debugging oder wenn Inputs erst durch User-Entscheidung kommen.",
-                example: '<qs:dmnDecision \u2026 pause="true">',
-                result: "Modal beim Token-Eintritt"
-              },
-              {
-                name: "Globaler Pause-Toggle",
-                syntax: "\u23F8 DMN pausiert",
-                desc: "Im Werkzeuge-Dropdown: globaler Override. Wenn an, pausieren ALLE DMN-Decisions (egal was die XML-Attribut sagt).",
-                example: "(siehe Werkzeuge \u2192 Simulation)",
-                result: "alle DMN \u2192 Modal"
-              },
-              {
-                name: "Decision-Eval testen",
-                syntax: "\u{1F333} DMN-Tester Plugin",
-                desc: "Separates Plugin: l\xE4dt eine DMN-Datei, l\xE4sst manuell Eingaben setzen und sieht alle Decisions live ausgewertet. Ohne BPMN-Sim.",
-                example: '(Pill \u201EDMN-Tester")',
-                result: ""
-              }
-            ]
-          },
-          {
-            category: "Engine-Hinweise (feelin)",
-            color: "#fef3c7",
-            items: [
-              {
-                name: "DMN-Version",
-                syntax: "feelin 6.x",
-                desc: "Deckt DMN-1.3/1.4-FEEL ab. Spec ist DMN 1.5 (2023) \u2014 die meisten Konstrukte sind aber bereits in 1.3 enthalten.",
-                example: "",
-                result: "",
-                note: "Nicht 100% DMN-TCK-konform \u2014 exotische Konstrukte k\xF6nnen abweichen."
-              },
-              {
-                name: "Unary Tests vs. FEEL",
-                syntax: "Input-Cell vs. Output-Cell",
-                desc: "Input-Cells sind Unary Tests (Pattern Matching gegen Input-Wert). Output-Cells sind volle FEEL-Expressions. Verwechseln f\xFChrt zu Fehlern.",
-                example: "Input: [18..65]   Output: 18..65 w\xFCrde Range-Literal sein",
-                result: ""
-              },
-              {
-                name: "Hit Policy fehlt",
-                syntax: "Default = UNIQUE",
-                desc: "Wenn keine Hit Policy angegeben, wird UNIQUE angenommen. Bei mehreren Treffern \u2192 Fehler oder erster Treffer (engine-abh\xE4ngig).",
-                example: "",
-                result: ""
-              },
-              {
-                name: "Fehlende Defaults",
-                syntax: "Output bei 0 Treffern",
-                desc: "Wenn keine Regel matched und keine Default-Output-Werte gesetzt sind, liefert die Decision null. Im Sim-Kontext erscheint die Output-Variable mit null.",
-                example: "",
-                result: ""
-              },
-              {
-                name: "Strings ohne Quotes",
-                syntax: "Falle!",
-                desc: 'H\xE4ufiger Fehler: in Input/Output-Cell Strings ohne `"`. Werden dann als Variable interpretiert \u2192 null oder Warning.',
-                example: 'gold (ohne Quotes)  \xB7  "gold" (richtig)',
-                result: ""
-              }
-            ]
-          },
-          {
-            category: "Beispiel-Tabelle: Rabatt nach Alter",
-            color: "#fed7aa",
-            items: [
-              {
-                name: "Decision Table",
-                desc: "Klassisches FIRST-Hit-Policy-Beispiel. Erste matchende Regel gewinnt \u2014 Regel-Reihenfolge codiert die Priorit\xE4t (j\xFCngere Alter zuerst, da spezifischer).",
-                syntax: "F (FIRST)",
-                example: 'Hit Policy: F\n\n#  alter      kundenstufe   |  rabatt\n1  < 18       -             |  50\n2  [18..25]   "premium"     |  30\n3  [18..25]   -             |  20\n4  -          "premium"     |  15\n5  -          -             |  10',
-                result: 'Eingabe (alter=22, kundenstufe="premium") \u2192 Regel 2 \u2192 rabatt = 30'
-              },
-              {
-                name: "UNIQUE-Variante",
-                desc: "Gleiche Logik mit UNIQUE \u2014 funktioniert nur wenn Regeln disjunkt sind. Praktisch schwerer hinzubekommen.",
-                syntax: "U (UNIQUE)",
-                example: 'Hit Policy: U\n\n#  alter        kundenstufe   |  rabatt\n1  < 18         -             |  50\n2  [18..25]     "premium"     |  30\n3  [18..25]     not("premium")|  20\n4  > 25         "premium"     |  15\n5  > 25         not("premium")|  10',
-                result: ""
-              }
-            ]
-          }
-        ];
+        function dmnKonzepteHitPolicies() {
+          return [
+            {
+              category: "Konzepte (DRG)",
+              color: "#dbeafe",
+              items: [
+                {
+                  name: "Decision",
+                  syntax: "<bpmn:businessRuleTask>",
+                  desc: "Eine Entscheidung. Hat genau eine Ausgabe-Logik, typischerweise eine Decision Table. Im BPMN wird sie \xFCber einen BusinessRuleTask referenziert (qs:dmnDecision).",
+                  example: '<qs:dmnDecision src="entscheidungen.dmn" decisionId="rabatt"/>',
+                  result: "(DMN wird ausgewertet)"
+                },
+                {
+                  name: "Decision Table",
+                  syntax: "rows \xD7 (inputs|outputs)",
+                  desc: "Tabellarische Repr\xE4sentation einer Entscheidung. Jede Zeile = eine Regel; Spalten links = Input-Tests, Spalten rechts = Outputs.",
+                  example: '(siehe \u201EHit Policies" unten)',
+                  result: ""
+                },
+                {
+                  name: "DRG (Decision Requirements Graph)",
+                  syntax: "",
+                  desc: "Diagramm das Decisions, ihre Input-Daten und Beziehungen visualisiert. Eine DMN-Datei kann mehrere verkettete Decisions enthalten.",
+                  example: "",
+                  result: ""
+                },
+                {
+                  name: "Input Data",
+                  syntax: "",
+                  desc: "Externe Werte, die in Decisions einflie\xDFen. In Synixx: kommen aus qs:dmnInput-Mappings am BusinessRuleTask oder aus dem Sim-Kontext (varValues).",
+                  example: '<qs:dmnInput name="alter" expression="kunde.alter"/>',
+                  result: ""
+                },
+                {
+                  name: "BKM (Business Knowledge Model)",
+                  syntax: "Gesch\xE4ftswissensmodell",
+                  desc: "Wiederverwendbare Logik mit Parametern (Tabelle oder FEEL-Ausdruck), die mehrere Decisions aufrufen. Synixx wertet BKMs aus \u2014 siehe Kategorie \u201EGesch\xE4ftswissen & Ausdr\xFCcke\u201C.",
+                  example: "",
+                  result: ""
+                },
+                {
+                  name: "Information Requirement",
+                  syntax: "\u2192",
+                  desc: "Verbindungspfeil im DRG: zeigt dass eine Decision Werte einer anderen oder Input-Daten ben\xF6tigt.",
+                  example: "",
+                  result: ""
+                }
+              ]
+            },
+            {
+              category: "Gesch\xE4ftswissen & Ausdr\xFCcke",
+              color: "var(--qs-dmnref-bkm, #ede9fe)",
+              items: [
+                {
+                  name: "Gesch\xE4ftswissensmodell (BKM)",
+                  syntax: "Name(parameter)",
+                  desc: "Logik einmal, Aufruf \xFCberall: ein BKM hat Parameter und einen Rumpf (Entscheidungstabelle oder FEEL-Ausdruck), der NUR die Parameter liest. Beispiel CarBoost: Stundensatz(klasse). Mit Tabelle anlegen: BKM im DRD \u2192 Ersetzen \u2192 \u201EDecision table\u201C.",
+                  result: 'Stundensatz("SUV") = 130',
+                  example: 'BKM Stundensatz(klasse: string) \u2014 UNIQUE\n klasse        \u2502 Stundensatz\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253C\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n "Kompakt"     \u2502 95\n "Mittel"      \u2502 110\n "SUV"         \u2502 130'
+                },
+                {
+                  name: "Literal-Ausdruck (Decision)",
+                  syntax: "Entscheidung = FEEL",
+                  desc: "Die Entscheidung ist ein einzelner FEEL-Ausdruck \xFCber ihre Eingaben und vorgelagerte Entscheidungen.",
+                  example: "Inspektionspreis = Satz * inspektion_aw / 10\nmit Satz = 130, inspektion_aw = 15",
+                  result: "195"
+                },
+                {
+                  name: "Aufruf im Ausdruck",
+                  syntax: "BKM(argumente)",
+                  desc: "Ein Literal-Ausdruck ruft das BKM wie eine Funktion auf (Argumente in Parameter-Reihenfolge oder benannt).",
+                  example: 'Zusatzpreis = Stundensatz(fahrzeug.klasse) * zusatz_aw / 10\nmit klasse = "SUV", zusatz_aw = 20',
+                  result: "260"
+                },
+                {
+                  name: "Aufruf (Invocation)",
+                  syntax: "BKM + Binding je Parameter",
+                  desc: "Eigene Entscheidungslogik ohne Formel: aufgerufenes BKM und je Parameter ein Binding \u201EParameter = Ausdruck\u201C. Anlegen in Synixx: Entscheidung im DRD \u2192 Ersetzen \u2192 \u201EInvocation (BKM call)\u201C. Im DRD tr\xE4gt sie das Abzeichen \u201E\u0192 Aufruf\u201C; Klick \xF6ffnet die Bindings.",
+                  example: 'Satz = Stundensatz mit klasse = fahrzeug.klasse\n(fahrzeug.klasse = "SUV")',
+                  result: "130"
+                },
+                {
+                  name: "Wissensanforderung",
+                  syntax: "- - \u25B8",
+                  desc: "Gestrichelter Pfeil vom BKM zur aufrufenden Entscheidung. Synixx legt ihn an, sobald ein Ausdruck das BKM aufruft; die Pr\xFCfung meldet Aufrufe ohne Pfeil und Pfeile ohne Aufruf.",
+                  example: "",
+                  result: ""
+                },
+                {
+                  name: "Null-Falle",
+                  syntax: "kein Treffer \u2192 null",
+                  desc: "Greift im BKM keine Regel, ist das Ergebnis null \u2014 und jede Rechnung damit auch. Kein Fehler, auch in Camunda 8 nicht; nur die Synixx-Pr\xFCfung warnt vorher (\u201Ekeine Regel greift bei \u2026 = anderer Wert\u201C).",
+                  example: 'Stundensatz("Transporter")\nAbhilfe: Regel f\xFCr \u201Esonst\u201C (-) mit einem Wert oder einer Kennzeichnung',
+                  result: "null"
+                }
+              ]
+            },
+            {
+              category: "Hit Policies (Single Output)",
+              color: "#dcfce7",
+              items: [
+                {
+                  name: "UNIQUE (U)",
+                  syntax: "Default",
+                  desc: "Genau EINE Regel darf matchen. Bei mehreren Treffern = Validierungs-Fehler. Sicherste Wahl f\xFCr gut definierte Regelwerke.",
+                  example: "Eingabe: alter=18 \u2192 erste Tabelle unten",
+                  result: "genau 1 Treffer \u2192 liefert dessen Output"
+                },
+                {
+                  name: "FIRST (F)",
+                  syntax: "",
+                  desc: "Mehrere Regeln d\xFCrfen matchen \u2014 der erste Treffer (zeilenweise von oben) wird genommen. Pragmatisch wenn Regel-Reihenfolge die Priorit\xE4t ist.",
+                  example: 'Regel 1: alter < 18 \u2192 "rabatt 50%"\nRegel 2: alter < 25 \u2192 "rabatt 20%"\nEingabe: 17',
+                  result: '"rabatt 50%" (Regel 1 first)'
+                },
+                {
+                  name: "PRIORITY (P)",
+                  syntax: "",
+                  desc: 'Mehrere Treffer erlaubt \u2014 der mit der h\xF6chsten Output-Priorit\xE4t gewinnt (Output-Werte sind hierarchisch geordnet, z.B. "high","medium","low").',
+                  example: "Outputs: high > medium > low (so deklariert)",
+                  result: 'Bei Treffer "low" + "high" \u2192 "high"'
+                },
+                {
+                  name: "ANY (A)",
+                  syntax: "",
+                  desc: "Mehrere Regeln d\xFCrfen matchen, aber ALLE M\xDCSSEN denselben Output liefern (redundante Regeln). Bei Diskrepanz = Fehler.",
+                  example: 'Regel A: x>10 \u2192 "ja"\nRegel B: y>5 \u2192 "ja"\nx=12, y=10',
+                  result: '"ja" (beide treffen, gleicher Output)'
+                }
+              ]
+            },
+            {
+              category: "Hit Policies (Multiple Outputs)",
+              color: "#bbf7d0",
+              items: [
+                {
+                  name: "COLLECT (C)",
+                  syntax: "",
+                  desc: "Sammelt ALLE Treffer als Liste. Reihenfolge unbestimmt. Ohne Aggregator: Liste von Outputs. Mit Aggregator: ein einzelner Wert (siehe unten).",
+                  example: "Eingabe matched 3 Regeln",
+                  result: "liste mit 3 Output-Werten"
+                },
+                {
+                  name: "COLLECT + SUM (C+)",
+                  syntax: "C+",
+                  desc: "Aggregator: addiert Output-Werte aller Treffer. Output muss numerisch sein.",
+                  example: "Treffer-Outputs: 10, 20, 5",
+                  result: "35"
+                },
+                {
+                  name: "COLLECT + MIN (C<)",
+                  syntax: "C<",
+                  desc: "Aggregator: Minimum aller Treffer.",
+                  example: "Treffer-Outputs: 10, 20, 5",
+                  result: "5"
+                },
+                {
+                  name: "COLLECT + MAX (C>)",
+                  syntax: "C>",
+                  desc: "Aggregator: Maximum aller Treffer.",
+                  example: "Treffer-Outputs: 10, 20, 5",
+                  result: "20"
+                },
+                {
+                  name: "COLLECT + COUNT (C#)",
+                  syntax: "C#",
+                  desc: "Aggregator: Anzahl Treffer.",
+                  example: "Treffer-Outputs: 10, 20, 5",
+                  result: "3"
+                },
+                {
+                  name: "RULE ORDER (R)",
+                  syntax: "R",
+                  desc: "Wie COLLECT, aber Reihenfolge = XML-Reihenfolge der Regeln.",
+                  example: "Regeln 1,3,5 treffen",
+                  result: "[output1, output3, output5]"
+                },
+                {
+                  name: "OUTPUT ORDER (O)",
+                  syntax: "O",
+                  desc: "Wie COLLECT, aber sortiert nach Output-Priorit\xE4t (wie PRIORITY, aber mit allen Treffern).",
+                  example: "Outputs sortiert high > medium > low",
+                  result: '["high", "high", "medium", "low"]'
+                }
+              ]
+            }
+          ];
+        }
+        function dmnSpalten() {
+          return [
+            {
+              category: "Input-Spalten \xB7 Unary Tests",
+              color: "#fef3c7",
+              items: [
+                {
+                  name: "Konstante",
+                  syntax: "value",
+                  desc: "Direkter Vergleich auf Gleichheit. Strings IN ANF\xDCHRUNGSZEICHEN.",
+                  example: '5  \xB7  "gold"  \xB7  true',
+                  result: "matched wenn Input gleich"
+                },
+                {
+                  name: "Vergleichs-Operator",
+                  syntax: "< <= > >= = !=",
+                  desc: "Beziehung zum Input-Wert.",
+                  example: '>= 18  \xB7  != "blocked"',
+                  result: "matched wenn Bedingung wahr"
+                },
+                {
+                  name: "Bereich (geschlossen)",
+                  syntax: "[lo..hi]",
+                  desc: "Inklusiv beide Grenzen.",
+                  example: "[18..65]",
+                  result: "matched wenn 18 \u2264 x \u2264 65"
+                },
+                {
+                  name: "Bereich (offen)",
+                  syntax: "(lo..hi)  oder  [lo..hi)",
+                  desc: "Runde Klammer = exklusiv, eckig = inklusiv. Kombinationen m\xF6glich.",
+                  example: "[0..100)",
+                  result: "matched wenn 0 \u2264 x < 100"
+                },
+                {
+                  name: "Liste / OR-Verkn\xFCpfung",
+                  syntax: "v1, v2, v3",
+                  desc: "Komma-separierte Liste \u2014 matched wenn Input EINEN dieser Werte hat.",
+                  example: '"gold", "silver", "bronze"',
+                  result: "matched bei einem der drei"
+                },
+                {
+                  name: "Negation",
+                  syntax: "not(...)",
+                  desc: "Negiert einen Unary Test.",
+                  example: 'not(0)  \xB7  not("blocked", "fraud")',
+                  result: "matched wenn NICHT 0 / nicht in Liste"
+                },
+                {
+                  name: "Wildcard",
+                  syntax: "-",
+                  desc: 'Bindestrich = \u201Eegal" / \u201Ematched immer". Praktisch wenn nur andere Spalten relevant sind.',
+                  example: "-",
+                  result: "matched immer"
+                },
+                {
+                  name: "FEEL-Ausdruck",
+                  syntax: "? expr",
+                  desc: "Verweis auf den Input-Wert via `?` (Standard-FEEL). Erlaubt komplexe Logik.",
+                  example: "? > preis * 1.5",
+                  result: "matched wenn input > preis*1.5"
+                }
+              ]
+            },
+            {
+              category: "Output-Spalten",
+              color: "#fae8ff",
+              items: [
+                {
+                  name: "Konstante",
+                  syntax: "literal",
+                  desc: "Direkter Wert. Strings in Anf\xFChrungszeichen, Zahlen ohne.",
+                  example: '"Gold-Kunde"  \xB7  42  \xB7  true',
+                  result: "wird als Output geliefert"
+                },
+                {
+                  name: "FEEL-Expression",
+                  syntax: "beliebige FEEL",
+                  desc: "Output kann jeder FEEL-Ausdruck sein \u2014 referenziert Inputs und andere Decisions.",
+                  example: "preis * (1 - rabatt/100)",
+                  result: "berechneter Wert"
+                },
+                {
+                  name: "Context (Objekt)",
+                  syntax: "{f1: ..., f2: ...}",
+                  desc: "Output kann ein Context sein \u2014 mehrere Output-Felder zugleich.",
+                  example: '{rabatt: 20, gruppe: "premium"}',
+                  result: "Objekt mit beiden Feldern"
+                },
+                {
+                  name: "Liste",
+                  syntax: "[v1, v2, ...]",
+                  desc: "Output als Liste, z.B. bei COLLECT-Hit-Policy aggregierte Treffer.",
+                  example: "[product1, product2]",
+                  result: "Liste"
+                },
+                {
+                  name: "null",
+                  syntax: "null",
+                  desc: "Explizit kein Wert. Wird oft als Default-Output gesetzt wenn keine Regel matched.",
+                  example: "null",
+                  result: "null"
+                }
+              ]
+            }
+          ];
+        }
+        function dmnSynixxBeispiel() {
+          return [
+            {
+              category: "qs:dmnDecision (Synixx-Integration)",
+              color: "#cffafe",
+              items: [
+                {
+                  name: "BusinessRuleTask + DMN",
+                  syntax: "<qs:dmnDecision>",
+                  desc: "Verkn\xFCpft einen BusinessRuleTask mit einer Decision in einer DMN-Datei. Wird beim Token-Eintritt evaluiert.",
+                  example: '<qs:dmnDecision src="./entscheidungen.dmn" decisionId="rabatt" pause="false">',
+                  result: "DMN l\xE4uft, Output \u2192 Sim-Kontext"
+                },
+                {
+                  name: "Input-Mapping",
+                  syntax: '<qs:dmnInput name="..." expression="..."/>',
+                  desc: "Berechnet einen FEEL-Ausdruck und \xFCbergibt ihn unter `name` an die DMN. Leeres expression = Variable gleichen Namens aus varValues nehmen.",
+                  example: '<qs:dmnInput name="alter" expression="kunde.alter"/>',
+                  result: "DMN sieht alter=\u2026"
+                },
+                {
+                  name: "Output-Mapping",
+                  syntax: '<qs:dmnOutput from="..." to="..."/>',
+                  desc: "Mappt einen DMN-Output-Namen (from) auf einen Sim-Variablennamen (to). Mehrfach m\xF6glich.",
+                  example: '<qs:dmnOutput from="kategorie" to="rabattKategorie"/>',
+                  result: "varValues.rabattKategorie wird gesetzt"
+                },
+                {
+                  name: "Pause-Modus",
+                  syntax: 'pause="true"',
+                  desc: "Zwingt das Modal zur DMN-Auswertung statt Auto-Eval. Praktisch f\xFCr Debugging oder wenn Inputs erst durch User-Entscheidung kommen.",
+                  example: '<qs:dmnDecision \u2026 pause="true">',
+                  result: "Modal beim Token-Eintritt"
+                },
+                {
+                  name: "Globaler Pause-Toggle",
+                  syntax: "\u23F8 DMN pausiert",
+                  desc: "Im Werkzeuge-Dropdown: globaler Override. Wenn an, pausieren ALLE DMN-Decisions (egal was die XML-Attribut sagt).",
+                  example: "(siehe Werkzeuge \u2192 Simulation)",
+                  result: "alle DMN \u2192 Modal"
+                },
+                {
+                  name: "Decision-Eval testen",
+                  syntax: "\u{1F333} DMN-Tester Plugin",
+                  desc: "Separates Plugin: l\xE4dt eine DMN-Datei, l\xE4sst manuell Eingaben setzen und sieht alle Decisions live ausgewertet. Ohne BPMN-Sim.",
+                  example: '(Pill \u201EDMN-Tester")',
+                  result: ""
+                }
+              ]
+            },
+            {
+              category: "Engine-Hinweise (feelin)",
+              color: "#fef3c7",
+              items: [
+                {
+                  name: "DMN-Version",
+                  syntax: "feelin 6.x",
+                  desc: "Deckt DMN-1.3/1.4-FEEL ab. Spec ist DMN 1.5 (2023) \u2014 die meisten Konstrukte sind aber bereits in 1.3 enthalten.",
+                  example: "",
+                  result: "",
+                  note: "Nicht 100% DMN-TCK-konform \u2014 exotische Konstrukte k\xF6nnen abweichen."
+                },
+                {
+                  name: "Unary Tests vs. FEEL",
+                  syntax: "Input-Cell vs. Output-Cell",
+                  desc: "Input-Cells sind Unary Tests (Pattern Matching gegen Input-Wert). Output-Cells sind volle FEEL-Expressions. Verwechseln f\xFChrt zu Fehlern.",
+                  example: "Input: [18..65]   Output: 18..65 w\xFCrde Range-Literal sein",
+                  result: ""
+                },
+                {
+                  name: "Hit Policy fehlt",
+                  syntax: "Default = UNIQUE",
+                  desc: "Wenn keine Hit Policy angegeben, wird UNIQUE angenommen. Bei mehreren Treffern \u2192 Fehler oder erster Treffer (engine-abh\xE4ngig).",
+                  example: "",
+                  result: ""
+                },
+                {
+                  name: "Fehlende Defaults",
+                  syntax: "Output bei 0 Treffern",
+                  desc: "Wenn keine Regel matched und keine Default-Output-Werte gesetzt sind, liefert die Decision null. Im Sim-Kontext erscheint die Output-Variable mit null.",
+                  example: "",
+                  result: ""
+                },
+                {
+                  name: "Strings ohne Quotes",
+                  syntax: "Falle!",
+                  desc: 'H\xE4ufiger Fehler: in Input/Output-Cell Strings ohne `"`. Werden dann als Variable interpretiert \u2192 null oder Warning.',
+                  example: 'gold (ohne Quotes)  \xB7  "gold" (richtig)',
+                  result: ""
+                }
+              ]
+            },
+            {
+              category: "Beispiel-Tabelle: Rabatt nach Alter",
+              color: "#fed7aa",
+              items: [
+                {
+                  name: "Decision Table",
+                  desc: "Klassisches FIRST-Hit-Policy-Beispiel. Erste matchende Regel gewinnt \u2014 Regel-Reihenfolge codiert die Priorit\xE4t (j\xFCngere Alter zuerst, da spezifischer).",
+                  syntax: "F (FIRST)",
+                  example: 'Hit Policy: F\n\n#  alter      kundenstufe   |  rabatt\n1  < 18       -             |  50\n2  [18..25]   "premium"     |  30\n3  [18..25]   -             |  20\n4  -          "premium"     |  15\n5  -          -             |  10',
+                  result: 'Eingabe (alter=22, kundenstufe="premium") \u2192 Regel 2 \u2192 rabatt = 30'
+                },
+                {
+                  name: "UNIQUE-Variante",
+                  desc: "Gleiche Logik mit UNIQUE \u2014 funktioniert nur wenn Regeln disjunkt sind. Praktisch schwerer hinzubekommen.",
+                  syntax: "U (UNIQUE)",
+                  example: 'Hit Policy: U\n\n#  alter        kundenstufe   |  rabatt\n1  < 18         -             |  50\n2  [18..25]     "premium"     |  30\n3  [18..25]     not("premium")|  20\n4  > 25         "premium"     |  15\n5  > 25         not("premium")|  10',
+                  result: ""
+                }
+              ]
+            }
+          ];
+        }
+        const CATALOG = [].concat(dmnKonzepteHitPolicies(), dmnSpalten(), dmnSynixxBeispiel());
         function esc(s) {
           return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }

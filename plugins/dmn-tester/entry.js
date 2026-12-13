@@ -177,8 +177,8 @@ function _typeWarnings(graph) {
                     if (!m || m[0] !== o.name) return;
                     if (inp.expressionTypeRef && inp.expressionTypeRef !== o.typeRef) {
                         warns.push(
-                            '⚠ Typ-Konflikt: «' + (dOut.name || dOut.id) + '» liefert „' + o.name + '" als <b>' + o.typeRef + '</b>, ' +
-                            'aber «' + (dIn.name || dIn.id) + '» erwartet im Input „' + ex + '" <b>' + inp.expressionTypeRef + '</b>.'
+                            '⚠ Typ-Konflikt: «' + _esc(dOut.name || dOut.id) + '» liefert „' + _esc(o.name) + '" als <b>' + _esc(o.typeRef) + '</b>, ' +
+                            'aber «' + _esc(dIn.name || dIn.id) + '» erwartet im Input „' + _esc(ex) + '" <b>' + _esc(inp.expressionTypeRef) + '</b>.'
                         );
                     }
                 });

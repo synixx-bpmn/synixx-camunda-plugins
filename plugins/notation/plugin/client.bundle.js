@@ -55,7 +55,11 @@
           if (document.getElementById(STYLE_ID)) return;
           const s = document.createElement("style");
           s.id = STYLE_ID;
-          s.textContent = `
+          s.textContent = cssLinkVorschau() + cssPopup() + cssTextVorschau();
+          document.head.appendChild(s);
+        }
+        function cssLinkVorschau() {
+          return `
             .qs-comment-link { color: #9be7ff; text-decoration: underline; cursor: pointer; }
             .qs-comment-link-blocked { color: #f87171; cursor: not-allowed; }
             .qs-comment-inline { display: block; margin: 6px 0; position: relative; }
@@ -124,7 +128,10 @@
                 font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
                 font-size: 12px; line-height: 1.4;
             }
-            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
+`;
+        }
+        function cssPopup() {
+          return `            /* Hover-Popup (transient): feste Maximalmasse, intern scrollend. */
             .qs-cm-popup:not(.qs-cm-popup-pinned) {
                 max-width: 540px; max-height: 420px;
                 overflow: auto;
@@ -205,7 +212,10 @@
             .qs-cm-popup-body img,
             .qs-cm-popup-body video { max-height: 340px; }
 
-            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
+`;
+        }
+        function cssTextVorschau() {
+          return `            /* Text/XML-Vorschau: monospace, dunkel, scrollbar im Tooltip-Modus,
                im Pin-Modus fuellt das pre den Body komplett. */
             .qs-comment-text-preview {
                 background: var(--qs-panel-3,#1a1d22);
@@ -266,7 +276,6 @@
             .qs-tx-eq      { color: var(--qs-text-mute,#94a3b8); }
             .qs-tx-val     { color: var(--qs-orange,#fb923c); }
         `;
-          document.head.appendChild(s);
         }
         return { STYLE_ID, ensureStyles };
       });
@@ -1034,112 +1043,115 @@
           parallel: camRef("events-parallel"),
           terminate: camRef("events-termination")
         };
-        const CATALOG = [
-          {
-            category: "Events (Ereignisse) \u2014 Aussenform",
-            color: "#dcfce7",
-            items: [
-              // --- None-Varianten (ohne Trigger) ---
-              { types: ["StartEvent"], name: "Start Event (None)", desc: "Generischer Prozessstart ohne Trigger. D\xFCnner Einzelkreis, leer innen. Wird ausgel\xF6st, wenn der Prozess instanziert wird (z.B. durch externen Aufruf).", cam: CAM_EVENTS_BASE },
-              { iconKey: "intermediateNone", name: "Intermediate Event (None)", desc: 'Doppelter d\xFCnner Kreis, leer. Ohne Trigger ein reiner \u201EZustandsmarker" im Flow \u2014 sehr selten verwendet. Mit Trigger: siehe Catch/Throw unten.', cam: CAM_EVENTS_BASE },
-              { types: ["EndEvent"], name: "End Event (None)", desc: "Beendet einen Prozesspfad ohne weiteren Effekt. Dicker Einzelkreis, leer. Andere Pfade laufen weiter.", cam: CAM_EVENTS_BASE },
-              // --- Intermediate Catch/Throw mit Beispiel-Trigger ---
-              { types: ["IntermediateCatchEvent"], name: "Intermediate Catch Event (mit Trigger)", desc: "Wartet auf etwas (Empfang, Timer, Signal-Catch, \u2026). Doppelter d\xFCnner Kreis, Innen-Symbol LEER (= Catch). Hier am Beispiel Message gezeigt.", cam: CAM_EVENT_TYPES.message },
-              { types: ["IntermediateThrowEvent"], name: "Intermediate Throw Event (mit Trigger)", desc: "L\xF6st aktiv etwas aus (Nachricht senden, Signal werfen, \u2026). Doppelter d\xFCnner Kreis, Innen-Symbol GEF\xDCLLT (= Throw). Hier am Beispiel Message gezeigt.", cam: CAM_EVENT_TYPES.message },
-              // --- Event-SubProcess-Start (Trigger immer erforderlich) ---
-              { iconKey: "eventSubProcStartInterrupting", name: "Start Event (Event-SubProcess, unterbrechend)", desc: "Ausl\xF6ser eines Ereignis-SubProcess; unterbricht den Eltern-Prozess. D\xFCnner SOLID-Einzelkreis. Trigger ZWINGEND erforderlich (None ung\xFCltig). Hier: Message als Beispiel.", cam: CAM_EVENT_TYPES.message },
-              { iconKey: "eventSubProcStartNonInterrupting", name: "Start Event (Event-SubProcess, nicht unterbrechend)", desc: 'L\xE4uft PARALLEL zum Eltern-Prozess. D\xFCnner GESTRICHELTER Einzelkreis. Trigger ZWINGEND erforderlich. Hier: Timer als Beispiel (z.B. \u201Ealle 24h zus\xE4tzlich tun").', cam: CAM_EVENT_TYPES.timer },
-              // --- Boundary-Event (Trigger immer erforderlich) ---
-              { iconKey: "boundaryEventInterrupting", types: ["BoundaryEvent"], name: "Boundary Event (unterbrechend)", desc: "An einer Aktivit\xE4t angeheftet, unterbricht sie beim Eintreten. Doppelter SOLID-Kreis, immer Catch. Trigger ZWINGEND erforderlich. Hier: Message als Beispiel.", cam: CAM_EVENT_TYPES.message },
-              { iconKey: "boundaryEventNonInterrupting", name: "Boundary Event (nicht unterbrechend)", desc: "An einer Aktivit\xE4t angeheftet, l\xE4uft PARALLEL ohne sie zu unterbrechen. Doppelter GESTRICHELTER Kreis, immer Catch. Trigger ZWINGEND erforderlich. Hier: Timer als Beispiel.", cam: CAM_EVENT_TYPES.timer },
-              // --- Spezialfall ---
-              { iconKey: "endEventTerminate", name: "Terminate End Event", desc: "Sonderfall: vollfl\xE4chig schwarzer Innen-Kreis. Bricht den GESAMTEN Prozess sofort ab \u2014 alle parallelen Pfade enden. Im Gegensatz zum None-End-Event, das nur den eigenen Pfad beendet.", cam: CAM_EVENT_TYPES.terminate }
-            ]
-          },
-          {
-            category: "Event-Innensymbole (Trigger-Typen)",
-            color: "#bbf7d0",
-            items: [
-              { iconKey: "innerSym_message", name: "Message", desc: "Briefumschlag. Catch (links, leer) wartet auf Nachricht; Throw (rechts, gef\xFCllt) sendet Nachricht. Verf\xFCgbar bei Start, Intermediate, Boundary, End.", cam: CAM_EVENT_TYPES.message },
-              { iconKey: "innerSym_timer", name: "Timer", desc: "Uhrensymbol. Nur Catch (wartet auf Zeit/Intervall/Datum). Verf\xFCgbar bei Start, Intermediate-Catch, Boundary. KEIN Throw.", cam: CAM_EVENT_TYPES.timer },
-              { iconKey: "innerSym_signal", name: "Signal", desc: "Dreieck. Broadcast: jeder kann ein Signal senden, alle Empf\xE4nger reagieren. Catch (leer) wartet, Throw (gef\xFCllt) sendet.", cam: CAM_EVENT_TYPES.signal },
-              { iconKey: "innerSym_error", name: "Error", desc: "Blitz/Z-Form. Gesch\xE4ftsfehler-Behandlung. Im End/Intermediate-Throw l\xF6st Fehler aus; im Boundary-Interrupting/SubProcess-Start f\xE4ngt er ihn auf.", cam: CAM_EVENT_TYPES.error },
-              { iconKey: "innerSym_cancel", name: "Cancel", desc: "X. Nur in Transaction-SubProcess: bricht Transaktion ab. Auf Boundary (Catch) oder End (Throw).", cam: CAM_EVENT_TYPES.cancel },
-              { iconKey: "innerSym_compensation", name: "Compensation", desc: "Doppel-Linksdreieck. Triggert Kompensations-Aktivit\xE4ten. Catch (Boundary) markiert Comp-Handler, Throw (End/Intermediate) l\xF6st aus.", cam: CAM_EVENT_TYPES.compensation },
-              { iconKey: "innerSym_conditional", name: "Conditional", desc: "Tabellen-Symbol. Wartet auf Bedingung (z.B. boolescher Ausdruck wird true). Nur Catch \u2014 bei Start, Intermediate, Boundary.", cam: CAM_EVENT_TYPES.conditional },
-              { iconKey: "innerSym_escalation", name: "Escalation", desc: "Aufw\xE4rtspfeil. Eskalation an die Eltern-Ebene (im Gegensatz zu Error: nicht-fatale Meldung). Catch im Boundary/SubProcess-Start, Throw im End/Intermediate.", cam: CAM_EVENT_TYPES.escalation },
-              { iconKey: "innerSym_link", name: "Link", desc: "Pfeil-Tag. Ersetzt eine SequenceFlow-Linie (zwei Link-Events mit gleichem Namen). Throw an Quelle, Catch am Ziel \u2014 nur Intermediate.", cam: CAM_EVENT_TYPES.link },
-              { iconKey: "innerSym_multiple", name: "Multiple", desc: "Pentagon. Mehrere Trigger m\xF6glich \u2014 irgendeiner reicht aus. Catch (Start, Intermediate-Catch, Boundary), Throw (End, Intermediate-Throw \u2014 feuert alle Trigger).", cam: CAM_EVENT_TYPES.multiple },
-              { iconKey: "innerSym_parallelMultiple", name: "Parallel Multiple", desc: 'Gro\xDFes \u201E+". Wie Multiple, aber ALLE Trigger m\xFCssen feuern, bevor das Event eintritt. Nur Catch.', cam: CAM_EVENT_TYPES.parallel },
-              { iconKey: "innerSym_terminate", name: "Terminate", desc: "Vollfl\xE4chig schwarzer Innen-Kreis. Nur End-Event. Bricht den gesamten Prozess sofort ab (alle parallelen Pfade enden).", cam: CAM_EVENT_TYPES.terminate }
-            ]
-          },
-          {
-            category: "Activities (Aktivit\xE4ten)",
-            color: "#bfdbfe",
-            items: [
-              { types: ["Task"], name: "Task (generisch)", symbol: "\u25AD", desc: "Atomare Aktivit\xE4t ohne Spezialisierung. Rechteck mit abgerundeten Ecken. Wird durch Marker zu spezifischen Tasks (User, Service, ...).", cam: camRef("activities-task") },
-              { types: ["UserTask"], name: "User Task", symbol: "\u{1F464}", desc: "Manuelle Aktivit\xE4t, die ein Mensch \xFCber Software (z.B. Formular) ausf\xFChrt. Marker: kleiner User-Icon oben links.", cam: camRef("activities-task") },
-              { types: ["ServiceTask"], name: "Service Task", symbol: "\u2699", desc: "Automatisierte Aktivit\xE4t, ausgef\xFChrt durch System/Service. Marker: Zahnradsymbol.", cam: camRef("activities-task") },
-              { types: ["SendTask"], name: "Send Task", symbol: "\u2709", desc: "Sendet eine Nachricht an einen Empf\xE4nger (anderer Pool). Marker: gef\xFCllter Briefumschlag.", cam: camRef("activities-task") },
-              { types: ["ReceiveTask"], name: "Receive Task", symbol: "\u{1F4E8}", desc: "Wartet auf eingehende Nachricht. Marker: leerer Briefumschlag.", cam: camRef("activities-task") },
-              { types: ["ManualTask"], name: "Manual Task", symbol: "\u270B", desc: "Manuelle T\xE4tigkeit ohne Systemunterst\xFCtzung. Marker: Hand-Icon.", cam: camRef("activities-task") },
-              { types: ["BusinessRuleTask"], name: "Business Rule Task", symbol: "\u{1F4CB}", desc: "Wendet eine Entscheidungstabelle / Regelsatz an. Marker: tabellenartiges Icon.", cam: camRef("activities-task") },
-              { types: ["ScriptTask"], name: "Script Task", symbol: "\u{1D4E2}", desc: "F\xFChrt ein Skript in einer Engine aus. Marker: Schriftrolle.", cam: camRef("activities-task") },
-              { types: ["SubProcess"], name: "SubProcess (eingebettet)", symbol: "\u25AD+", desc: 'Untergeordneter Prozess innerhalb des Parents. Erweiterte Darstellung zeigt interne Schritte, kollabierte Darstellung als Aktivit\xE4t mit "+"-Marker.', cam: camRef("activities-subprocess") },
-              { types: ["Transaction"], name: "Transaction", symbol: "\u25AD\u25AD", desc: "SubProcess mit Transaktions-Semantik (alles-oder-nichts). Doppelte Umrandung.", cam: camRef("activities-subprocess") },
-              { types: ["CallActivity"], name: "Call Activity", symbol: "\u25AD", desc: 'Verweis auf einen wiederverwendbaren globalen Prozess oder eine Task-Definition. Dicker Rahmen; ruft sie einen Prozess auf, zeigt sie zugeklappt einen \u201E+"-Marker (Box) unten Mitte.', cam: camRef("activities-call-activity") }
-            ]
-          },
-          {
-            category: "Gateways (Verzweigungen)",
-            color: "#fed7aa",
-            items: [
-              { types: ["ExclusiveGateway"], name: "Exclusive Gateway (XOR)", symbol: "\u25C7\u2715", desc: 'Datenbasierte Verzweigung: genau EIN Ausgang wird gew\xE4hlt, basierend auf Bedingungen. Raute mit optionalem "X"-Marker.', cam: camRef("gateways-data-based-exclusive-gateways") },
-              { types: ["InclusiveGateway"], name: "Inclusive Gateway (OR)", symbol: "\u25C7\u25CB", desc: "Datenbasiert: ein ODER mehrere Ausg\xE4nge werden gew\xE4hlt. Raute mit Kreis-Marker.", cam: camRef("gateways-data-based-inclusive-gateways") },
-              { types: ["ParallelGateway"], name: "Parallel Gateway (AND)", symbol: "\u25C7+", desc: 'Alle ausgehenden Pfade werden gleichzeitig aktiviert. Beim Join: wartet auf alle eingehenden Pfade. Raute mit "+"-Marker.', cam: camRef("gateways-parallel-gateways") },
-              { types: ["EventBasedGateway"], name: "Event-Based Gateway", symbol: "\u25C7\u2299", desc: "Verzweigung basiert auf Ereignis-Eintreten (welches Event zuerst eintritt, gewinnt). Raute mit Pentagon-Marker.", cam: camRef("gateways-event-based-gateways") },
-              { types: ["ComplexGateway"], name: "Complex Gateway", symbol: "\u25C7*", desc: 'Komplexe Synchronisation mit eigener Aktivierungs-Logik. Selten verwendet. Raute mit "*"-Marker.', cam: LINKS.camunda }
-            ]
-          },
-          {
-            category: "Data (Datenobjekte)",
-            color: "#e5e7eb",
-            items: [
-              { types: ["DataObjectReference", "DataObject"], name: "Data Object", symbol: "\u{1F5CE}", desc: "Repr\xE4sentiert Daten, die in/aus einer Aktivit\xE4t flie\xDFen. Eselsohr-Symbol. Hat oft mehrere Referenzen auf dasselbe Datenobjekt.", cam: LINKS.camunda },
-              { types: ["DataStoreReference"], name: "Data Store", symbol: "\u{1F5C3}", desc: "Persistenter Datenspeicher (z.B. Datenbank). Zylinder-Symbol. Lebt l\xE4nger als der Prozess.", cam: LINKS.camunda },
-              { types: ["DataInput"], name: "Data Input", symbol: "\u21D2\u{1F5CE}", desc: "Input-Daten f\xFCr eine Aktivit\xE4t/Prozess. Eselsohr mit nach-rechts-Pfeil.", cam: LINKS.camunda },
-              { types: ["DataOutput"], name: "Data Output", symbol: "\u{1F5CE}\u21D2", desc: "Output-Daten einer Aktivit\xE4t/Prozess. Eselsohr mit nach-links-Pfeil.", cam: LINKS.camunda }
-            ]
-          },
-          {
-            category: "Flows (Verbindungen)",
-            color: "#fde68a",
-            items: [
-              { types: ["SequenceFlow"], name: "Sequence Flow", symbol: "\u27F6", desc: "Steuerflusspfeil zwischen Aktivit\xE4ten/Events/Gateways INNERHALB eines Pools. Durchgehender Pfeil mit gef\xFCllter Pfeilspitze.", cam: LINKS.camunda },
-              { types: ["MessageFlow"], name: "Message Flow", symbol: "\u2933", desc: "Nachrichtenfluss ZWISCHEN Pools (zwischen Beteiligten). Gestrichelter Pfeil mit Kreis am Anfang, offener Pfeilspitze.", cam: LINKS.camunda },
-              { types: ["Association"], name: "Association", symbol: "\u22EF", desc: "Verkn\xFCpft Artefakte/DataObjects mit Flow-Elementen. Gepunktete Linie, optional mit Pfeilspitze (f\xFCr Datenfluss).", cam: LINKS.camunda },
-              { name: "Default Flow", iconKey: "defaultFlow", symbol: "\u27F6\u27CD", desc: "Standard-Sequenz-Flow bei XOR/OR-Gateway, wenn keine Bedingung zutrifft. Schr\xE4gstrich-Markierung am Anfang.", cam: LINKS.camunda },
-              { name: "Conditional Flow", iconKey: "conditionalFlow", symbol: "\u27F6\u25C7", desc: "Sequenz-Flow mit Bedingung (Mini-Raute am Anfang). Nur ohne Gateway sinnvoll.", cam: LINKS.camunda }
-            ]
-          },
-          {
-            category: "Swimlanes (Verantwortlichkeiten)",
-            color: "#fbcfe8",
-            items: [
-              { types: ["Participant"], name: "Pool (Participant)", symbol: "\u25AD", desc: "Repr\xE4sentiert einen Beteiligten/Organisation. Beinhaltet einen Prozess. Kommunikation zwischen Pools nur via Message Flow.", cam: camRef("participants-pool") },
-              { types: ["Lane"], name: "Lane", symbol: "\u25A4", desc: "Unterteilung innerhalb eines Pools (Rolle, Abteilung, System). Sequence Flows d\xFCrfen Lanes innerhalb des Pools queren.", cam: camRef("participants-lane") }
-            ]
-          },
-          {
-            category: "Artifacts (Anmerkungen)",
-            color: "#f3f4f6",
-            items: [
-              { types: ["Group"], name: "Group", symbol: "\u25AD", desc: "Visuelle Gruppierung zusammengeh\xF6riger Elemente. Gestrichelter Rahmen mit Strichpunkt-Linie. Hat KEINE Auswirkung auf den Flow.", cam: LINKS.camunda },
-              { types: ["TextAnnotation"], name: "Text Annotation", symbol: "[", desc: "Freitext-Kommentar im Diagramm. Eckige Klammer + Text. Wird per Association an Elemente geh\xE4ngt.", cam: LINKS.camunda }
-            ]
-          }
-        ];
+        function bpmnKatalog() {
+          return [
+            {
+              category: "Events (Ereignisse) \u2014 Aussenform",
+              color: "#dcfce7",
+              items: [
+                // --- None-Varianten (ohne Trigger) ---
+                { types: ["StartEvent"], name: "Start Event (None)", desc: "Generischer Prozessstart ohne Trigger. D\xFCnner Einzelkreis, leer innen. Wird ausgel\xF6st, wenn der Prozess instanziert wird (z.B. durch externen Aufruf).", cam: CAM_EVENTS_BASE },
+                { iconKey: "intermediateNone", name: "Intermediate Event (None)", desc: 'Doppelter d\xFCnner Kreis, leer. Ohne Trigger ein reiner \u201EZustandsmarker" im Flow \u2014 sehr selten verwendet. Mit Trigger: siehe Catch/Throw unten.', cam: CAM_EVENTS_BASE },
+                { types: ["EndEvent"], name: "End Event (None)", desc: "Beendet einen Prozesspfad ohne weiteren Effekt. Dicker Einzelkreis, leer. Andere Pfade laufen weiter.", cam: CAM_EVENTS_BASE },
+                // --- Intermediate Catch/Throw mit Beispiel-Trigger ---
+                { types: ["IntermediateCatchEvent"], name: "Intermediate Catch Event (mit Trigger)", desc: "Wartet auf etwas (Empfang, Timer, Signal-Catch, \u2026). Doppelter d\xFCnner Kreis, Innen-Symbol LEER (= Catch). Hier am Beispiel Message gezeigt.", cam: CAM_EVENT_TYPES.message },
+                { types: ["IntermediateThrowEvent"], name: "Intermediate Throw Event (mit Trigger)", desc: "L\xF6st aktiv etwas aus (Nachricht senden, Signal werfen, \u2026). Doppelter d\xFCnner Kreis, Innen-Symbol GEF\xDCLLT (= Throw). Hier am Beispiel Message gezeigt.", cam: CAM_EVENT_TYPES.message },
+                // --- Event-SubProcess-Start (Trigger immer erforderlich) ---
+                { iconKey: "eventSubProcStartInterrupting", name: "Start Event (Event-SubProcess, unterbrechend)", desc: "Ausl\xF6ser eines Ereignis-SubProcess; unterbricht den Eltern-Prozess. D\xFCnner SOLID-Einzelkreis. Trigger ZWINGEND erforderlich (None ung\xFCltig). Hier: Message als Beispiel.", cam: CAM_EVENT_TYPES.message },
+                { iconKey: "eventSubProcStartNonInterrupting", name: "Start Event (Event-SubProcess, nicht unterbrechend)", desc: 'L\xE4uft PARALLEL zum Eltern-Prozess. D\xFCnner GESTRICHELTER Einzelkreis. Trigger ZWINGEND erforderlich. Hier: Timer als Beispiel (z.B. \u201Ealle 24h zus\xE4tzlich tun").', cam: CAM_EVENT_TYPES.timer },
+                // --- Boundary-Event (Trigger immer erforderlich) ---
+                { iconKey: "boundaryEventInterrupting", types: ["BoundaryEvent"], name: "Boundary Event (unterbrechend)", desc: "An einer Aktivit\xE4t angeheftet, unterbricht sie beim Eintreten. Doppelter SOLID-Kreis, immer Catch. Trigger ZWINGEND erforderlich. Hier: Message als Beispiel.", cam: CAM_EVENT_TYPES.message },
+                { iconKey: "boundaryEventNonInterrupting", name: "Boundary Event (nicht unterbrechend)", desc: "An einer Aktivit\xE4t angeheftet, l\xE4uft PARALLEL ohne sie zu unterbrechen. Doppelter GESTRICHELTER Kreis, immer Catch. Trigger ZWINGEND erforderlich. Hier: Timer als Beispiel.", cam: CAM_EVENT_TYPES.timer },
+                // --- Spezialfall ---
+                { iconKey: "endEventTerminate", name: "Terminate End Event", desc: "Sonderfall: vollfl\xE4chig schwarzer Innen-Kreis. Bricht den GESAMTEN Prozess sofort ab \u2014 alle parallelen Pfade enden. Im Gegensatz zum None-End-Event, das nur den eigenen Pfad beendet.", cam: CAM_EVENT_TYPES.terminate }
+              ]
+            },
+            {
+              category: "Event-Innensymbole (Trigger-Typen)",
+              color: "#bbf7d0",
+              items: [
+                { iconKey: "innerSym_message", name: "Message", desc: "Briefumschlag. Catch (links, leer) wartet auf Nachricht; Throw (rechts, gef\xFCllt) sendet Nachricht. Verf\xFCgbar bei Start, Intermediate, Boundary, End.", cam: CAM_EVENT_TYPES.message },
+                { iconKey: "innerSym_timer", name: "Timer", desc: "Uhrensymbol. Nur Catch (wartet auf Zeit/Intervall/Datum). Verf\xFCgbar bei Start, Intermediate-Catch, Boundary. KEIN Throw.", cam: CAM_EVENT_TYPES.timer },
+                { iconKey: "innerSym_signal", name: "Signal", desc: "Dreieck. Broadcast: jeder kann ein Signal senden, alle Empf\xE4nger reagieren. Catch (leer) wartet, Throw (gef\xFCllt) sendet.", cam: CAM_EVENT_TYPES.signal },
+                { iconKey: "innerSym_error", name: "Error", desc: "Blitz/Z-Form. Gesch\xE4ftsfehler-Behandlung. Im End/Intermediate-Throw l\xF6st Fehler aus; im Boundary-Interrupting/SubProcess-Start f\xE4ngt er ihn auf.", cam: CAM_EVENT_TYPES.error },
+                { iconKey: "innerSym_cancel", name: "Cancel", desc: "X. Nur in Transaction-SubProcess: bricht Transaktion ab. Auf Boundary (Catch) oder End (Throw).", cam: CAM_EVENT_TYPES.cancel },
+                { iconKey: "innerSym_compensation", name: "Compensation", desc: "Doppel-Linksdreieck. Triggert Kompensations-Aktivit\xE4ten. Catch (Boundary) markiert Comp-Handler, Throw (End/Intermediate) l\xF6st aus.", cam: CAM_EVENT_TYPES.compensation },
+                { iconKey: "innerSym_conditional", name: "Conditional", desc: "Tabellen-Symbol. Wartet auf Bedingung (z.B. boolescher Ausdruck wird true). Nur Catch \u2014 bei Start, Intermediate, Boundary.", cam: CAM_EVENT_TYPES.conditional },
+                { iconKey: "innerSym_escalation", name: "Escalation", desc: "Aufw\xE4rtspfeil. Eskalation an die Eltern-Ebene (im Gegensatz zu Error: nicht-fatale Meldung). Catch im Boundary/SubProcess-Start, Throw im End/Intermediate.", cam: CAM_EVENT_TYPES.escalation },
+                { iconKey: "innerSym_link", name: "Link", desc: "Pfeil-Tag. Ersetzt eine SequenceFlow-Linie (zwei Link-Events mit gleichem Namen). Throw an Quelle, Catch am Ziel \u2014 nur Intermediate.", cam: CAM_EVENT_TYPES.link },
+                { iconKey: "innerSym_multiple", name: "Multiple", desc: "Pentagon. Mehrere Trigger m\xF6glich \u2014 irgendeiner reicht aus. Catch (Start, Intermediate-Catch, Boundary), Throw (End, Intermediate-Throw \u2014 feuert alle Trigger).", cam: CAM_EVENT_TYPES.multiple },
+                { iconKey: "innerSym_parallelMultiple", name: "Parallel Multiple", desc: 'Gro\xDFes \u201E+". Wie Multiple, aber ALLE Trigger m\xFCssen feuern, bevor das Event eintritt. Nur Catch.', cam: CAM_EVENT_TYPES.parallel },
+                { iconKey: "innerSym_terminate", name: "Terminate", desc: "Vollfl\xE4chig schwarzer Innen-Kreis. Nur End-Event. Bricht den gesamten Prozess sofort ab (alle parallelen Pfade enden).", cam: CAM_EVENT_TYPES.terminate }
+              ]
+            },
+            {
+              category: "Activities (Aktivit\xE4ten)",
+              color: "#bfdbfe",
+              items: [
+                { types: ["Task"], name: "Task (generisch)", symbol: "\u25AD", desc: "Atomare Aktivit\xE4t ohne Spezialisierung. Rechteck mit abgerundeten Ecken. Wird durch Marker zu spezifischen Tasks (User, Service, ...).", cam: camRef("activities-task") },
+                { types: ["UserTask"], name: "User Task", symbol: "\u{1F464}", desc: "Manuelle Aktivit\xE4t, die ein Mensch \xFCber Software (z.B. Formular) ausf\xFChrt. Marker: kleiner User-Icon oben links.", cam: camRef("activities-task") },
+                { types: ["ServiceTask"], name: "Service Task", symbol: "\u2699", desc: "Automatisierte Aktivit\xE4t, ausgef\xFChrt durch System/Service. Marker: Zahnradsymbol.", cam: camRef("activities-task") },
+                { types: ["SendTask"], name: "Send Task", symbol: "\u2709", desc: "Sendet eine Nachricht an einen Empf\xE4nger (anderer Pool). Marker: gef\xFCllter Briefumschlag.", cam: camRef("activities-task") },
+                { types: ["ReceiveTask"], name: "Receive Task", symbol: "\u{1F4E8}", desc: "Wartet auf eingehende Nachricht. Marker: leerer Briefumschlag.", cam: camRef("activities-task") },
+                { types: ["ManualTask"], name: "Manual Task", symbol: "\u270B", desc: "Manuelle T\xE4tigkeit ohne Systemunterst\xFCtzung. Marker: Hand-Icon.", cam: camRef("activities-task") },
+                { types: ["BusinessRuleTask"], name: "Business Rule Task", symbol: "\u{1F4CB}", desc: "Wendet eine Entscheidungstabelle / Regelsatz an. Marker: tabellenartiges Icon.", cam: camRef("activities-task") },
+                { types: ["ScriptTask"], name: "Script Task", symbol: "\u{1D4E2}", desc: "F\xFChrt ein Skript in einer Engine aus. Marker: Schriftrolle.", cam: camRef("activities-task") },
+                { types: ["SubProcess"], name: "SubProcess (eingebettet)", symbol: "\u25AD+", desc: 'Untergeordneter Prozess innerhalb des Parents. Erweiterte Darstellung zeigt interne Schritte, kollabierte Darstellung als Aktivit\xE4t mit "+"-Marker.', cam: camRef("activities-subprocess") },
+                { types: ["Transaction"], name: "Transaction", symbol: "\u25AD\u25AD", desc: "SubProcess mit Transaktions-Semantik (alles-oder-nichts). Doppelte Umrandung.", cam: camRef("activities-subprocess") },
+                { types: ["CallActivity"], name: "Call Activity", symbol: "\u25AD", desc: 'Verweis auf einen wiederverwendbaren globalen Prozess oder eine Task-Definition. Dicker Rahmen; ruft sie einen Prozess auf, zeigt sie zugeklappt einen \u201E+"-Marker (Box) unten Mitte.', cam: camRef("activities-call-activity") }
+              ]
+            },
+            {
+              category: "Gateways (Verzweigungen)",
+              color: "#fed7aa",
+              items: [
+                { types: ["ExclusiveGateway"], name: "Exclusive Gateway (XOR)", symbol: "\u25C7\u2715", desc: 'Datenbasierte Verzweigung: genau EIN Ausgang wird gew\xE4hlt, basierend auf Bedingungen. Raute mit optionalem "X"-Marker.', cam: camRef("gateways-data-based-exclusive-gateways") },
+                { types: ["InclusiveGateway"], name: "Inclusive Gateway (OR)", symbol: "\u25C7\u25CB", desc: "Datenbasiert: ein ODER mehrere Ausg\xE4nge werden gew\xE4hlt. Raute mit Kreis-Marker.", cam: camRef("gateways-data-based-inclusive-gateways") },
+                { types: ["ParallelGateway"], name: "Parallel Gateway (AND)", symbol: "\u25C7+", desc: 'Alle ausgehenden Pfade werden gleichzeitig aktiviert. Beim Join: wartet auf alle eingehenden Pfade. Raute mit "+"-Marker.', cam: camRef("gateways-parallel-gateways") },
+                { types: ["EventBasedGateway"], name: "Event-Based Gateway", symbol: "\u25C7\u2299", desc: "Verzweigung basiert auf Ereignis-Eintreten (welches Event zuerst eintritt, gewinnt). Raute mit Pentagon-Marker.", cam: camRef("gateways-event-based-gateways") },
+                { types: ["ComplexGateway"], name: "Complex Gateway", symbol: "\u25C7*", desc: 'Komplexe Synchronisation mit eigener Aktivierungs-Logik. Selten verwendet. Raute mit "*"-Marker.', cam: LINKS.camunda }
+              ]
+            },
+            {
+              category: "Data (Datenobjekte)",
+              color: "#e5e7eb",
+              items: [
+                { types: ["DataObjectReference", "DataObject"], name: "Data Object", symbol: "\u{1F5CE}", desc: "Repr\xE4sentiert Daten, die in/aus einer Aktivit\xE4t flie\xDFen. Eselsohr-Symbol. Hat oft mehrere Referenzen auf dasselbe Datenobjekt.", cam: LINKS.camunda },
+                { types: ["DataStoreReference"], name: "Data Store", symbol: "\u{1F5C3}", desc: "Persistenter Datenspeicher (z.B. Datenbank). Zylinder-Symbol. Lebt l\xE4nger als der Prozess.", cam: LINKS.camunda },
+                { types: ["DataInput"], name: "Data Input", symbol: "\u21D2\u{1F5CE}", desc: "Input-Daten f\xFCr eine Aktivit\xE4t/Prozess. Eselsohr mit nach-rechts-Pfeil.", cam: LINKS.camunda },
+                { types: ["DataOutput"], name: "Data Output", symbol: "\u{1F5CE}\u21D2", desc: "Output-Daten einer Aktivit\xE4t/Prozess. Eselsohr mit nach-links-Pfeil.", cam: LINKS.camunda }
+              ]
+            },
+            {
+              category: "Flows (Verbindungen)",
+              color: "#fde68a",
+              items: [
+                { types: ["SequenceFlow"], name: "Sequence Flow", symbol: "\u27F6", desc: "Steuerflusspfeil zwischen Aktivit\xE4ten/Events/Gateways INNERHALB eines Pools. Durchgehender Pfeil mit gef\xFCllter Pfeilspitze.", cam: LINKS.camunda },
+                { types: ["MessageFlow"], name: "Message Flow", symbol: "\u2933", desc: "Nachrichtenfluss ZWISCHEN Pools (zwischen Beteiligten). Gestrichelter Pfeil mit Kreis am Anfang, offener Pfeilspitze.", cam: LINKS.camunda },
+                { types: ["Association"], name: "Association", symbol: "\u22EF", desc: "Verkn\xFCpft Artefakte/DataObjects mit Flow-Elementen. Gepunktete Linie, optional mit Pfeilspitze (f\xFCr Datenfluss).", cam: LINKS.camunda },
+                { name: "Default Flow", iconKey: "defaultFlow", symbol: "\u27F6\u27CD", desc: "Standard-Sequenz-Flow bei XOR/OR-Gateway, wenn keine Bedingung zutrifft. Schr\xE4gstrich-Markierung am Anfang.", cam: LINKS.camunda },
+                { name: "Conditional Flow", iconKey: "conditionalFlow", symbol: "\u27F6\u25C7", desc: "Sequenz-Flow mit Bedingung (Mini-Raute am Anfang). Nur ohne Gateway sinnvoll.", cam: LINKS.camunda }
+              ]
+            },
+            {
+              category: "Swimlanes (Verantwortlichkeiten)",
+              color: "#fbcfe8",
+              items: [
+                { types: ["Participant"], name: "Pool (Participant)", symbol: "\u25AD", desc: "Repr\xE4sentiert einen Beteiligten/Organisation. Beinhaltet einen Prozess. Kommunikation zwischen Pools nur via Message Flow.", cam: camRef("participants-pool") },
+                { types: ["Lane"], name: "Lane", symbol: "\u25A4", desc: "Unterteilung innerhalb eines Pools (Rolle, Abteilung, System). Sequence Flows d\xFCrfen Lanes innerhalb des Pools queren.", cam: camRef("participants-lane") }
+              ]
+            },
+            {
+              category: "Artifacts (Anmerkungen)",
+              color: "#f3f4f6",
+              items: [
+                { types: ["Group"], name: "Group", symbol: "\u25AD", desc: "Visuelle Gruppierung zusammengeh\xF6riger Elemente. Gestrichelter Rahmen mit Strichpunkt-Linie. Hat KEINE Auswirkung auf den Flow.", cam: LINKS.camunda },
+                { types: ["TextAnnotation"], name: "Text Annotation", symbol: "[", desc: "Freitext-Kommentar im Diagramm. Eckige Klammer + Text. Wird per Association an Elemente geh\xE4ngt.", cam: LINKS.camunda }
+              ]
+            }
+          ];
+        }
+        const CATALOG = bpmnKatalog();
         const C = "#1f2937";
         const DASH = "2.5 1.8";
         function evtRingSingle(dashed) {
@@ -1212,85 +1224,88 @@
         function svgTask(strokeWidth, innerMarker, extraOuterRect) {
           return `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg">` + (extraOuterRect || "") + `<rect x="2" y="2" width="48" height="26" rx="5" ry="5" fill="#fff" stroke="${C}" stroke-width="${strokeWidth}"/>` + (innerMarker || "") + `</svg>`;
         }
-        const BPMN_ICONS = {
-          // --- Events: Outer-Form. None-Varianten leer (kein Trigger). Boundary
-          //     und Event-SubProcess-Start: spec-bedingt MUSS ein Trigger drin sein,
-          //     daher Beispiel-Inner als Hinweis (Message bzw. Timer).
-          startEvent: eventIcon(evtRingSingle(false)),
-          // None Start
-          intermediateNone: eventIcon(evtRingDouble(false)),
-          // None Intermediate
-          intermediateCatchEvent: eventIcon(evtRingDouble(false), innerMessage(false)),
-          // Catch mit Message-Beispiel
-          intermediateThrowEvent: eventIcon(evtRingDouble(false), innerMessage(true)),
-          // Throw mit Message-Beispiel
-          eventSubProcStartInterrupting: eventIcon(evtRingSingle(false), innerMessage(false)),
-          // Trigger erforderlich
-          eventSubProcStartNonInterrupting: eventIcon(evtRingSingle(true), innerTimer()),
-          // dashed + Trigger erforderlich
-          boundaryEventInterrupting: eventIcon(evtRingDouble(false), innerMessage(false)),
-          // Trigger erforderlich
-          boundaryEventNonInterrupting: eventIcon(evtRingDouble(true), innerTimer()),
-          // dashed + Trigger erforderlich
-          endEvent: eventIcon(evtRingThick()),
-          // None End
-          endEventTerminate: eventIcon(evtRingThick(), innerTerminate()),
-          // Terminate-Sonderfall
-          // Aliases fuer Default-Lookup ueber types[0]
-          boundaryEvent: eventIcon(evtRingDouble(false), innerMessage(false)),
-          // --- Inner Event Symbols (Throw/Catch-Paare im Doppelkreis als Demo-Form) ---
-          innerSym_message: pairCatchThrow(innerMessage(false), innerMessage(true)),
-          innerSym_timer: singleInDouble(innerTimer),
-          innerSym_signal: pairCatchThrow(innerSignal(false), innerSignal(true)),
-          innerSym_error: pairCatchThrow(innerError(false), innerError(true)),
-          innerSym_cancel: singleInDouble(innerCancel),
-          innerSym_compensation: pairCatchThrow(innerCompensation(false), innerCompensation(true)),
-          innerSym_conditional: singleInDouble(innerConditional),
-          innerSym_escalation: pairCatchThrow(innerEscalation(false), innerEscalation(true)),
-          innerSym_link: pairCatchThrow(innerLink(false), innerLink(true)),
-          innerSym_multiple: pairCatchThrow(innerMultiple(false), innerMultiple(true)),
-          innerSym_parallelMultiple: singleInDouble(innerParallelMultiple),
-          // Terminate gibt es spec-bedingt NUR als End-Event → dicker Ring + gefuellt.
-          innerSym_terminate: eventIcon(evtRingThick(), innerTerminate()),
-          // --- Gateways (Innen-Marker innerhalb der Raute) ---
-          exclusiveGateway: svgGateway(`<path d="M12 12 L24 24 M24 12 L12 24" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
-          inclusiveGateway: svgGateway(`<circle cx="18" cy="18" r="6.5" fill="none" stroke="${C}" stroke-width="2.5"/>`),
-          parallelGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
-          eventBasedGateway: svgGateway(`<circle cx="18" cy="18" r="8.5" fill="none" stroke="${C}" stroke-width="1.2"/><polygon points="18,11 24,15.5 21.7,23 14.3,23 12,15.5" fill="none" stroke="${C}" stroke-width="1.3"/>`),
-          complexGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28 M11 11 L25 25 M25 11 L11 25" stroke="${C}" stroke-width="1.6" stroke-linecap="round"/>`),
-          // --- Activities ---
-          task: svgTask("1.5"),
-          userTask: svgTask("1.5", `<circle cx="9" cy="8" r="2.3" fill="none" stroke="${C}" stroke-width="1"/><path d="M5 14 Q9 11 13 14" fill="none" stroke="${C}" stroke-width="1"/>`),
-          serviceTask: svgTask("1.5", `<g transform="translate(5 5)" stroke="${C}" stroke-width="0.8" fill="none"><circle cx="5" cy="5" r="2.6"/><circle cx="5" cy="5" r="1" fill="${C}" stroke="none"/><path d="M5 1 V2.5 M5 7.5 V9 M1 5 H2.5 M7.5 5 H9 M2.2 2.2 L3.2 3.2 M6.8 6.8 L7.8 7.8 M7.8 2.2 L6.8 3.2 M3.2 6.8 L2.2 7.8"/></g>`),
-          sendTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="${C}"/><path d="M0 0 L5.5 4 L11 0" stroke="#fff" stroke-width="0.8" fill="none"/></g>`),
-          receiveTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="#fff" stroke="${C}" stroke-width="1"/><path d="M0 0 L5.5 4 L11 0" stroke="${C}" stroke-width="0.8" fill="none"/></g>`),
-          manualTask: svgTask("1.5", `<path d="M5 9 L8 9 Q9.5 9 9.5 7.5 L9.5 6.5 Q9.5 5.5 10.5 5.5 L11.5 5.5 Q12.5 5.5 12.5 6.5 L12.5 10 Q12.5 11 11.5 11 L5 11 Q4 11 4 10 Q4 9 5 9 Z" fill="none" stroke="${C}" stroke-width="0.8"/>`),
-          businessRuleTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.7" fill="none"><rect x="0" y="0" width="13" height="9"/><line x1="0" y1="3" x2="13" y2="3"/><line x1="0" y1="6" x2="13" y2="6"/><line x1="4" y1="0" x2="4" y2="9"/></g>`),
-          scriptTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.8" fill="none"><path d="M0 1 Q3 -1 6 1 Q9 3 12 1 L12 8 Q9 10 6 8 Q3 6 0 8 Z"/><line x1="2" y1="3" x2="8" y2="3"/><line x1="2" y1="5" x2="8" y2="5"/></g>`),
-          subProcess: svgTask("1.5", `<g transform="translate(22 20)" stroke="${C}" stroke-width="1" fill="none"><rect x="0" y="0" width="8" height="6"/><path d="M4 1 V5 M1 3 H7"/></g>`),
-          transaction: svgTask("1.5", null, `<rect x="0.5" y="0.5" width="51" height="29" rx="7" ry="7" fill="none" stroke="${C}" stroke-width="0.8"/>`),
-          // Call Activity: dicker Rahmen + zugeklappt-Marker (Box mit „+") unten Mitte —
-          // wie bpmn.io eine Call Activity darstellt, die einen wiederverwendbaren
-          // Prozess aufruft (collapsed). Marker zentriert am unteren Rand (viewBox 52×30).
-          callActivity: svgTask("3", `<g transform="translate(22 20)" stroke="${C}" stroke-width="1" fill="none"><rect x="0" y="0" width="8" height="6"/><path d="M4 1 V5 M1 3 H7"/></g>`),
-          // --- Data ---
-          dataObjectReference: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/></svg>`,
-          dataStoreReference: `<svg viewBox="0 0 36 30" width="32" height="28" xmlns="http://www.w3.org/2000/svg"><path d="M4 4 L4 26 A14 3 0 0 0 32 26 L32 4" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="4" rx="14" ry="3" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="9" rx="14" ry="3" fill="none" stroke="${C}" stroke-width="0.8"/></svg>`,
-          dataInput: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/><path d="M7 12 L7 16 L14 16 L14 14 L18 17 L14 20 L14 18 L5 18 L5 12 Z" fill="none" stroke="${C}" stroke-width="0.9"/></svg>`,
-          dataOutput: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/><path d="M7 12 L7 16 L14 16 L14 14 L18 17 L14 20 L14 18 L5 18 L5 12 Z" fill="${C}" stroke="${C}" stroke-width="0.9"/></svg>`,
-          // --- Swimlanes ---
-          participant: `<svg viewBox="0 0 64 24" width="62" height="24" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="22" fill="#fff" stroke="${C}" stroke-width="1.5"/><rect x="1" y="1" width="14" height="22" fill="#f3f4f6" stroke="${C}" stroke-width="1.5"/></svg>`,
-          lane: `<svg viewBox="0 0 64 18" width="62" height="18" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="16" fill="#fff" stroke="${C}" stroke-width="1"/><rect x="1" y="1" width="12" height="16" fill="#f3f4f6" stroke="${C}" stroke-width="1"/></svg>`,
-          // --- Artifacts ---
-          group: `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="48" height="26" rx="3" ry="3" fill="none" stroke="${C}" stroke-width="1.5" stroke-dasharray="5 3 1 3"/></svg>`,
-          textAnnotation: `<svg viewBox="0 0 40 28" width="36" height="26" xmlns="http://www.w3.org/2000/svg"><path d="M8 2 L2 2 L2 26 L8 26" fill="none" stroke="${C}" stroke-width="1.5"/><line x1="12" y1="9" x2="38" y2="9" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="15" x2="38" y2="15" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="21" x2="32" y2="21" stroke="${C}" stroke-width="0.8"/></svg>`,
-          // --- Flows ---
-          sequenceFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/></svg>`,
-          messageFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="7" r="2" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="5" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="4 2"/><polygon points="42,3 42,11 50,7" fill="#fff" stroke="${C}" stroke-width="1"/></svg>`,
-          association: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="1 3"/></svg>`,
-          defaultFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/><line x1="6" y1="3" x2="11" y2="11" stroke="${C}" stroke-width="1.2"/></svg>`,
-          conditionalFlow: `<svg viewBox="0 0 60 14" width="58" height="14" xmlns="http://www.w3.org/2000/svg"><polygon points="2,7 8,3 14,7 8,11" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="14" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="50,2 50,12 58,7" fill="${C}"/></svg>`
-        };
+        function bpmnSymbole() {
+          return {
+            // --- Events: Outer-Form. None-Varianten leer (kein Trigger). Boundary
+            //     und Event-SubProcess-Start: spec-bedingt MUSS ein Trigger drin sein,
+            //     daher Beispiel-Inner als Hinweis (Message bzw. Timer).
+            startEvent: eventIcon(evtRingSingle(false)),
+            // None Start
+            intermediateNone: eventIcon(evtRingDouble(false)),
+            // None Intermediate
+            intermediateCatchEvent: eventIcon(evtRingDouble(false), innerMessage(false)),
+            // Catch mit Message-Beispiel
+            intermediateThrowEvent: eventIcon(evtRingDouble(false), innerMessage(true)),
+            // Throw mit Message-Beispiel
+            eventSubProcStartInterrupting: eventIcon(evtRingSingle(false), innerMessage(false)),
+            // Trigger erforderlich
+            eventSubProcStartNonInterrupting: eventIcon(evtRingSingle(true), innerTimer()),
+            // dashed + Trigger erforderlich
+            boundaryEventInterrupting: eventIcon(evtRingDouble(false), innerMessage(false)),
+            // Trigger erforderlich
+            boundaryEventNonInterrupting: eventIcon(evtRingDouble(true), innerTimer()),
+            // dashed + Trigger erforderlich
+            endEvent: eventIcon(evtRingThick()),
+            // None End
+            endEventTerminate: eventIcon(evtRingThick(), innerTerminate()),
+            // Terminate-Sonderfall
+            // Aliases fuer Default-Lookup ueber types[0]
+            boundaryEvent: eventIcon(evtRingDouble(false), innerMessage(false)),
+            // --- Inner Event Symbols (Throw/Catch-Paare im Doppelkreis als Demo-Form) ---
+            innerSym_message: pairCatchThrow(innerMessage(false), innerMessage(true)),
+            innerSym_timer: singleInDouble(innerTimer),
+            innerSym_signal: pairCatchThrow(innerSignal(false), innerSignal(true)),
+            innerSym_error: pairCatchThrow(innerError(false), innerError(true)),
+            innerSym_cancel: singleInDouble(innerCancel),
+            innerSym_compensation: pairCatchThrow(innerCompensation(false), innerCompensation(true)),
+            innerSym_conditional: singleInDouble(innerConditional),
+            innerSym_escalation: pairCatchThrow(innerEscalation(false), innerEscalation(true)),
+            innerSym_link: pairCatchThrow(innerLink(false), innerLink(true)),
+            innerSym_multiple: pairCatchThrow(innerMultiple(false), innerMultiple(true)),
+            innerSym_parallelMultiple: singleInDouble(innerParallelMultiple),
+            // Terminate gibt es spec-bedingt NUR als End-Event → dicker Ring + gefuellt.
+            innerSym_terminate: eventIcon(evtRingThick(), innerTerminate()),
+            // --- Gateways (Innen-Marker innerhalb der Raute) ---
+            exclusiveGateway: svgGateway(`<path d="M12 12 L24 24 M24 12 L12 24" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
+            inclusiveGateway: svgGateway(`<circle cx="18" cy="18" r="6.5" fill="none" stroke="${C}" stroke-width="2.5"/>`),
+            parallelGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
+            eventBasedGateway: svgGateway(`<circle cx="18" cy="18" r="8.5" fill="none" stroke="${C}" stroke-width="1.2"/><polygon points="18,11 24,15.5 21.7,23 14.3,23 12,15.5" fill="none" stroke="${C}" stroke-width="1.3"/>`),
+            complexGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28 M11 11 L25 25 M25 11 L11 25" stroke="${C}" stroke-width="1.6" stroke-linecap="round"/>`),
+            // --- Activities ---
+            task: svgTask("1.5"),
+            userTask: svgTask("1.5", `<circle cx="9" cy="8" r="2.3" fill="none" stroke="${C}" stroke-width="1"/><path d="M5 14 Q9 11 13 14" fill="none" stroke="${C}" stroke-width="1"/>`),
+            serviceTask: svgTask("1.5", `<g transform="translate(5 5)" stroke="${C}" stroke-width="0.8" fill="none"><circle cx="5" cy="5" r="2.6"/><circle cx="5" cy="5" r="1" fill="${C}" stroke="none"/><path d="M5 1 V2.5 M5 7.5 V9 M1 5 H2.5 M7.5 5 H9 M2.2 2.2 L3.2 3.2 M6.8 6.8 L7.8 7.8 M7.8 2.2 L6.8 3.2 M3.2 6.8 L2.2 7.8"/></g>`),
+            sendTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="${C}"/><path d="M0 0 L5.5 4 L11 0" stroke="#fff" stroke-width="0.8" fill="none"/></g>`),
+            receiveTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="#fff" stroke="${C}" stroke-width="1"/><path d="M0 0 L5.5 4 L11 0" stroke="${C}" stroke-width="0.8" fill="none"/></g>`),
+            manualTask: svgTask("1.5", `<path d="M5 9 L8 9 Q9.5 9 9.5 7.5 L9.5 6.5 Q9.5 5.5 10.5 5.5 L11.5 5.5 Q12.5 5.5 12.5 6.5 L12.5 10 Q12.5 11 11.5 11 L5 11 Q4 11 4 10 Q4 9 5 9 Z" fill="none" stroke="${C}" stroke-width="0.8"/>`),
+            businessRuleTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.7" fill="none"><rect x="0" y="0" width="13" height="9"/><line x1="0" y1="3" x2="13" y2="3"/><line x1="0" y1="6" x2="13" y2="6"/><line x1="4" y1="0" x2="4" y2="9"/></g>`),
+            scriptTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.8" fill="none"><path d="M0 1 Q3 -1 6 1 Q9 3 12 1 L12 8 Q9 10 6 8 Q3 6 0 8 Z"/><line x1="2" y1="3" x2="8" y2="3"/><line x1="2" y1="5" x2="8" y2="5"/></g>`),
+            subProcess: svgTask("1.5", `<g transform="translate(22 20)" stroke="${C}" stroke-width="1" fill="none"><rect x="0" y="0" width="8" height="6"/><path d="M4 1 V5 M1 3 H7"/></g>`),
+            transaction: svgTask("1.5", null, `<rect x="0.5" y="0.5" width="51" height="29" rx="7" ry="7" fill="none" stroke="${C}" stroke-width="0.8"/>`),
+            // Call Activity: dicker Rahmen + zugeklappt-Marker (Box mit „+") unten Mitte —
+            // wie bpmn.io eine Call Activity darstellt, die einen wiederverwendbaren
+            // Prozess aufruft (collapsed). Marker zentriert am unteren Rand (viewBox 52×30).
+            callActivity: svgTask("3", `<g transform="translate(22 20)" stroke="${C}" stroke-width="1" fill="none"><rect x="0" y="0" width="8" height="6"/><path d="M4 1 V5 M1 3 H7"/></g>`),
+            // --- Data ---
+            dataObjectReference: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/></svg>`,
+            dataStoreReference: `<svg viewBox="0 0 36 30" width="32" height="28" xmlns="http://www.w3.org/2000/svg"><path d="M4 4 L4 26 A14 3 0 0 0 32 26 L32 4" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="4" rx="14" ry="3" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="9" rx="14" ry="3" fill="none" stroke="${C}" stroke-width="0.8"/></svg>`,
+            dataInput: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/><path d="M7 12 L7 16 L14 16 L14 14 L18 17 L14 20 L14 18 L5 18 L5 12 Z" fill="none" stroke="${C}" stroke-width="0.9"/></svg>`,
+            dataOutput: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/><path d="M7 12 L7 16 L14 16 L14 14 L18 17 L14 20 L14 18 L5 18 L5 12 Z" fill="${C}" stroke="${C}" stroke-width="0.9"/></svg>`,
+            // --- Swimlanes ---
+            participant: `<svg viewBox="0 0 64 24" width="62" height="24" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="22" fill="#fff" stroke="${C}" stroke-width="1.5"/><rect x="1" y="1" width="14" height="22" fill="#f3f4f6" stroke="${C}" stroke-width="1.5"/></svg>`,
+            lane: `<svg viewBox="0 0 64 18" width="62" height="18" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="16" fill="#fff" stroke="${C}" stroke-width="1"/><rect x="1" y="1" width="12" height="16" fill="#f3f4f6" stroke="${C}" stroke-width="1"/></svg>`,
+            // --- Artifacts ---
+            group: `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="48" height="26" rx="3" ry="3" fill="none" stroke="${C}" stroke-width="1.5" stroke-dasharray="5 3 1 3"/></svg>`,
+            textAnnotation: `<svg viewBox="0 0 40 28" width="36" height="26" xmlns="http://www.w3.org/2000/svg"><path d="M8 2 L2 2 L2 26 L8 26" fill="none" stroke="${C}" stroke-width="1.5"/><line x1="12" y1="9" x2="38" y2="9" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="15" x2="38" y2="15" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="21" x2="32" y2="21" stroke="${C}" stroke-width="0.8"/></svg>`,
+            // --- Flows ---
+            sequenceFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/></svg>`,
+            messageFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="7" r="2" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="5" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="4 2"/><polygon points="42,3 42,11 50,7" fill="#fff" stroke="${C}" stroke-width="1"/></svg>`,
+            association: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="1 3"/></svg>`,
+            defaultFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/><line x1="6" y1="3" x2="11" y2="11" stroke="${C}" stroke-width="1.2"/></svg>`,
+            conditionalFlow: `<svg viewBox="0 0 60 14" width="58" height="14" xmlns="http://www.w3.org/2000/svg"><polygon points="2,7 8,3 14,7 8,11" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="14" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="50,2 50,12 58,7" fill="${C}"/></svg>`
+          };
+        }
+        const BPMN_ICONS = bpmnSymbole();
         function getIcon(item) {
           if (!item) return "";
           if (item.iconKey && BPMN_ICONS[item.iconKey]) return BPMN_ICONS[item.iconKey];
