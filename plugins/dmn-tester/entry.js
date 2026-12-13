@@ -426,11 +426,11 @@ function _ensureHighlightStyles() {
         // die Akzent-Bar exakt einmal links statt pro Zelle erscheint.
         '.qs-dmn-matched-row,' +
         '.qs-dmn-matched-row td,' +
-        '.qs-dmn-matched-row th{background-color:#fef3c7 !important;}' +
+        '.qs-dmn-matched-row th{background-color:#dcfce7 !important;}' +
         '.qs-dmn-matched-row > td:first-child,' +
-        '.qs-dmn-matched-row > th:first-child{box-shadow:inset 5px 0 0 #f59e0b !important;}' +
+        '.qs-dmn-matched-row > th:first-child{box-shadow:inset 5px 0 0 #16a34a !important;}' +
         '.qs-dmn-matched-row:hover,' +
-        '.qs-dmn-matched-row:hover td{background-color:#fde68a !important;}';
+        '.qs-dmn-matched-row:hover td{background-color:#bbf7d0 !important;}';
     document.head.appendChild(s);
 }
 function _cssEsc(s) {

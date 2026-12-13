@@ -2650,13 +2650,14 @@
             if (bar.lastElementChild !== wrap) bar.appendChild(wrap);
           });
         }
+        function watchBar(bar) {
+          if (!bar || bar.__qsAnalyseWatched || typeof MutationObserver === "undefined") return;
+          bar.__qsAnalyseWatched = true;
+          const obs = new MutationObserver(() => autoArrange());
+          obs.observe(bar, { childList: true });
+        }
         function watch() {
-          document.querySelectorAll(".qs-cm-pills").forEach((bar) => {
-            if (bar.__qsAnalyseWatched) return;
-            bar.__qsAnalyseWatched = true;
-            const obs = new MutationObserver(() => autoArrange());
-            obs.observe(bar, { childList: true });
-          });
+          document.querySelectorAll(".qs-cm-pills").forEach(watchBar);
         }
         function init() {
           autoArrange();
@@ -2721,6 +2722,7 @@
             bar.className = "qs-cm-pills";
             cont.appendChild(bar);
           }
+          watchBar(bar);
           return bar;
         }
         if (typeof window !== "undefined") window.qsCmGetOrCreateToolbar = qsCmGetOrCreateToolbar;

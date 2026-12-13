@@ -695,13 +695,14 @@
             if (bar.lastElementChild !== wrap2) bar.appendChild(wrap2);
           });
         }
+        function watchBar(bar) {
+          if (!bar || bar.__qsAnalyseWatched || typeof MutationObserver === "undefined") return;
+          bar.__qsAnalyseWatched = true;
+          const obs = new MutationObserver(() => autoArrange());
+          obs.observe(bar, { childList: true });
+        }
         function watch() {
-          document.querySelectorAll(".qs-cm-pills").forEach((bar) => {
-            if (bar.__qsAnalyseWatched) return;
-            bar.__qsAnalyseWatched = true;
-            const obs = new MutationObserver(() => autoArrange());
-            obs.observe(bar, { childList: true });
-          });
+          document.querySelectorAll(".qs-cm-pills").forEach(watchBar);
         }
         function init() {
           autoArrange();
@@ -766,6 +767,7 @@
             bar.className = "qs-cm-pills";
             cont.appendChild(bar);
           }
+          watchBar(bar);
           return bar;
         }
         if (typeof window !== "undefined") window.qsCmGetOrCreateToolbar = qsCmGetOrCreateToolbar;
@@ -13096,10 +13098,12 @@
     if (typeof document === "undefined" || document.getElementById(QS_DRD_STYLE_ID)) return;
     var s = document.createElement("style");
     s.id = QS_DRD_STYLE_ID;
-    s.textContent = // Spezifitaet per Klassen-Duplikat hochziehen, damit dmn-js' eigene
-    // .selected-Regeln (gleich-spezifisch, später geladen) unsere
-    // Stroke-Farbe nicht ueberschreiben.
-    ".qs-dmn-dec-matched.qs-dmn-dec-matched .djs-visual > rect{stroke:#16a34a !important;stroke-width:3px !important;}.qs-dmn-dec-nomatch.qs-dmn-dec-nomatch .djs-visual > rect{stroke:#d97706 !important;stroke-width:3px !important;stroke-dasharray:4 3 !important;}.qs-dmn-bkm-called.qs-dmn-bkm-called .djs-visual > :first-child{stroke:#0d9488 !important;stroke-width:3px !important;}.qs-dmn-kr-active.qs-dmn-kr-active .djs-visual > path{stroke:#0d9488 !important;stroke-width:2.5px !important;}.qs-dmn-bkm-badge{background:#0d9488;color:#fff;border-radius:9px;padding:0 6px;font:700 11px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;}.qs-dmn-val-badge{background:var(--qs-panel-3,#0f172a);color:var(--qs-orange,#fde68a);border:1px solid var(--qs-border-soft,#334155);border-radius:4px;padding:1px 6px;font:600 11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.45);}";
+    s.textContent = // Farbsprache im DRD (gleich in Tabelle und DMN-Viewer): blassblaue Fläche = die Tabelle,
+    // die gerade daneben offen ist (Orientierung); grüner Rand = getroffen, amber gestrichelt
+    // = keine Regel greift; Türkis = aufgerufenes Geschäftswissensmodell. Die Fläche gehört
+    // der Orientierung, der Rand dem Ergebnis — beides ist gleichzeitig zu sehen. Zusatzangaben
+    // stehen auf dem weißen Papier des Diagramms, deshalb feste helle Farben.
+    ".qs-dmn-dec-current.qs-dmn-dec-current .djs-visual > :first-child{fill:#e8f0fe !important;}.qs-dmn-dec-current .djs-visual > :first-child{stroke:#3b82f6 !important;stroke-width:2px !important;}.qs-dmn-dec-matched.qs-dmn-dec-matched .djs-visual > rect{stroke:#16a34a !important;stroke-width:3px !important;}.qs-dmn-dec-nomatch.qs-dmn-dec-nomatch .djs-visual > rect{stroke:#d97706 !important;stroke-width:3px !important;stroke-dasharray:4 3 !important;}.qs-dmn-bkm-called.qs-dmn-bkm-called .djs-visual > :first-child{stroke:#0d9488 !important;stroke-width:3px !important;}.qs-dmn-kr-active.qs-dmn-kr-active .djs-visual > path{stroke:#0d9488 !important;stroke-width:2.5px !important;}.qs-dmn-bkm-badge{background:#0d9488;color:#fff;border-radius:9px;padding:0 6px;font:700 11px/1.5 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;}.qs-dmn-val-badge{background:#f0fdf4;color:#166534;border:1px solid #16a34a;border-radius:999px;padding:1px 7px;font:600 11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;pointer-events:none;}";
     document.head.appendChild(s);
   }
   function _qsEscBadge(s) {
@@ -13110,6 +13114,7 @@
     if (viewer.__qsDrd) return viewer.__qsDrd;
     _qsEnsureDrdStyle();
     var lastTrace = null;
+    var currentId = null;
     function drdActiveViewer() {
       try {
         var av = viewer.getActiveView && viewer.getActiveView();
@@ -13142,9 +13147,24 @@
       } catch (e) {
       }
     }
+    function applyCurrent(dv) {
+      try {
+        var er = dv.get("elementRegistry", false), cv = dv.get("canvas", false);
+        if (!er || !cv) return;
+        er.getAll().forEach(function(el) {
+          try {
+            cv.removeMarker(el, "qs-dmn-dec-current");
+          } catch (e) {
+          }
+        });
+        if (currentId && er.get(currentId)) cv.addMarker(currentId, "qs-dmn-dec-current");
+      } catch (e) {
+      }
+    }
     function apply() {
       var dv = drdActiveViewer();
       if (!dv) return;
+      applyCurrent(dv);
       clearMarkers(dv);
       if (!lastTrace || !lastTrace.length) return;
       var cv = dv.get("canvas", false);
@@ -13249,6 +13269,13 @@
         lastTrace = null;
         var dv = drdActiveViewer();
         if (dv) clearMarkers(dv);
+      },
+      // Orientierung: welche Entscheidung (bzw. welches Geschäftswissensmodell) gerade daneben
+      // als Tabelle offen ist; null nimmt die Markierung weg.
+      current: function(id2) {
+        currentId = id2 || null;
+        var dv = drdActiveViewer();
+        if (dv) applyCurrent(dv);
       },
       refresh: function() {
         apply();
@@ -13631,7 +13658,7 @@
         // Stroke-Farbe CMs eigene "open"/"can-open"-Regel im Overview-Sidepanel
         // (0,5,1 Spezifitaet) schlaegt — sonst faerbt der Klick auf eine
         // Decision die Rahmen blau und verbirgt die Auswertungs-Info.
-        ".qs-dmn-dec-matched.qs-dmn-dec-matched .djs-visual > rect,.overview-container .dmn-drd-container .qs-dmn-dec-matched.qs-dmn-dec-matched.qs-dmn-dec-matched .djs-visual > rect{stroke:#16a34a !important;stroke-width:3px !important;}.qs-dmn-dec-nomatch.qs-dmn-dec-nomatch .djs-visual > rect,.overview-container .dmn-drd-container .qs-dmn-dec-nomatch.qs-dmn-dec-nomatch.qs-dmn-dec-nomatch .djs-visual > rect{stroke:#d97706 !important;stroke-width:3px !important;stroke-dasharray:4 3 !important;}.qs-dmn-val-badge{background:var(--qs-panel-3,#0f172a);color:var(--qs-orange,#fde68a);border:1px solid var(--qs-border-soft,#334155);border-radius:4px;padding:1px 6px;display:inline-block;font:600 11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.45);}.qs-dmn-matched-row,.qs-dmn-matched-row td,.qs-dmn-matched-row th{background-color:#fef3c7 !important;}.qs-dmn-matched-row > td:first-child,.qs-dmn-matched-row > th:first-child{box-shadow:inset 5px 0 0 #f59e0b !important;}.qs-dmn-matched-row:hover,.qs-dmn-matched-row:hover td{background-color:#fde68a !important;}";
+        ".qs-dmn-dec-matched.qs-dmn-dec-matched .djs-visual > rect,.overview-container .dmn-drd-container .qs-dmn-dec-matched.qs-dmn-dec-matched.qs-dmn-dec-matched .djs-visual > rect{stroke:#16a34a !important;stroke-width:3px !important;}.qs-dmn-dec-nomatch.qs-dmn-dec-nomatch .djs-visual > rect,.overview-container .dmn-drd-container .qs-dmn-dec-nomatch.qs-dmn-dec-nomatch.qs-dmn-dec-nomatch .djs-visual > rect{stroke:#d97706 !important;stroke-width:3px !important;stroke-dasharray:4 3 !important;}.qs-dmn-val-badge{background:var(--qs-panel-3,#0f172a);color:var(--qs-orange,#fde68a);border:1px solid var(--qs-border-soft,#334155);border-radius:4px;padding:1px 6px;display:inline-block;font:600 11px/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.45);}.qs-dmn-matched-row,.qs-dmn-matched-row td,.qs-dmn-matched-row th{background-color:#dcfce7 !important;}.qs-dmn-matched-row > td:first-child,.qs-dmn-matched-row > th:first-child{box-shadow:inset 5px 0 0 #16a34a !important;}.qs-dmn-matched-row:hover,.qs-dmn-matched-row:hover td{background-color:#bbf7d0 !important;}";
         document.head.appendChild(s);
       }
       function _cssEsc(s) {
