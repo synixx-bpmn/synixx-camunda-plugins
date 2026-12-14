@@ -1013,13 +1013,158 @@
     }
   });
 
+  // lib/bpmn-notation-stile.js
+  var require_bpmn_notation_stile = __commonJS({
+    "lib/bpmn-notation-stile.js"(exports, module) {
+      "use strict";
+      (function(root, factory) {
+        const api = factory();
+        if (typeof module === "object" && module.exports) module.exports = api;
+        if (typeof root !== "undefined") root.qsNotationStile = api;
+      })(typeof window !== "undefined" ? window : globalThis, function() {
+        "use strict";
+        const STYLE_ID = "qs-notation-style";
+        function ensureStyle() {
+          if (document.getElementById(STYLE_ID)) return;
+          const s = document.createElement("style");
+          s.id = STYLE_ID;
+          s.textContent = `
+            .qs-notation-panel { width: 720px; height: 600px; }
+            .qs-notation-panel.qs-fullscreen {
+                width: 95vw !important; height: 95vh !important;
+                left: 2.5vw !important; top: 2.5vh !important;
+            }
+            .qs-notation-body {
+                height: 100%; overflow: auto;
+                background: var(--qs-panel,#1a1d22);
+                color: var(--qs-text,#e6e8eb);
+                font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+                font-size: 12px;
+                line-height: 1.5;
+            }
+            .qs-notation-toplinks {
+                padding: 10px 12px;
+                background: var(--qs-panel-3,#0f172a);
+                border-bottom: 1px solid var(--qs-border-soft,#1e293b);
+                display: flex; gap: 12px; flex-wrap: wrap;
+                font-size: 11px;
+            }
+            .qs-notation-toplinks a { color: var(--qs-blue-soft,#60a5fa); text-decoration: none; }
+            .qs-notation-toplinks a:hover { text-decoration: underline; }
+            .qs-notation-cat {
+                margin: 12px 8px;
+                border-radius: 6px;
+                background: var(--qs-panel-3,#111418);
+            }
+            .qs-notation-cat-head {
+                padding: 8px 12px;
+                font-weight: 700;
+                color: var(--qs-amber,#fbbf24);
+                border-bottom: 1px solid var(--qs-border-soft,#1f2937);
+                display: flex; align-items: center; gap: 8px;
+            }
+            .qs-notation-cat-swatch {
+                display: inline-block; width: 14px; height: 14px; border-radius: 3px;
+                border: 1px solid rgba(255,255,255,0.2);
+            }
+            .qs-notation-item {
+                padding: 8px 12px;
+                border-bottom: 1px solid var(--qs-border-soft,#1f2937);
+                display: grid;
+                grid-template-columns: 90px 1fr auto;
+                gap: 10px;
+                align-items: center;
+            }
+            /* Inner-Symbol-Paar: zwei kleine Event-Icons Catch+Throw nebeneinander */
+            .qs-notation-pair {
+                display: flex; gap: 4px;
+                align-items: center; justify-content: center;
+            }
+            .qs-notation-item:last-child { border-bottom: none; }
+            .qs-notation-item:hover { background: rgba(96,165,250,0.05); }
+            .qs-notation-symbol {
+                font-size: 20px;
+                line-height: 1;
+                color: var(--qs-amber,#fbbf24);
+                text-align: center;
+                user-select: none;
+                display: flex; align-items: center; justify-content: center;
+                min-height: 36px;
+                /* SVG-Icons haben weisse Innenflaeche \u2014 wir setzen einen sehr
+                   dezenten Hintergrund, damit sie nicht im dunklen Body schweben.
+                   Ausgewaehlte Eintraege ueberschreiben das. */
+                background: #f8fafc;
+                border-radius: 4px;
+                padding: 4px;
+            }
+            .qs-notation-symbol svg { display: block; }
+            .qs-notation-info > .name .en { font-weight: 400; color: var(--qs-text-mute,#94a3b8); margin-left: 4px; }
+            .qs-notation-info > .name {
+                color: var(--qs-blue-soft,#93c5fd);
+                font-weight: 600;
+                margin-bottom: 2px;
+            }
+            .qs-notation-info > .desc {
+                color: var(--qs-text-dim,#cbd5e1);
+                font-size: 11.5px;
+            }
+            .qs-notation-links {
+                display: flex; gap: 6px; align-items: center;
+                font-size: 10.5px;
+            }
+            .qs-notation-links a {
+                color: var(--qs-text-mute,#94a3b8);
+                text-decoration: none;
+                padding: 2px 6px;
+                border: 1px solid var(--qs-border,#334155);
+                border-radius: 4px;
+                white-space: nowrap;
+            }
+            .qs-notation-links a:hover { color: var(--qs-text,#fff); border-color: var(--qs-blue-soft,#60a5fa); }
+            /* Suche: bleibt oben stehen, filtert nach Namen (deutsch/englisch) und Text */
+            .qs-notation-search {
+                position: sticky; top: 0; z-index: 2;
+                display: flex; align-items: center; gap: 8px;
+                padding: 8px 12px;
+                background: var(--qs-panel-3,#0f172a);
+                border-bottom: 1px solid var(--qs-border-soft,#1e293b);
+            }
+            .qs-notation-search input {
+                flex: 1; min-width: 0;
+                background: var(--qs-panel,#1a1d22); color: var(--qs-text,#e6e8eb);
+                border: 1px solid var(--qs-border,#334155); border-radius: 4px;
+                padding: 5px 8px; font-size: 12px; font-family: inherit;
+            }
+            .qs-notation-search input:focus { outline: none; border-color: var(--qs-accent,#60a5fa); }
+            .qs-notation-search .qs-notation-x {
+                border: 0; background: none; cursor: pointer; padding: 2px 6px;
+                color: var(--qs-text-mute,#94a3b8); font-size: 13px; line-height: 1;
+            }
+            .qs-notation-search .qs-notation-x:hover { color: var(--qs-text,#e6e8eb); }
+            .qs-notation-treffer { font-size: 11px; color: var(--qs-text-mute,#94a3b8); white-space: nowrap; }
+            .qs-notation-leer { padding: 16px 12px; color: var(--qs-text-mute,#94a3b8); }
+            .qs-notation-hidden { display: none !important; }
+            /* Aktiv-Markierung (Selection-Sync wie XML-Vollansicht) */
+            .qs-notation-item.qs-selected {
+                background: var(--qs-xml-sel,rgba(30, 58, 138, 0.30)) !important;
+                box-shadow: inset 3px 0 0 #3b82f6;
+            }
+        `;
+          document.head.appendChild(s);
+        }
+        return { ensureStyle };
+      });
+    }
+  });
+
   // lib/bpmn-notation.js
   var require_bpmn_notation = __commonJS({
     "lib/bpmn-notation.js"() {
       "use strict";
       (function() {
         "use strict";
-        const STYLE_ID = "qs-notation-style";
+        const { ensureStyle } = typeof window !== "undefined" && window.qsNotationStile || (typeof __require === "function" ? require_bpmn_notation_stile() : { ensureStyle() {
+        } });
         const LINKS = {
           omg: "https://www.omg.org/spec/BPMN/2.0.2/About-BPMN",
           poster: "https://bpm-conference.org/assets/docs/bpmn-poster/BPMN2_0_Poster_DE.pdf",
@@ -1402,110 +1547,8 @@
         function esc(s) {
           return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }
-        function ensureStyle() {
-          if (document.getElementById(STYLE_ID)) return;
-          const s = document.createElement("style");
-          s.id = STYLE_ID;
-          s.textContent = `
-            .qs-notation-panel { width: 720px; height: 600px; }
-            .qs-notation-panel.qs-fullscreen {
-                width: 95vw !important; height: 95vh !important;
-                left: 2.5vw !important; top: 2.5vh !important;
-            }
-            .qs-notation-body {
-                height: 100%; overflow: auto;
-                background: var(--qs-panel,#1a1d22);
-                color: var(--qs-text,#e6e8eb);
-                font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
-                font-size: 12px;
-                line-height: 1.5;
-            }
-            .qs-notation-toplinks {
-                padding: 10px 12px;
-                background: var(--qs-panel-3,#0f172a);
-                border-bottom: 1px solid var(--qs-border-soft,#1e293b);
-                display: flex; gap: 12px; flex-wrap: wrap;
-                font-size: 11px;
-            }
-            .qs-notation-toplinks a { color: var(--qs-blue-soft,#60a5fa); text-decoration: none; }
-            .qs-notation-toplinks a:hover { text-decoration: underline; }
-            .qs-notation-cat {
-                margin: 12px 8px;
-                border-radius: 6px;
-                background: var(--qs-panel-3,#111418);
-            }
-            .qs-notation-cat-head {
-                padding: 8px 12px;
-                font-weight: 700;
-                color: var(--qs-amber,#fbbf24);
-                border-bottom: 1px solid var(--qs-border-soft,#1f2937);
-                display: flex; align-items: center; gap: 8px;
-            }
-            .qs-notation-cat-swatch {
-                display: inline-block; width: 14px; height: 14px; border-radius: 3px;
-                border: 1px solid rgba(255,255,255,0.2);
-            }
-            .qs-notation-item {
-                padding: 8px 12px;
-                border-bottom: 1px solid var(--qs-border-soft,#1f2937);
-                display: grid;
-                grid-template-columns: 90px 1fr auto;
-                gap: 10px;
-                align-items: center;
-            }
-            /* Inner-Symbol-Paar: zwei kleine Event-Icons Catch+Throw nebeneinander */
-            .qs-notation-pair {
-                display: flex; gap: 4px;
-                align-items: center; justify-content: center;
-            }
-            .qs-notation-item:last-child { border-bottom: none; }
-            .qs-notation-item:hover { background: rgba(96,165,250,0.05); }
-            .qs-notation-symbol {
-                font-size: 20px;
-                line-height: 1;
-                color: var(--qs-amber,#fbbf24);
-                text-align: center;
-                user-select: none;
-                display: flex; align-items: center; justify-content: center;
-                min-height: 36px;
-                /* SVG-Icons haben weisse Innenflaeche \u2014 wir setzen einen sehr
-                   dezenten Hintergrund, damit sie nicht im dunklen Body schweben.
-                   Ausgewaehlte Eintraege ueberschreiben das. */
-                background: #f8fafc;
-                border-radius: 4px;
-                padding: 4px;
-            }
-            .qs-notation-symbol svg { display: block; }
-            .qs-notation-info > .name .en { font-weight: 400; color: var(--qs-text-mute,#94a3b8); margin-left: 4px; }
-            .qs-notation-info > .name {
-                color: var(--qs-blue-soft,#93c5fd);
-                font-weight: 600;
-                margin-bottom: 2px;
-            }
-            .qs-notation-info > .desc {
-                color: var(--qs-text-dim,#cbd5e1);
-                font-size: 11.5px;
-            }
-            .qs-notation-links {
-                display: flex; gap: 6px; align-items: center;
-                font-size: 10.5px;
-            }
-            .qs-notation-links a {
-                color: var(--qs-text-mute,#94a3b8);
-                text-decoration: none;
-                padding: 2px 6px;
-                border: 1px solid var(--qs-border,#334155);
-                border-radius: 4px;
-                white-space: nowrap;
-            }
-            .qs-notation-links a:hover { color: var(--qs-text,#fff); border-color: var(--qs-blue-soft,#60a5fa); }
-            /* Aktiv-Markierung (Selection-Sync wie XML-Vollansicht) */
-            .qs-notation-item.qs-selected {
-                background: var(--qs-xml-sel,rgba(30, 58, 138, 0.30)) !important;
-                box-shadow: inset 3px 0 0 #3b82f6;
-            }
-        `;
-          document.head.appendChild(s);
+        function suchText(t) {
+          return String(t || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/\s+/g, " ");
         }
         function renderCatalog() {
           const NAME_DE = {
@@ -1562,6 +1605,7 @@
             "Text Annotation": "Textanmerkung"
           };
           const out = [];
+          out.push('<div class="qs-notation-search"><input type="text" placeholder="Symbol suchen (deutsch oder englisch) \u2026" aria-label="Symbol suchen"><button type="button" class="qs-notation-x" title="Suche leeren" aria-label="Suche leeren" hidden>\u2715</button><span class="qs-notation-treffer" aria-live="polite"></span></div>');
           for (const cat of CATALOG) {
             out.push(`<div class="qs-notation-cat">`);
             out.push(`<div class="qs-notation-cat-head"><span class="qs-notation-cat-swatch" style="background:${esc(cat.color)};"></span>${esc(cat.category)}</div>`);
@@ -1569,7 +1613,8 @@
               const dataType = it.types && it.types[0] ? ` data-bpmn-type="${esc(it.types[0])}"` : "";
               const itemKey = it.iconKey || it.types && it.types[0] || "item-" + (it.name || "").replace(/\s+/g, "-").toLowerCase();
               const dataKey = ` data-item-key="${esc(itemKey)}"`;
-              out.push(`<div class="qs-notation-item"${dataKey}${dataType}>`);
+              const such = suchText([NAME_DE[it.name], it.name, it.desc, cat.category, (it.types || []).join(" ")].join(" "));
+              out.push(`<div class="qs-notation-item"${dataKey}${dataType} data-search="${esc(such)}">`);
               const iconHtml = getIcon(it);
               out.push(`<div class="qs-notation-symbol">${iconHtml || esc(it.symbol || "\xB7")}</div>`);
               out.push('<div class="qs-notation-info">');
@@ -1586,6 +1631,7 @@
             }
             out.push("</div>");
           }
+          out.push('<div class="qs-notation-leer" hidden>Kein Symbol gefunden.</div>');
           out.push('<div class="qs-notation-toplinks">');
           out.push('<strong style="color:var(--qs-text-dim,#cbd5e1);">Weiterf\xFChrend:</strong>');
           out.push(`<a href="${esc(LINKS.omg)}" target="_blank" rel="noopener">OMG BPMN-Spec</a>`);
@@ -1634,6 +1680,10 @@
               if (silent) suppressStateEcho = false;
             }
           }
+          function sucheNeu() {
+            const inp = panel && panel.querySelector(".qs-notation-search input");
+            if (inp && inp.value.trim()) applySearch(inp.value);
+          }
           function clearItemHighlight() {
             if (lastSelectedItem) {
               lastSelectedItem.classList.remove("qs-selected");
@@ -1652,6 +1702,9 @@
             if (!el) return;
             el.classList.add("qs-selected");
             lastSelectedItem = el;
+            el.classList.remove("qs-notation-hidden");
+            const cat = el.closest(".qs-notation-cat");
+            if (cat) cat.classList.remove("qs-notation-hidden");
             if (scroll) {
               try {
                 el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -1663,6 +1716,61 @@
               }
             }
           }
+          function applySearch(q) {
+            if (!panel) return;
+            const woerter = suchText(q).trim().split(" ").filter(Boolean);
+            let n = 0;
+            panel.querySelectorAll(".qs-notation-cat").forEach((cat) => {
+              let da = false;
+              cat.querySelectorAll(".qs-notation-item").forEach((el) => {
+                const hay = el.getAttribute("data-search") || "";
+                const passt = woerter.every((w) => hay.indexOf(w) !== -1);
+                if (passt) n++;
+                const zeigen = passt || el === lastSelectedItem;
+                el.classList.toggle("qs-notation-hidden", !zeigen);
+                if (zeigen) da = true;
+              });
+              cat.classList.toggle("qs-notation-hidden", !da);
+            });
+            const leer = panel.querySelector(".qs-notation-leer");
+            if (leer) leer.hidden = !(woerter.length && n === 0);
+            const tr = panel.querySelector(".qs-notation-treffer");
+            if (tr) tr.textContent = woerter.length ? n === 1 ? "1 Treffer" : n + " Treffer" : "";
+            const x = panel.querySelector(".qs-notation-x");
+            if (x) x.hidden = !woerter.length;
+            return n;
+          }
+          function sucheVerdrahten(div) {
+            const inp = div.querySelector(".qs-notation-search input");
+            const x = div.querySelector(".qs-notation-x");
+            if (!inp) return;
+            const leeren = () => {
+              inp.value = "";
+              applySearch("");
+              if (lastSelectedItem) {
+                try {
+                  lastSelectedItem.scrollIntoView({ block: "center" });
+                } catch {
+                }
+              }
+            };
+            inp.addEventListener("input", () => {
+              applySearch(inp.value);
+              const body = div.querySelector(".qs-notation-body");
+              if (body && inp.value.trim()) body.scrollTop = 0;
+            });
+            inp.addEventListener("keydown", (e) => {
+              if (e.key === "Escape" && inp.value) {
+                e.preventDefault();
+                e.stopPropagation();
+                leeren();
+              }
+            });
+            if (x) x.addEventListener("click", () => {
+              leeren();
+              inp.focus();
+            });
+          }
           function installSelectionListener() {
             if (selectionListenerInstalled) return;
             try {
@@ -1673,10 +1781,12 @@
                 const sel = event && event.newSelection || [];
                 if (sel.length === 0) {
                   clearItemHighlight();
+                  sucheNeu();
                   return;
                 }
                 const item = findItemForBpmnElement(sel[0]);
                 if (item) highlightByItem(item, true);
+                sucheNeu();
               });
               selectionListenerInstalled = true;
             } catch {
@@ -1733,6 +1843,7 @@
             div.addEventListener("keydown", (e) => {
               if (e.key === "Escape") closePanel();
             });
+            sucheVerdrahten(div);
             function destroy() {
               document.removeEventListener("mousemove", onMove);
               document.removeEventListener("mouseup", onUp);
