@@ -1361,7 +1361,7 @@
           return `<div class="qs-notation-pair">${left}${right}</div>`;
         }
         function singleInDouble(innerFn) {
-          return eventIcon(evtRingDouble(false), innerFn);
+          return eventIcon(evtRingDouble(false), innerFn());
         }
         function svgGateway(innerMarker) {
           return `<svg viewBox="0 0 36 36" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><polygon points="18,2 34,18 18,34 2,18" fill="#fff" stroke="${C}" stroke-width="1.5"/>` + (innerMarker || "") + `</svg>`;
