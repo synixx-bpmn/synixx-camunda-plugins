@@ -8,6 +8,10 @@ man FEEL schreibt.
 ## Verwendung
 
 - Pill **„FEEL"** in der Werkzeug-Leiste — oder **Alt+Shift+F**.
+- Knopf **„Ausprobieren“** neben der Suche (oder an einem Beispiel): Ausdruck eingeben,
+  Ergebnis und Datentyp sehen; bei `null` steht der Grund dabei. Namen ohne Wert
+  erscheinen von selbst als Felder. Gerechnet wird mit `feelin`; Camunda 8 kann in
+  Einzelfällen abweichen.
 - Fenster ist ziehbar; erneuter Klick schließt.
 
 ## Installation

@@ -9,6 +9,10 @@
 // Bundling: esbuild → docs/cm-plugin_feel-reference/client.bundle.js
 
 require('../../lib/bpmn-comment-media.js');
+// „Ausprobieren“ in der Referenz: dieselbe FEEL-Bibliothek wie in Synixx (mit der Typprüfung aus esbuild-feelin-fix)
+const { evaluate, parseExpression } = require('feelin');
+window.QsFeelEngine = window.QsFeelEngine || { evaluate, parse: parseExpression };
+require('../../lib/feel-probe.js');
 require('../../lib/feel-reference.js');
 require('../../lib/qs-cm-analyse-wrap.js');
 require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers

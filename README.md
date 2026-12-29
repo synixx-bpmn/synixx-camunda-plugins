@@ -6,7 +6,7 @@ Werkzeuge aus der [Synixx](https://www.smartbpm.de)-Familie für den
 | Plugin | Zweck | Shortcut |
 |---|---|---|
 | [BPMN-Notation](plugins/notation/plugin/README.md) | Durchsuchbare Symbol-Legende zum Nachschlagen beim Modellieren | Alt+Shift+B |
-| [FEEL-Referenz](plugins/feel-reference/plugin/README.md) | FEEL-Syntax, Operatoren und eingebaute Funktionen mit Beispielen | Alt+Shift+F |
+| [FEEL-Referenz](plugins/feel-reference/plugin/README.md) | FEEL-Syntax, Operatoren und eingebaute Funktionen mit Beispielen, Ausdrücke gleich ausprobieren | Alt+Shift+F |
 | [DMN-Referenz](plugins/dmn-reference/plugin/README.md) | Entscheidungstabellen, Hit-Policies und DRD-Elemente nachschlagen | Alt+Shift+D |
 | [BPMN-XML-Vollansicht](plugins/xml-full/plugin/README.md) | Komplettes Modell-XML als einklappbarer Baum | Alt+Shift+M |
 | [XML-Inspektor](plugins/xml-inspector/plugin/README.md) | Element-Knopf zeigt das XML GENAU dieses Elements (anpinnbar) | Alt+Shift+X |
