@@ -17,6 +17,7 @@ const { registerBpmnJSPlugin, registerPlatformBpmnJSPlugin, registerCloudBpmnJSP
 
 // Shared media-helper (Highlighter + Popup-Styles + Pin-Stack-Z-Index).
 require('../../lib/bpmn-comment-media.js');
+const { titel } = require('../../lib/bpmn-element-art.js');
 require('../../lib/qs-cm-analyse-wrap.js');
 require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers
 
@@ -113,11 +114,11 @@ function openInspectorPopup(viewer, element, anchorRect) {
     const div = document.createElement('div');
     div.className = 'qs-cm-popup qs-cm-popup-pinned qs-xmli-popup';
     const labelId = element.id || '?';
-    const labelType = (element.type || '').replace(/^bpmn:/, '') || 'Element';
+    const t = titel(element);
     div.innerHTML =
         `<div class="qs-cm-popup-header">` +
           `<span title="${escHtml(element.type + ' #' + labelId)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font-weight:600; color:var(--qs-text,#e6e8eb);">` +
-            `<strong>C</strong> ${escHtml(labelType)} <span style="font-weight:400; color:var(--qs-text-mute,#94a3b8);">#${escHtml(labelId)}</span>` +
+            escHtml(t.art) + (t.name ? ` · ${escHtml(t.name)}` : ` <span style="font-weight:400; color:var(--qs-text-mute,#94a3b8);">#${escHtml(labelId)}</span>`) +
           `</span>` +
           `<div class="qs-cm-popup-actions">` +
             `<button class="qs-cm-popup-btn" data-act="wrap" title="Zeilenumbruch ein/aus">↵</button>` +

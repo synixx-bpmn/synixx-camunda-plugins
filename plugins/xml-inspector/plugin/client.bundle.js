@@ -1137,6 +1137,63 @@
     }
   });
 
+  // lib/bpmn-element-art.js
+  var require_bpmn_element_art = __commonJS({
+    "lib/bpmn-element-art.js"(exports, module) {
+      "use strict";
+      (function(root, factory) {
+        const api = factory();
+        if (typeof module === "object" && module.exports) module.exports = api;
+        if (root) root.QsElementArt = api;
+      })(typeof window !== "undefined" ? window : null, function() {
+        "use strict";
+        const ART = {
+          StartEvent: "Startereignis",
+          EndEvent: "Endereignis",
+          IntermediateCatchEvent: "Zwischenereignis (fangend)",
+          IntermediateThrowEvent: "Zwischenereignis (ausl\xF6send)",
+          BoundaryEvent: "Angeheftetes Ereignis",
+          Task: "Aufgabe",
+          UserTask: "Benutzeraufgabe",
+          ManualTask: "Manuelle Aufgabe",
+          ServiceTask: "Service-Aufgabe",
+          ScriptTask: "Skriptaufgabe",
+          SendTask: "Sendeaufgabe",
+          ReceiveTask: "Empfangsaufgabe",
+          BusinessRuleTask: "Gesch\xE4ftsregelaufgabe",
+          CallActivity: "Aufrufaktivit\xE4t",
+          SubProcess: "Teilprozess",
+          AdHocSubProcess: "Ad-hoc-Teilprozess",
+          Transaction: "Transaktion",
+          ExclusiveGateway: "Exklusives Gateway",
+          ParallelGateway: "Paralleles Gateway",
+          InclusiveGateway: "Inklusives Gateway",
+          EventBasedGateway: "Ereignisbasiertes Gateway",
+          ComplexGateway: "Komplexes Gateway",
+          SequenceFlow: "Sequenzfluss",
+          MessageFlow: "Nachrichtenfluss",
+          Association: "Assoziation",
+          DataInputAssociation: "Datenassoziation",
+          DataOutputAssociation: "Datenassoziation",
+          Participant: "Pool",
+          Lane: "Lane",
+          DataObjectReference: "Datenobjekt",
+          DataStoreReference: "Datenspeicher",
+          TextAnnotation: "Textanmerkung",
+          Group: "Gruppe",
+          Process: "Prozess",
+          Collaboration: "Kollaboration"
+        };
+        function titel(element) {
+          const typ = String(element && element.type || "").replace(/^bpmn:/, "");
+          const bo = element && element.businessObject;
+          return { art: ART[typ] || typ || "Element", name: String(bo && bo.name || "").replace(/\s+/g, " ").trim(), id: String(element && element.id || "?") };
+        }
+        return { ART, titel };
+      });
+    }
+  });
+
   // lib/qs-cm-analyse-wrap.js
   var require_qs_cm_analyse_wrap = __commonJS({
     "lib/qs-cm-analyse-wrap.js"() {
@@ -1873,6 +1930,7 @@
     "plugins/xml-inspector/entry.js"() {
       var { registerBpmnJSPlugin: registerBpmnJSPlugin2, registerPlatformBpmnJSPlugin: registerPlatformBpmnJSPlugin2, registerCloudBpmnJSPlugin: registerCloudBpmnJSPlugin2 } = (init_camunda_modeler_plugin_helpers(), __toCommonJS(camunda_modeler_plugin_helpers_exports));
       require_bpmn_comment_media();
+      var { titel } = require_bpmn_element_art();
       require_qs_cm_analyse_wrap();
       require_qs_cm_plugins();
       var OVERLAY_TYPE = "qs-xmli";
@@ -1948,8 +2006,8 @@
         const div = document.createElement("div");
         div.className = "qs-cm-popup qs-cm-popup-pinned qs-xmli-popup";
         const labelId = element.id || "?";
-        const labelType = (element.type || "").replace(/^bpmn:/, "") || "Element";
-        div.innerHTML = `<div class="qs-cm-popup-header"><span title="${escHtml(element.type + " #" + labelId)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font-weight:600; color:var(--qs-text,#e6e8eb);"><strong>C</strong> ${escHtml(labelType)} <span style="font-weight:400; color:var(--qs-text-mute,#94a3b8);">#${escHtml(labelId)}</span></span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="wrap" title="Zeilenumbruch ein/aus">\u21B5</button><button class="qs-cm-popup-btn" data-act="zoom-out" title="Verkleinern">\u2212</button><span class="qs-cm-popup-zoom" data-zoom>100%</span><button class="qs-cm-popup-btn" data-act="zoom-in" title="Vergr\xF6\xDFern">+</button><button class="qs-cm-popup-btn" data-act="zoom-reset" title="Zoom zur\xFCcksetzen">\u2922</button><button class="qs-cm-popup-btn" data-act="copy" title="XML in Zwischenablage">\u29C9</button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen">\u2715</button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-cm-popup-body"><pre class="qs-comment-text-pre"><code data-loading>\u23F3 wird geladen\u2026</code></pre></div></div>`;
+        const t = titel(element);
+        div.innerHTML = `<div class="qs-cm-popup-header"><span title="${escHtml(element.type + " #" + labelId)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font-weight:600; color:var(--qs-text,#e6e8eb);">` + escHtml(t.art) + (t.name ? ` \xB7 ${escHtml(t.name)}` : ` <span style="font-weight:400; color:var(--qs-text-mute,#94a3b8);">#${escHtml(labelId)}</span>`) + `</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="wrap" title="Zeilenumbruch ein/aus">\u21B5</button><button class="qs-cm-popup-btn" data-act="zoom-out" title="Verkleinern">\u2212</button><span class="qs-cm-popup-zoom" data-zoom>100%</span><button class="qs-cm-popup-btn" data-act="zoom-in" title="Vergr\xF6\xDFern">+</button><button class="qs-cm-popup-btn" data-act="zoom-reset" title="Zoom zur\xFCcksetzen">\u2922</button><button class="qs-cm-popup-btn" data-act="copy" title="XML in Zwischenablage">\u29C9</button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen">\u2715</button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-cm-popup-body"><pre class="qs-comment-text-pre"><code data-loading>\u23F3 wird geladen\u2026</code></pre></div></div>`;
         document.body.appendChild(div);
         const anchor = anchorRect || { left: 80, bottom: 80 };
         const targetLeft = anchor.left + 8;
