@@ -991,6 +991,13 @@
           });
           return bar;
         }
+        function insBild(div) {
+          if (!div || window.qsWindow) return;
+          const unten = window.innerHeight - 42, r = div.getBoundingClientRect();
+          if (r.height > unten - 8) div.style.height = Math.max(180, unten - 8) + "px";
+          if (r.bottom > unten) div.style.top = Math.max(8, unten - r.height) + "px";
+          if (r.right > window.innerWidth - 8) div.style.left = Math.max(8, window.innerWidth - 8 - r.width) + "px";
+        }
         return {
           renderToHtml,
           attachPreviews,
@@ -998,6 +1005,7 @@
           hideHover,
           ensureStyles,
           bringToFront,
+          insBild,
           attachInsertBar,
           classify,
           isExternal,
@@ -13408,7 +13416,6 @@
           return [
             {
               category: "Konzepte (DRG)",
-              color: "#dbeafe",
               items: [
                 {
                   name: "Decision",
@@ -13456,7 +13463,6 @@
             },
             {
               category: "Gesch\xE4ftswissen & Ausdr\xFCcke",
-              color: "var(--qs-dmnref-bkm, #ede9fe)",
               items: [
                 {
                   name: "Gesch\xE4ftswissensmodell (BKM)",
@@ -13505,7 +13511,6 @@
             },
             {
               category: "Hit Policies (Single Output)",
-              color: "#dcfce7",
               items: [
                 {
                   name: "UNIQUE (U)",
@@ -13539,7 +13544,6 @@
             },
             {
               category: "Hit Policies (Multiple Outputs)",
-              color: "#bbf7d0",
               items: [
                 {
                   name: "COLLECT (C)",
@@ -13598,7 +13602,6 @@
           return [
             {
               category: "Input-Spalten \xB7 Unary Tests",
-              color: "#fef3c7",
               items: [
                 {
                   name: "Konstante",
@@ -13668,7 +13671,6 @@
             },
             {
               category: "Output-Spalten",
-              color: "#fae8ff",
               items: [
                 {
                   name: "Konstante",
@@ -13718,7 +13720,6 @@
           return [
             {
               category: "qs:dmnDecision (Synixx-Integration)",
-              color: "#cffafe",
               items: [
                 {
                   name: "BusinessRuleTask + DMN",
@@ -13766,7 +13767,6 @@
             },
             {
               category: "Engine-Hinweise (feelin)",
-              color: "#fef3c7",
               items: [
                 {
                   name: "DMN-Version",
@@ -13809,7 +13809,6 @@
             },
             {
               category: "Beispiel-Tabelle: Rabatt nach Alter",
-              color: "#fed7aa",
               items: [
                 {
                   name: "Decision Table",
@@ -13853,18 +13852,14 @@
             }
             .qs-dmnref-toplinks {
                 padding: 10px 12px;
-                background: var(--qs-panel-3,#0f172a);
-                border-bottom: 1px solid var(--qs-panel-2,#1e293b);
+                border-top: 1px solid var(--qs-border-soft,#2a2e36);
                 display: flex; gap: 12px; flex-wrap: wrap;
                 font-size: 11px;
             }
-            .qs-dmnref-toplinks a { color: var(--qs-blue-soft,#60a5fa); text-decoration: none; }
+            .qs-dmnref-toplinks a { color: var(--qs-accent,#7dd3fc); text-decoration: none; }
             .qs-dmnref-toplinks a:hover { text-decoration: underline; }
-            .qs-dmnref-kopf {
-                position: sticky; top: 0; z-index: 2;
-                background: var(--qs-panel-3,#0f172a);
-                border-bottom: 1px solid var(--qs-panel-2,#1e293b);
-            }
+            .qs-dmnref-kopf { position: sticky; top: 0; z-index: 2;
+                background: var(--qs-panel,#1a1d22); border-bottom: 1px solid var(--qs-border-soft,#2a2e36); }
             .qs-dmnref-search { padding: 8px 12px; display: flex; gap: 8px; }
             .qs-dmnref-search input {
                 flex: 1; min-width: 0; background: var(--qs-panel,#1a1d22); color: var(--qs-text,#e6e8eb);
@@ -13872,45 +13867,38 @@
                 padding: 5px 8px; font-size: 11px; font-family: inherit;
                 box-sizing: border-box;
             }
-            .qs-dmnref-cat {
-                margin: 12px 8px;
-                border-radius: 6px;
-                background: var(--qs-panel-3,#111418);
-            }
+            /* Farbsprache: Kategorien und Namen in Schriftfarbe, Akzentblau nur f\xFCr Links und aktive
+               Kn\xF6pfe, Amber nur f\xFCr Warnungen. */
+            .qs-dmnref-cat { margin: 0 4px; border-top: 1px solid var(--qs-border-soft,#2a2e36); }
+            .qs-dmnref-kopf + .qs-dmnref-cat { border-top: 0; }
             .qs-dmnref-cat-head {
-                padding: 8px 12px;
-                font-weight: 700;
-                color: var(--qs-amber,#fbbf24);
-                border-bottom: 1px solid var(--qs-panel-2,#1f2937);
+                padding: 9px 8px;
+                font-size: 13px; font-weight: 600;
                 display: flex; align-items: center; gap: 8px;
                 cursor: pointer; user-select: none;
             }
-            .qs-dmnref-cat-swatch {
-                display: inline-block; width: 14px; height: 14px; border-radius: 3px;
-                border: 1px solid rgba(255,255,255,0.2);
-            }
-            .qs-dmnref-cat-caret { margin-left: auto; font-size: 10px; color: var(--qs-text-mute,#6b7280); }
+            .qs-dmnref-cat-n { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--qs-text-mute,#94a3b8); }
+            .qs-dmnref-cat-caret { font-size: 10px; color: var(--qs-text-mute,#94a3b8); }
             .qs-dmnref-cat.collapsed .qs-dmnref-cat-items { display: none; }
             .qs-dmnref-cat.collapsed .qs-dmnref-cat-caret::after { content: '\u25B6'; }
             .qs-dmnref-cat:not(.collapsed) .qs-dmnref-cat-caret::after { content: '\u25BC'; }
             .qs-dmnref-item {
-                padding: 8px 12px;
-                border-bottom: 1px solid var(--qs-panel-2,#1f2937);
+                padding: 10px 8px;
+                border-bottom: 1px solid var(--qs-border-soft,#2a2e36);
                 display: grid;
                 grid-template-columns: 1fr;
                 gap: 4px;
             }
             .qs-dmnref-item:last-child { border-bottom: none; }
-            .qs-dmnref-item:hover { background: rgba(96,165,250,0.05); }
+            .qs-dmnref-item:hover { background: color-mix(in srgb, var(--qs-accent,#7dd3fc) 5%, transparent); }
             .qs-dmnref-name {
-                color: var(--qs-blue-soft,#93c5fd);
                 font-weight: 600;
                 display: flex; align-items: baseline; gap: 8px;
             }
             .qs-dmnref-syntax {
                 font-family: ui-monospace, Menlo, monospace;
                 font-size: 11px;
-                color: var(--qs-amber-soft,#fde68a);
+                color: var(--qs-text-dim,#cbd5e1);
                 background: var(--qs-panel-3,#0f1115);
                 padding: 1px 6px;
                 border-radius: 3px;
@@ -13922,7 +13910,7 @@
             .qs-dmnref-ex {
                 background: var(--qs-panel-3,#0f1115); color: var(--qs-text,#e6e8eb);
                 padding: 5px 8px; border-radius: 3px;
-                border: 1px solid var(--qs-panel-2,#1e293b);
+                border: 1px solid transparent;
                 font-family: ui-monospace, Menlo, monospace;
                 font-size: 11px;
                 white-space: pre-wrap; word-break: break-word;
@@ -13937,10 +13925,10 @@
                 margin-top: 2px;
                 white-space: pre-wrap;
             }
-            .qs-dmnref-note {
-                color: var(--qs-orange,#fb923c); font-size: 10.5px;
-                background: rgba(251, 146, 60, 0.08);
-                border-left: 2px solid #fb923c;
+            .qs-dmnref-note { --w: var(--qs-amber,#fbbf24);
+                color: var(--w); font-size: 11px;
+                background: color-mix(in srgb, var(--w) 9%, var(--qs-panel,#1a1d22));
+                border-left: 2px solid var(--w);
                 padding: 3px 8px;
                 margin-top: 2px;
             }
@@ -14000,7 +13988,7 @@
           out.push('<div class="qs-dmnref-kopf"><div class="qs-dmnref-search"><input type="text" placeholder="Suche (Name, Syntax, Beschreibung)\u2026" autofocus>' + (mitProbe ? '<button type="button" class="qs-dmnref-probe-auf" aria-expanded="false" title="Eigene Tabellenzelle eingeben und pr\xFCfen">Ausprobieren</button>' : "") + "</div></div>");
           for (const cat of CATALOG) {
             out.push('<div class="qs-dmnref-cat" data-cat="' + esc(cat.category) + '">');
-            out.push('<div class="qs-dmnref-cat-head"><span class="qs-dmnref-cat-swatch" style="background:' + esc(cat.color) + ';"></span><span>' + esc(cat.category) + '</span><span class="qs-dmnref-cat-caret"></span></div>');
+            out.push('<div class="qs-dmnref-cat-head"><span>' + esc(cat.category) + '</span><span class="qs-dmnref-cat-n" title="Eintr\xE4ge">' + cat.items.length + '</span><span class="qs-dmnref-cat-caret"></span></div>');
             out.push('<div class="qs-dmnref-cat-items">');
             for (const it of cat.items) {
               const dataAttr = esc((it.name || "") + " " + (it.syntax || "") + " " + (it.desc || "")).toLowerCase();
@@ -14043,7 +14031,10 @@
             const cats = panel.querySelectorAll(".qs-dmnref-cat");
             if (!q) {
               items.forEach((el) => el.classList.remove("qs-hidden"));
-              cats.forEach((el) => el.classList.remove("qs-hidden"));
+              cats.forEach((el) => {
+                el.classList.remove("qs-hidden");
+                el.querySelector(".qs-dmnref-cat-n").textContent = String(el.querySelectorAll(".qs-dmnref-item").length);
+              });
               return;
             }
             cats.forEach((cat) => {
@@ -14056,16 +14047,21 @@
                 } else el.classList.add("qs-hidden");
               });
               cat.classList.toggle("qs-hidden", !anyVisible);
+              cat.querySelector(".qs-dmnref-cat-n").textContent = cat.querySelectorAll(".qs-dmnref-item:not(.qs-hidden)").length + " von " + cat.querySelectorAll(".qs-dmnref-item").length;
               if (anyVisible) cat.classList.remove("collapsed");
             });
           }
           function buildPanel() {
             const div = document.createElement("div");
             div.className = "qs-cm-popup qs-cm-popup-pinned qs-dmnref-panel";
-            div.innerHTML = '<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--qs-blue-soft,#93c5fd);"><span data-icon="table-2"></span>DMN-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-dmnref-body">' + renderCatalog() + "</div></div>";
+            div.innerHTML = '<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--qs-text,#e6e8eb);"><span data-icon="table-2"></span>DMN-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-dmnref-body">' + renderCatalog() + "</div></div>";
             document.body.appendChild(div);
             div.style.left = "80px";
             div.style.top = "360px";
+            try {
+              window.qsCommentMedia && window.qsCommentMedia.insBild && window.qsCommentMedia.insBild(div);
+            } catch {
+            }
             try {
               window.qsCommentMedia && window.qsCommentMedia.bringToFront && window.qsCommentMedia.bringToFront(div);
             } catch {

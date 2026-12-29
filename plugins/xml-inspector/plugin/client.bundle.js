@@ -1107,6 +1107,13 @@
           });
           return bar;
         }
+        function insBild(div) {
+          if (!div || window.qsWindow) return;
+          const unten = window.innerHeight - 42, r = div.getBoundingClientRect();
+          if (r.height > unten - 8) div.style.height = Math.max(180, unten - 8) + "px";
+          if (r.bottom > unten) div.style.top = Math.max(8, unten - r.height) + "px";
+          if (r.right > window.innerWidth - 8) div.style.left = Math.max(8, window.innerWidth - 8 - r.width) + "px";
+        }
         return {
           renderToHtml,
           attachPreviews,
@@ -1114,6 +1121,7 @@
           hideHover,
           ensureStyles,
           bringToFront,
+          insBild,
           attachInsertBar,
           classify,
           isExternal,
@@ -1941,7 +1949,7 @@
         div.className = "qs-cm-popup qs-cm-popup-pinned qs-xmli-popup";
         const labelId = element.id || "?";
         const labelType = (element.type || "").replace(/^bpmn:/, "") || "Element";
-        div.innerHTML = `<div class="qs-cm-popup-header"><span title="${escHtml(element.type + " #" + labelId)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; color:#60a5fa;"><strong>C</strong> ${escHtml(labelType)} <span style="color:#94a3b8;">#${escHtml(labelId)}</span></span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="wrap" title="Zeilenumbruch ein/aus">\u21B5</button><button class="qs-cm-popup-btn" data-act="zoom-out" title="Verkleinern">\u2212</button><span class="qs-cm-popup-zoom" data-zoom>100%</span><button class="qs-cm-popup-btn" data-act="zoom-in" title="Vergr\xF6\xDFern">+</button><button class="qs-cm-popup-btn" data-act="zoom-reset" title="Zoom zur\xFCcksetzen">\u2922</button><button class="qs-cm-popup-btn" data-act="copy" title="XML in Zwischenablage">\u29C9</button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen">\u2715</button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-cm-popup-body"><pre class="qs-comment-text-pre"><code data-loading>\u23F3 wird geladen\u2026</code></pre></div></div>`;
+        div.innerHTML = `<div class="qs-cm-popup-header"><span title="${escHtml(element.type + " #" + labelId)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font-weight:600; color:var(--qs-text,#e6e8eb);"><strong>C</strong> ${escHtml(labelType)} <span style="font-weight:400; color:var(--qs-text-mute,#94a3b8);">#${escHtml(labelId)}</span></span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="wrap" title="Zeilenumbruch ein/aus">\u21B5</button><button class="qs-cm-popup-btn" data-act="zoom-out" title="Verkleinern">\u2212</button><span class="qs-cm-popup-zoom" data-zoom>100%</span><button class="qs-cm-popup-btn" data-act="zoom-in" title="Vergr\xF6\xDFern">+</button><button class="qs-cm-popup-btn" data-act="zoom-reset" title="Zoom zur\xFCcksetzen">\u2922</button><button class="qs-cm-popup-btn" data-act="copy" title="XML in Zwischenablage">\u29C9</button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen">\u2715</button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-cm-popup-body"><pre class="qs-comment-text-pre"><code data-loading>\u23F3 wird geladen\u2026</code></pre></div></div>`;
         document.body.appendChild(div);
         const anchor = anchorRect || { left: 80, bottom: 80 };
         const targetLeft = anchor.left + 8;
@@ -1951,6 +1959,10 @@
         if (_lastLayout) {
           if (_lastLayout.width) div.style.width = _lastLayout.width + "px";
           if (_lastLayout.height) div.style.height = _lastLayout.height + "px";
+        }
+        try {
+          window.qsCommentMedia && window.qsCommentMedia.insBild && window.qsCommentMedia.insBild(div);
+        } catch {
         }
         try {
           if (window.qsCommentMedia && typeof window.qsCommentMedia.bringToFront === "function") {

@@ -991,6 +991,13 @@
           });
           return bar;
         }
+        function insBild(div) {
+          if (!div || window.qsWindow) return;
+          const unten = window.innerHeight - 42, r = div.getBoundingClientRect();
+          if (r.height > unten - 8) div.style.height = Math.max(180, unten - 8) + "px";
+          if (r.bottom > unten) div.style.top = Math.max(8, unten - r.height) + "px";
+          if (r.right > window.innerWidth - 8) div.style.left = Math.max(8, window.innerWidth - 8 - r.width) + "px";
+        }
         return {
           renderToHtml,
           attachPreviews,
@@ -998,6 +1005,7 @@
           hideHover,
           ensureStyles,
           bringToFront,
+          insBild,
           attachInsertBar,
           classify,
           isExternal,
@@ -1044,32 +1052,24 @@
             }
             .qs-notation-toplinks {
                 padding: 10px 12px;
-                background: var(--qs-panel-3,#0f172a);
-                border-bottom: 1px solid var(--qs-border-soft,#1e293b);
+                border-top: 1px solid var(--qs-border-soft,#2a2e36);
                 display: flex; gap: 12px; flex-wrap: wrap;
                 font-size: 11px;
             }
-            .qs-notation-toplinks a { color: var(--qs-blue-soft,#60a5fa); text-decoration: none; }
+            .qs-notation-toplinks a { color: var(--qs-accent,#7dd3fc); text-decoration: none; }
             .qs-notation-toplinks a:hover { text-decoration: underline; }
-            .qs-notation-cat {
-                margin: 12px 8px;
-                border-radius: 6px;
-                background: var(--qs-panel-3,#111418);
-            }
+            /* Farbsprache: Kategorien und Namen in Schriftfarbe, Akzentblau nur f\xFCr Links und aktive
+               Kn\xF6pfe, Amber nur f\xFCr Warnungen. */
+            .qs-notation-cat { margin: 0 4px; border-top: 1px solid var(--qs-border-soft,#2a2e36); }
+            .qs-notation-search + .qs-notation-cat { border-top: 0; }
             .qs-notation-cat-head {
-                padding: 8px 12px;
-                font-weight: 700;
-                color: var(--qs-amber,#fbbf24);
-                border-bottom: 1px solid var(--qs-border-soft,#1f2937);
+                padding: 9px 8px;
+                font-size: 13px; font-weight: 600;
                 display: flex; align-items: center; gap: 8px;
             }
-            .qs-notation-cat-swatch {
-                display: inline-block; width: 14px; height: 14px; border-radius: 3px;
-                border: 1px solid rgba(255,255,255,0.2);
-            }
             .qs-notation-item {
-                padding: 8px 12px;
-                border-bottom: 1px solid var(--qs-border-soft,#1f2937);
+                padding: 10px 8px;
+                border-bottom: 1px solid var(--qs-border-soft,#2a2e36);
                 display: grid;
                 grid-template-columns: 90px 1fr auto;
                 gap: 10px;
@@ -1081,11 +1081,11 @@
                 align-items: center; justify-content: center;
             }
             .qs-notation-item:last-child { border-bottom: none; }
-            .qs-notation-item:hover { background: rgba(96,165,250,0.05); }
+            .qs-notation-item:hover { background: color-mix(in srgb, var(--qs-accent,#7dd3fc) 5%, transparent); }
             .qs-notation-symbol {
                 font-size: 20px;
                 line-height: 1;
-                color: var(--qs-amber,#fbbf24);
+                color: #1f2937;
                 text-align: center;
                 user-select: none;
                 display: flex; align-items: center; justify-content: center;
@@ -1100,7 +1100,6 @@
             .qs-notation-symbol svg { display: block; }
             .qs-notation-info > .name .en { font-weight: 400; color: var(--qs-text-mute,#94a3b8); margin-left: 4px; }
             .qs-notation-info > .name {
-                color: var(--qs-blue-soft,#93c5fd);
                 font-weight: 600;
                 margin-bottom: 2px;
             }
@@ -1120,14 +1119,14 @@
                 border-radius: 4px;
                 white-space: nowrap;
             }
-            .qs-notation-links a:hover { color: var(--qs-text,#fff); border-color: var(--qs-blue-soft,#60a5fa); }
+            .qs-notation-links a:hover { color: var(--qs-text,#fff); border-color: var(--qs-accent,#7dd3fc); }
             /* Suche: bleibt oben stehen, filtert nach Namen (deutsch/englisch) und Text */
             .qs-notation-search {
                 position: sticky; top: 0; z-index: 2;
                 display: flex; align-items: center; gap: 8px;
                 padding: 8px 12px;
-                background: var(--qs-panel-3,#0f172a);
-                border-bottom: 1px solid var(--qs-border-soft,#1e293b);
+                background: var(--qs-panel,#1a1d22);
+                border-bottom: 1px solid var(--qs-border-soft,#2a2e36);
             }
             .qs-notation-search input {
                 flex: 1; min-width: 0;
@@ -1147,7 +1146,7 @@
             /* Aktiv-Markierung (Selection-Sync wie XML-Vollansicht) */
             .qs-notation-item.qs-selected {
                 background: var(--qs-xml-sel,rgba(30, 58, 138, 0.30)) !important;
-                box-shadow: inset 3px 0 0 #3b82f6;
+                box-shadow: inset 3px 0 0 var(--qs-accent,#7dd3fc);
             }
         `;
           document.head.appendChild(s);
@@ -1192,7 +1191,6 @@
           return [
             {
               category: "Events (Ereignisse) \u2014 Aussenform",
-              color: "#dcfce7",
               items: [
                 // --- None-Varianten (ohne Trigger) ---
                 { types: ["StartEvent"], name: "Start Event (None)", desc: "Generischer Prozessstart ohne Trigger. D\xFCnner Einzelkreis, leer innen. Wird ausgel\xF6st, wenn der Prozess instanziert wird (z.B. durch externen Aufruf).", cam: CAM_EVENTS_BASE },
@@ -1213,7 +1211,6 @@
             },
             {
               category: "Event-Innensymbole (Trigger-Typen)",
-              color: "#bbf7d0",
               items: [
                 { iconKey: "innerSym_message", name: "Message", desc: "Briefumschlag. Catch (links, leer) wartet auf Nachricht; Throw (rechts, gef\xFCllt) sendet Nachricht. Verf\xFCgbar bei Start, Intermediate, Boundary, End.", cam: CAM_EVENT_TYPES.message },
                 { iconKey: "innerSym_timer", name: "Timer", desc: "Uhrensymbol. Nur Catch (wartet auf Zeit/Intervall/Datum). Verf\xFCgbar bei Start, Intermediate-Catch, Boundary. KEIN Throw.", cam: CAM_EVENT_TYPES.timer },
@@ -1231,7 +1228,6 @@
             },
             {
               category: "Activities (Aktivit\xE4ten)",
-              color: "#bfdbfe",
               items: [
                 { types: ["Task"], name: "Task (generisch)", symbol: "\u25AD", desc: "Atomare Aktivit\xE4t ohne Spezialisierung. Rechteck mit abgerundeten Ecken. Wird durch Marker zu spezifischen Tasks (User, Service, ...).", cam: camRef("activities-task") },
                 { types: ["UserTask"], name: "User Task", symbol: "\u{1F464}", desc: "Manuelle Aktivit\xE4t, die ein Mensch \xFCber Software (z.B. Formular) ausf\xFChrt. Marker: kleiner User-Icon oben links.", cam: camRef("activities-task") },
@@ -1248,7 +1244,6 @@
             },
             {
               category: "Gateways (Verzweigungen)",
-              color: "#fed7aa",
               items: [
                 { types: ["ExclusiveGateway"], name: "Exclusive Gateway (XOR)", symbol: "\u25C7\u2715", desc: 'Datenbasierte Verzweigung: genau EIN Ausgang wird gew\xE4hlt, basierend auf Bedingungen. Raute mit optionalem "X"-Marker.', cam: camRef("gateways-data-based-exclusive-gateways") },
                 { types: ["InclusiveGateway"], name: "Inclusive Gateway (OR)", symbol: "\u25C7\u25CB", desc: "Datenbasiert: ein ODER mehrere Ausg\xE4nge werden gew\xE4hlt. Raute mit Kreis-Marker.", cam: camRef("gateways-data-based-inclusive-gateways") },
@@ -1259,7 +1254,6 @@
             },
             {
               category: "Data (Datenobjekte)",
-              color: "#e5e7eb",
               items: [
                 { types: ["DataObjectReference", "DataObject"], name: "Data Object", symbol: "\u{1F5CE}", desc: "Repr\xE4sentiert Daten, die in/aus einer Aktivit\xE4t flie\xDFen. Eselsohr-Symbol. Hat oft mehrere Referenzen auf dasselbe Datenobjekt.", cam: LINKS.camunda },
                 { types: ["DataStoreReference"], name: "Data Store", symbol: "\u{1F5C3}", desc: "Persistenter Datenspeicher (z.B. Datenbank). Zylinder-Symbol. Lebt l\xE4nger als der Prozess.", cam: LINKS.camunda },
@@ -1269,7 +1263,6 @@
             },
             {
               category: "Flows (Verbindungen)",
-              color: "#fde68a",
               items: [
                 { types: ["SequenceFlow"], name: "Sequence Flow", symbol: "\u27F6", desc: "Steuerflusspfeil zwischen Aktivit\xE4ten/Events/Gateways INNERHALB eines Pools. Durchgehender Pfeil mit gef\xFCllter Pfeilspitze.", cam: LINKS.camunda },
                 { types: ["MessageFlow"], name: "Message Flow", symbol: "\u2933", desc: "Nachrichtenfluss ZWISCHEN Pools (zwischen Beteiligten). Gestrichelter Pfeil mit Kreis am Anfang, offener Pfeilspitze.", cam: LINKS.camunda },
@@ -1280,7 +1273,6 @@
             },
             {
               category: "Swimlanes (Verantwortlichkeiten)",
-              color: "#fbcfe8",
               items: [
                 { types: ["Participant"], name: "Pool (Participant)", symbol: "\u25AD", desc: "Repr\xE4sentiert einen Beteiligten/Organisation. Beinhaltet einen Prozess. Kommunikation zwischen Pools nur via Message Flow.", cam: camRef("participants-pool") },
                 { types: ["Lane"], name: "Lane", symbol: "\u25A4", desc: "Unterteilung innerhalb eines Pools (Rolle, Abteilung, System). Sequence Flows d\xFCrfen Lanes innerhalb des Pools queren.", cam: camRef("participants-lane") }
@@ -1288,7 +1280,6 @@
             },
             {
               category: "Artifacts (Anmerkungen)",
-              color: "#f3f4f6",
               items: [
                 { types: ["Group"], name: "Group", symbol: "\u25AD", desc: "Visuelle Gruppierung zusammengeh\xF6riger Elemente. Gestrichelter Rahmen mit Strichpunkt-Linie. Hat KEINE Auswirkung auf den Flow.", cam: LINKS.camunda },
                 { types: ["TextAnnotation"], name: "Text Annotation", symbol: "[", desc: "Freitext-Kommentar im Diagramm. Eckige Klammer + Text. Wird per Association an Elemente geh\xE4ngt.", cam: LINKS.camunda }
@@ -1608,7 +1599,7 @@
           out.push('<div class="qs-notation-search"><input type="text" placeholder="Symbol suchen (deutsch oder englisch) \u2026" aria-label="Symbol suchen"><button type="button" class="qs-notation-x" title="Suche leeren" aria-label="Suche leeren" hidden>\u2715</button><span class="qs-notation-treffer" aria-live="polite"></span></div>');
           for (const cat of CATALOG) {
             out.push(`<div class="qs-notation-cat">`);
-            out.push(`<div class="qs-notation-cat-head"><span class="qs-notation-cat-swatch" style="background:${esc(cat.color)};"></span>${esc(cat.category)}</div>`);
+            out.push(`<div class="qs-notation-cat-head">${esc(cat.category)}</div>`);
             for (const it of cat.items) {
               const dataType = it.types && it.types[0] ? ` data-bpmn-type="${esc(it.types[0])}"` : "";
               const itemKey = it.iconKey || it.types && it.types[0] || "item-" + (it.name || "").replace(/\s+/g, "-").toLowerCase();
@@ -1795,10 +1786,14 @@
           function buildPanel() {
             const div = document.createElement("div");
             div.className = "qs-cm-popup qs-cm-popup-pinned qs-notation-panel";
-            div.innerHTML = `<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#93c5fd;"><span data-icon="book-open"></span>BPMN-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-notation-body">${renderCatalog()}</div></div>`;
+            div.innerHTML = `<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--qs-text,#e6e8eb);"><span data-icon="book-open"></span>BPMN-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-notation-body">${renderCatalog()}</div></div>`;
             document.body.appendChild(div);
             div.style.left = "40px";
             div.style.top = "320px";
+            try {
+              window.qsCommentMedia && window.qsCommentMedia.insBild && window.qsCommentMedia.insBild(div);
+            } catch {
+            }
             try {
               window.qsCommentMedia && window.qsCommentMedia.bringToFront && window.qsCommentMedia.bringToFront(div);
             } catch {

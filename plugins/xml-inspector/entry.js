@@ -116,8 +116,8 @@ function openInspectorPopup(viewer, element, anchorRect) {
     const labelType = (element.type || '').replace(/^bpmn:/, '') || 'Element';
     div.innerHTML =
         `<div class="qs-cm-popup-header">` +
-          `<span title="${escHtml(element.type + ' #' + labelId)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; color:#60a5fa;">` +
-            `<strong>C</strong> ${escHtml(labelType)} <span style="color:#94a3b8;">#${escHtml(labelId)}</span>` +
+          `<span title="${escHtml(element.type + ' #' + labelId)}" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; font-weight:600; color:var(--qs-text,#e6e8eb);">` +
+            `<strong>C</strong> ${escHtml(labelType)} <span style="font-weight:400; color:var(--qs-text-mute,#94a3b8);">#${escHtml(labelId)}</span>` +
           `</span>` +
           `<div class="qs-cm-popup-actions">` +
             `<button class="qs-cm-popup-btn" data-act="wrap" title="Zeilenumbruch ein/aus">↵</button>` +
@@ -146,6 +146,7 @@ function openInspectorPopup(viewer, element, anchorRect) {
         if (_lastLayout.width)  div.style.width  = _lastLayout.width  + 'px';
         if (_lastLayout.height) div.style.height = _lastLayout.height + 'px';
     }
+    try { window.qsCommentMedia && window.qsCommentMedia.insBild && window.qsCommentMedia.insBild(div); } catch { /* bleibt, wo es ist */ }
     try {
         if (window.qsCommentMedia && typeof window.qsCommentMedia.bringToFront === 'function') {
             window.qsCommentMedia.bringToFront(div);

@@ -1107,6 +1107,13 @@
           });
           return bar;
         }
+        function insBild(div) {
+          if (!div || window.qsWindow) return;
+          const unten = window.innerHeight - 42, r = div.getBoundingClientRect();
+          if (r.height > unten - 8) div.style.height = Math.max(180, unten - 8) + "px";
+          if (r.bottom > unten) div.style.top = Math.max(8, unten - r.height) + "px";
+          if (r.right > window.innerWidth - 8) div.style.left = Math.max(8, window.innerWidth - 8 - r.width) + "px";
+        }
         return {
           renderToHtml,
           attachPreviews,
@@ -1114,6 +1121,7 @@
           hideHover,
           ensureStyles,
           bringToFront,
+          insBild,
           attachInsertBar,
           classify,
           isExternal,

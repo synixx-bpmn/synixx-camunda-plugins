@@ -991,6 +991,13 @@
           });
           return bar;
         }
+        function insBild(div) {
+          if (!div || window.qsWindow) return;
+          const unten = window.innerHeight - 42, r = div.getBoundingClientRect();
+          if (r.height > unten - 8) div.style.height = Math.max(180, unten - 8) + "px";
+          if (r.bottom > unten) div.style.top = Math.max(8, unten - r.height) + "px";
+          if (r.right > window.innerWidth - 8) div.style.left = Math.max(8, window.innerWidth - 8 - r.width) + "px";
+        }
         return {
           renderToHtml,
           attachPreviews,
@@ -998,6 +1005,7 @@
           hideHover,
           ensureStyles,
           bringToFront,
+          insBild,
           attachInsertBar,
           classify,
           isExternal,
@@ -1510,10 +1518,14 @@
           function buildPanel() {
             const div = document.createElement("div");
             div.className = "qs-cm-popup qs-cm-popup-pinned qs-xmlfull-panel";
-            div.innerHTML = `<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--qs-blue-soft,#60a5fa);"><span data-icon="file-code"></span>XML (Gesamt)</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="refresh" data-selten="1" title="Neu laden"><span data-icon="refresh-cw">\u27F3</span></button><button class="qs-cm-popup-btn" data-act="toggle-auto" data-selten="1" title="Auto-Refresh bei BPMN-\xC4nderung"><span data-icon="repeat">\u27F2</span></button><button class="qs-cm-popup-btn" data-act="expand-all" title="Alle aufklappen"><span data-icon="square-plus">\u229E</span></button><button class="qs-cm-popup-btn" data-act="collapse-all" title="Alle einklappen"><span data-icon="square-minus">\u229F</span></button><button class="qs-cm-popup-btn" data-act="zoom-out" title="Verkleinern"><span data-icon="minus">\u2212</span></button><span class="qs-cm-popup-zoom" data-zoom>100%</span><button class="qs-cm-popup-btn" data-act="zoom-in" title="Vergr\xF6\xDFern"><span data-icon="plus">+</span></button><button class="qs-cm-popup-btn" data-act="zoom-reset" data-selten="1" title="Zoom zur\xFCcksetzen"><span data-icon="scan">\u2922</span></button><button class="qs-cm-popup-btn" data-act="search" title="Suchen (Cmd/Ctrl+F)"><span data-icon="search">\u{1F50D}</span></button><button class="qs-cm-popup-btn" data-act="wrap" data-selten="1" title="Zeilenumbruch ein/aus"><span data-icon="wrap-text">\u21B5</span></button><button class="qs-cm-popup-btn" data-act="copy" title="XML in Zwischenablage"><span data-icon="copy">\u29C9</span></button><button class="qs-cm-popup-btn" data-act="export" data-selten="1" title="XML herunterladen"><span data-icon="download">\u21E9</span></button><button class="qs-cm-popup-btn" data-act="fullscreen" data-selten="1" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-xmlfull-search"><input type="text" placeholder="Im XML suchen\u2026" spellcheck="false" /><span class="qs-xmlfull-scount">0 Treffer</span><button class="qs-xmlfull-prev" title="Voriger Treffer (Shift+Enter)">\u2039</button><button class="qs-xmlfull-next" title="N\xE4chster Treffer (Enter)">\u203A</button><button class="qs-xmlfull-ci" title="Gro\xDF-/Kleinschreibung beachten">Aa</button><button class="qs-xmlfull-sclose" title="Suche schlie\xDFen (Esc)">\u2715</button></div><div class="qs-cm-popup-body-wrap"></div>`;
+            div.innerHTML = `<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--qs-text,#e6e8eb);"><span data-icon="file-code"></span>XML (Gesamt)</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="refresh" data-selten="1" title="Neu laden"><span data-icon="refresh-cw">\u27F3</span></button><button class="qs-cm-popup-btn" data-act="toggle-auto" data-selten="1" title="Auto-Refresh bei BPMN-\xC4nderung"><span data-icon="repeat">\u27F2</span></button><button class="qs-cm-popup-btn" data-act="expand-all" title="Alle aufklappen"><span data-icon="square-plus">\u229E</span></button><button class="qs-cm-popup-btn" data-act="collapse-all" title="Alle einklappen"><span data-icon="square-minus">\u229F</span></button><button class="qs-cm-popup-btn" data-act="zoom-out" title="Verkleinern"><span data-icon="minus">\u2212</span></button><span class="qs-cm-popup-zoom" data-zoom>100%</span><button class="qs-cm-popup-btn" data-act="zoom-in" title="Vergr\xF6\xDFern"><span data-icon="plus">+</span></button><button class="qs-cm-popup-btn" data-act="zoom-reset" data-selten="1" title="Zoom zur\xFCcksetzen"><span data-icon="scan">\u2922</span></button><button class="qs-cm-popup-btn" data-act="search" title="Suchen (Cmd/Ctrl+F)"><span data-icon="search">\u{1F50D}</span></button><button class="qs-cm-popup-btn" data-act="wrap" data-selten="1" title="Zeilenumbruch ein/aus"><span data-icon="wrap-text">\u21B5</span></button><button class="qs-cm-popup-btn" data-act="copy" title="XML in Zwischenablage"><span data-icon="copy">\u29C9</span></button><button class="qs-cm-popup-btn" data-act="export" data-selten="1" title="XML herunterladen"><span data-icon="download">\u21E9</span></button><button class="qs-cm-popup-btn" data-act="fullscreen" data-selten="1" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-xmlfull-search"><input type="text" placeholder="Im XML suchen\u2026" spellcheck="false" /><span class="qs-xmlfull-scount">0 Treffer</span><button class="qs-xmlfull-prev" title="Voriger Treffer (Shift+Enter)">\u2039</button><button class="qs-xmlfull-next" title="N\xE4chster Treffer (Enter)">\u203A</button><button class="qs-xmlfull-ci" title="Gro\xDF-/Kleinschreibung beachten">Aa</button><button class="qs-xmlfull-sclose" title="Suche schlie\xDFen (Esc)">\u2715</button></div><div class="qs-cm-popup-body-wrap"></div>`;
             document.body.appendChild(div);
             div.style.left = "40px";
             div.style.top = "320px";
+            try {
+              window.qsCommentMedia && window.qsCommentMedia.insBild && window.qsCommentMedia.insBild(div);
+            } catch {
+            }
             try {
               window.qsCommentMedia && window.qsCommentMedia.bringToFront && window.qsCommentMedia.bringToFront(div);
             } catch {

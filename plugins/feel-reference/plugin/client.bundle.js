@@ -991,6 +991,13 @@
           });
           return bar;
         }
+        function insBild(div) {
+          if (!div || window.qsWindow) return;
+          const unten = window.innerHeight - 42, r = div.getBoundingClientRect();
+          if (r.height > unten - 8) div.style.height = Math.max(180, unten - 8) + "px";
+          if (r.bottom > unten) div.style.top = Math.max(8, unten - r.height) + "px";
+          if (r.right > window.innerWidth - 8) div.style.left = Math.max(8, window.innerWidth - 8 - r.width) + "px";
+        }
         return {
           renderToHtml,
           attachPreviews,
@@ -998,6 +1005,7 @@
           hideHover,
           ensureStyles,
           bringToFront,
+          insBild,
           attachInsertBar,
           classify,
           isExternal,
@@ -13185,7 +13193,6 @@
           return [
             {
               category: "Datentypen & Literale",
-              color: "#fef3c7",
               items: [
                 {
                   name: "Zahl",
@@ -13269,7 +13276,6 @@
             },
             {
               category: "Operatoren",
-              color: "#fce7f3",
               items: [
                 {
                   name: "Arithmetik",
@@ -13346,7 +13352,6 @@
             },
             {
               category: "Kontrollfluss",
-              color: "#dbeafe",
               items: [
                 {
                   name: "If-Then-Else",
@@ -13395,7 +13400,6 @@
             },
             {
               category: "Funktionen definieren",
-              color: "#f3e8ff",
               items: [
                 {
                   name: "Anonyme Funktion",
@@ -13466,7 +13470,6 @@
           return [
             {
               category: "Built-In \xB7 Zahlen",
-              color: "#fef3c7",
               items: [
                 {
                   name: "min",
@@ -13577,7 +13580,6 @@
             },
             {
               category: "Built-In \xB7 Listen",
-              color: "#dcfce7",
               items: [
                 {
                   name: "list contains",
@@ -13664,7 +13666,6 @@
           return [
             {
               category: "Built-In \xB7 Strings",
-              color: "#cffafe",
               items: [
                 {
                   name: "string length",
@@ -13740,7 +13741,6 @@
             },
             {
               category: "Built-In \xB7 Context (Objekte)",
-              color: "#fae8ff",
               items: [
                 {
                   name: "context put",
@@ -13788,7 +13788,6 @@
             },
             {
               category: "Built-In \xB7 Datum & Zeit",
-              color: "#fed7aa",
               items: [
                 {
                   name: "now",
@@ -13843,7 +13842,6 @@
             },
             {
               category: "Built-In \xB7 Konvertierung",
-              color: "#e0e7ff",
               items: [
                 {
                   name: "number",
@@ -13881,7 +13879,6 @@
           return [
             {
               category: "Patterns & Tipps",
-              color: "#fee2e2",
               items: [
                 {
                   name: "Null-sicher zugreifen",
@@ -13923,7 +13920,6 @@
             },
             {
               category: "feelin-spezifische Hinweise",
-              color: "#fef3c7",
               items: [
                 {
                   name: "Engine",
@@ -14000,15 +13996,14 @@
             }
             .qs-feelref-toplinks {
                 padding: 10px 12px;
-                background: var(--qs-panel-3,#0f172a);
-                border-bottom: 1px solid var(--qs-panel-2,#1e293b);
+                border-top: 1px solid var(--qs-border-soft,#2a2e36);
                 display: flex; gap: 12px; flex-wrap: wrap;
                 font-size: 11px;
             }
-            .qs-feelref-toplinks a { color: var(--qs-blue-soft,#60a5fa); text-decoration: none; }
+            .qs-feelref-toplinks a { color: var(--qs-accent,#7dd3fc); text-decoration: none; }
             .qs-feelref-toplinks a:hover { text-decoration: underline; }
-            .qs-feelref-kopf { position: sticky; top: 0; z-index: 2; background: var(--qs-panel-3,#0f172a);
-                border-bottom: 1px solid var(--qs-panel-2,#1e293b); }
+            .qs-feelref-kopf { position: sticky; top: 0; z-index: 2;
+                background: var(--qs-panel,#1a1d22); border-bottom: 1px solid var(--qs-border-soft,#2a2e36); }
             .qs-feelref-search { padding: 8px 12px; display: flex; gap: 8px; }
             .qs-feelref-search input {
                 flex: 1; min-width: 0; background: var(--qs-panel,#1a1d22); color: var(--qs-text,#e6e8eb);
@@ -14016,47 +14011,38 @@
                 padding: 5px 8px; font-size: 11px; font-family: inherit;
                 box-sizing: border-box;
             }
-            .qs-feelref-cat {
-                margin: 12px 8px;
-                border-radius: 6px;
-                background: var(--qs-panel-3,#111418);
-            }
+            /* Farbsprache: Kategorien und Namen in Schriftfarbe, Akzentblau nur f\xFCr Links und aktive
+               Kn\xF6pfe, Amber nur f\xFCr Warnungen. */
+            .qs-feelref-cat { margin: 0 4px; border-top: 1px solid var(--qs-border-soft,#2a2e36); }
+            .qs-feelref-kopf + .qs-feelref-cat { border-top: 0; }
             .qs-feelref-cat-head {
-                padding: 8px 12px;
-                font-weight: 700;
-                color: var(--qs-amber,#fbbf24);
-                border-bottom: 1px solid var(--qs-panel-2,#1f2937);
+                padding: 9px 8px;
+                font-size: 13px; font-weight: 600;
                 display: flex; align-items: center; gap: 8px;
                 cursor: pointer; user-select: none;
             }
-            .qs-feelref-cat-swatch {
-                display: inline-block; width: 14px; height: 14px; border-radius: 3px;
-                border: 1px solid rgba(255,255,255,0.2);
-            }
-            .qs-feelref-cat-caret {
-                margin-left: auto; font-size: 10px; color: var(--qs-text-mute,#6b7280);
-            }
+            .qs-feelref-cat-n { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--qs-text-mute,#94a3b8); }
+            .qs-feelref-cat-caret { font-size: 10px; color: var(--qs-text-mute,#94a3b8); }
             .qs-feelref-cat.collapsed .qs-feelref-cat-items { display: none; }
             .qs-feelref-cat.collapsed .qs-feelref-cat-caret::after { content: '\u25B6'; }
             .qs-feelref-cat:not(.collapsed) .qs-feelref-cat-caret::after { content: '\u25BC'; }
             .qs-feelref-item {
-                padding: 8px 12px;
-                border-bottom: 1px solid var(--qs-panel-2,#1f2937);
+                padding: 10px 8px;
+                border-bottom: 1px solid var(--qs-border-soft,#2a2e36);
                 display: grid;
                 grid-template-columns: 1fr;
                 gap: 4px;
             }
             .qs-feelref-item:last-child { border-bottom: none; }
-            .qs-feelref-item:hover { background: rgba(96,165,250,0.05); }
+            .qs-feelref-item:hover { background: color-mix(in srgb, var(--qs-accent,#7dd3fc) 5%, transparent); }
             .qs-feelref-name {
-                color: var(--qs-blue-soft,#93c5fd);
                 font-weight: 600;
                 display: flex; align-items: baseline; gap: 8px;
             }
             .qs-feelref-syntax {
                 font-family: ui-monospace, Menlo, monospace;
                 font-size: 11px;
-                color: var(--qs-amber-soft,#fde68a);
+                color: var(--qs-text-dim,#cbd5e1);
                 background: var(--qs-panel-3,#0f1115);
                 padding: 1px 6px;
                 border-radius: 3px;
@@ -14077,11 +14063,11 @@
             .qs-feelref-ex-input {
                 background: var(--qs-panel-3,#0f1115); color: var(--qs-text,#e6e8eb);
                 padding: 3px 6px; border-radius: 3px;
-                border: 1px solid var(--qs-panel-2,#1e293b);
+                border: 1px solid transparent;
                 white-space: pre-wrap; word-break: break-all;
             }
             .qs-feelref-ex-arrow {
-                color: var(--qs-blue-soft,#60a5fa); padding: 3px 4px; display: flex; align-items: center;
+                color: var(--qs-text-mute,#94a3b8); padding: 3px 4px; display: flex; align-items: center;
             }
             .qs-feelref-ex-out {
                 background: color-mix(in srgb, var(--qs-accent,#7dd3fc) 10%, var(--qs-panel,#1a1d22)); color: var(--qs-text,#e6e8eb);
@@ -14089,10 +14075,10 @@
                 border: 1px solid color-mix(in srgb, var(--qs-accent,#7dd3fc) 30%, var(--qs-panel,#1a1d22));
                 white-space: pre-wrap; word-break: break-all;
             }
-            .qs-feelref-note {
-                color: var(--qs-orange,#fb923c); font-size: 10.5px;
-                background: rgba(251, 146, 60, 0.08);
-                border-left: 2px solid #fb923c;
+            .qs-feelref-note { --w: var(--qs-amber,#fbbf24);
+                color: var(--w); font-size: 11px;
+                background: color-mix(in srgb, var(--w) 9%, var(--qs-panel,#1a1d22));
+                border-left: 2px solid var(--w);
                 padding: 3px 8px;
                 margin-top: 2px;
             }
@@ -14160,7 +14146,7 @@
           out.push('<div class="qs-feelref-kopf"><div class="qs-feelref-search"><input type="text" placeholder="Suche (Name, Syntax, Beschreibung)\u2026" autofocus>' + (mitProbe ? '<button type="button" class="qs-feelref-probe-auf" aria-expanded="false" title="Eigenen Ausdruck eingeben und auswerten">Ausprobieren</button>' : "") + "</div></div>");
           for (const cat of CATALOG) {
             out.push('<div class="qs-feelref-cat" data-cat="' + esc(cat.category) + '">');
-            out.push('<div class="qs-feelref-cat-head"><span class="qs-feelref-cat-swatch" style="background:' + esc(cat.color) + ';"></span><span>' + esc(cat.category) + '</span><span class="qs-feelref-cat-caret"></span></div>');
+            out.push('<div class="qs-feelref-cat-head"><span>' + esc(cat.category) + '</span><span class="qs-feelref-cat-n" title="Eintr\xE4ge">' + cat.items.length + '</span><span class="qs-feelref-cat-caret"></span></div>');
             out.push('<div class="qs-feelref-cat-items">');
             for (const it of cat.items) {
               out.push('<div class="qs-feelref-item" data-name="' + esc((it.name || "") + " " + (it.syntax || "") + " " + (it.desc || "")).toLowerCase() + '">');
@@ -14204,7 +14190,10 @@
             const cats = panel.querySelectorAll(".qs-feelref-cat");
             if (!q) {
               items.forEach((el) => el.classList.remove("qs-hidden"));
-              cats.forEach((el) => el.classList.remove("qs-hidden"));
+              cats.forEach((el) => {
+                el.classList.remove("qs-hidden");
+                el.querySelector(".qs-feelref-cat-n").textContent = String(el.querySelectorAll(".qs-feelref-item").length);
+              });
               return;
             }
             cats.forEach((cat) => {
@@ -14217,16 +14206,21 @@
                 } else el.classList.add("qs-hidden");
               });
               cat.classList.toggle("qs-hidden", !anyVisible);
+              cat.querySelector(".qs-feelref-cat-n").textContent = cat.querySelectorAll(".qs-feelref-item:not(.qs-hidden)").length + " von " + cat.querySelectorAll(".qs-feelref-item").length;
               if (anyVisible) cat.classList.remove("collapsed");
             });
           }
           function buildPanel() {
             const div = document.createElement("div");
             div.className = "qs-cm-popup qs-cm-popup-pinned qs-feelref-panel";
-            div.innerHTML = '<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--qs-blue-soft,#93c5fd);"><span data-icon="sigma"></span>FEEL-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-feelref-body">' + renderCatalog() + "</div></div>";
+            div.innerHTML = '<div class="qs-cm-popup-header"><span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--qs-text,#e6e8eb);"><span data-icon="sigma"></span>FEEL-Referenz</span><div class="qs-cm-popup-actions"><button class="qs-cm-popup-btn" data-act="fullscreen" title="Vollbild ein/aus"><span data-icon="maximize">\u26F6</span></button><button class="qs-cm-popup-btn" data-act="close" title="Schlie\xDFen"><span data-icon="x">\u2715</span></button></div></div><div class="qs-cm-popup-body-wrap"><div class="qs-feelref-body">' + renderCatalog() + "</div></div>";
             document.body.appendChild(div);
             div.style.left = "60px";
             div.style.top = "340px";
+            try {
+              window.qsCommentMedia && window.qsCommentMedia.insBild && window.qsCommentMedia.insBild(div);
+            } catch {
+            }
             try {
               window.qsCommentMedia && window.qsCommentMedia.bringToFront && window.qsCommentMedia.bringToFront(div);
             } catch {
