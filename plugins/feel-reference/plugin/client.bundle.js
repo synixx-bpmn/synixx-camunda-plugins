@@ -12779,21 +12779,33 @@
             } catch {
             }
           }
+          if (Object.prototype.toString !== v.toString) {
+            const t2 = String(v);
+            if (/^-?P/.test(t2)) return "Dauer";
+            if (/^\d{4}-\d\d-\d\dT/.test(t2)) return "Datum und Uhrzeit";
+            if (/^\d{4}-\d\d-\d\d$/.test(t2)) return "Datum";
+            if (/^\d\d:\d\d/.test(t2)) return "Uhrzeit";
+          }
           return "Kontext";
         }
-        function alsFeel(v, E) {
+        const BAUER = (
+          /** @type {any} */
+          { Datum: "date", Uhrzeit: "time", "Datum und Uhrzeit": "date and time", Dauer: "duration" }
+        );
+        function alsFeel(v, E, eingabe) {
           const typ = typVon(v, E);
           if (typ === "kein Wert") return "null";
           if (typ === "Text") return JSON.stringify(v);
-          if (typ === "Liste") return "[" + v.map((x) => alsFeel(x, E)).join(", ") + "]";
+          if (typ === "Liste") return "[" + v.map((x) => alsFeel(x, E, eingabe)).join(", ") + "]";
           if (typ === "Funktion") return "function(" + (v.parameterNames || []).join(", ") + ")";
           if (typ === "Bereich") {
-            const rand = (x) => x === null || x === void 0 ? "" : alsFeel(x, E);
+            const rand = (x) => x === null || x === void 0 ? "" : alsFeel(x, E, eingabe);
             return (v["start included"] ? "[" : "(") + rand(v.start) + ".." + rand(v.end) + (v["end included"] ? "]" : ")");
           }
           if (typ === "Kontext") {
-            return "{" + Object.keys(v).map((k) => (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(k) ? k : JSON.stringify(k)) + ": " + alsFeel(v[k], E)).join(", ") + "}";
+            return "{" + Object.keys(v).map((k) => (/^[\p{L}_][\p{L}\p{N}_]*$/u.test(k) ? k : JSON.stringify(k)) + ": " + alsFeel(v[k], E, eingabe)).join(", ") + "}";
           }
+          if (eingabe && BAUER[typ]) return BAUER[typ] + "(" + JSON.stringify(String(v)) + ")";
           return String(v);
         }
         function liesWert(text, E) {
@@ -12848,6 +12860,11 @@
             return { art: "eingabe", text: "from" in v ? alsFeel(v.from, E) + " ist keine g\xFCltige Eingabe f\xFCr \u201E" + f + "\u201C." : "Die Eingaben passen nicht zu \u201E" + f + "\u201C." };
           }
           return { art: "sonst", text: String(w.message || "") };
+        }
+        function deuteFehler(e, expr) {
+          const p = e && e.position || { from: 0, to: 0 };
+          const ende = !expr.slice(p.to).trim() && (p.from === p.to || /^Incomplete/.test(String(e && e.message)));
+          return { von: p.from, bis: p.to, text: ende ? "Der Ausdruck ist noch nicht vollst\xE4ndig." : "Diese Stelle ist kein g\xFCltiges FEEL." };
         }
         function untersuche(expr, ctx, E, istNull) {
           const out = (
@@ -12909,9 +12926,7 @@
           try {
             r = E.evaluate(expr, ctx);
           } catch (e) {
-            const p = e && e.position || { from: 0, to: 0 };
-            const ende = !expr.slice(p.to).trim() && (p.from === p.to || /^Incomplete/.test(String(e && e.message)));
-            return { namen: bekannt, fehler: { von: p.from, bis: p.to, text: ende ? "Der Ausdruck ist noch nicht vollst\xE4ndig." : "Diese Stelle ist kein g\xFCltiges FEEL." } };
+            return { namen: bekannt, fehler: deuteFehler(e, expr) };
           }
           const gedeutet = (r.warnings || []).map((w) => deute(w, expr, E, funktionen || []));
           const namen = [...new Set(bekannt.concat(gedeutet.filter((g) => g.art === "name").map((g) => g.name)))];
@@ -12921,6 +12936,52 @@
           gruende = [...new Set(gruende.concat(untersuche(expr, ctx, E, istNull && !gruende.length)))];
           if (istNull && !gruende.length) gruende = ["null hei\xDFt in FEEL: kein Wert."];
           return { namen, gruende, text: alsFeel(r.value, E), typ: typVon(r.value, E) };
+        }
+        function modellQuellen(modeler) {
+          const out = (
+            /** @type {any[]} */
+            []
+          );
+          try {
+            const vs = modeler.get("qsVariablesService", false), reg = modeler.get("elementRegistry", false);
+            if (!vs || !reg) return out;
+            const fns = vs.getProcessDecls().funcs;
+            const dazu = (name2, werte, poolId) => {
+              const ausdruecke = (
+                /** @type {any} */
+                {}
+              );
+              for (const f of fns) if (!poolId || !f.poolId || f.poolId === poolId) ausdruecke[f.name] = f.expression;
+              if (Object.keys(werte).length) out.push({ name: name2, werte, ausdruecke });
+            };
+            const w = (
+              /** @type {any} */
+              window
+            ), kopie = w.QsCompactView && w.QsCompactView.copy(modeler), sim = kopie ? kopie.get("qsVariablesService") : vs;
+            const titel = (i) => "Instanz " + i.seq + (i.poolName && i.poolName !== i.poolId ? " \xB7 " + i.poolName : "");
+            for (const i of sim.getInstances()) if (i.poolId) dazu(titel(i) + " (l\xE4uft)", sim.getValuesForInstance(i.id), i.poolId);
+            for (const i of sim.getEndedInstances()) dazu(titel(i) + " (beendet)", i.values, i.poolId);
+            const pools = reg.filter((e) => e.type === "bpmn:Participant");
+            for (const p of pools.length ? pools : reg.filter((e) => e.type === "bpmn:Process").slice(0, 1)) {
+              dazu("Startwerte" + (pools.length ? " \xB7 " + (p.businessObject.name || p.id) : ""), vs.getStartValues(p), p.id);
+            }
+          } catch {
+          }
+          return out;
+        }
+        function alsTexte(q, E) {
+          const out = (
+            /** @type {any} */
+            {}
+          ), aus = q.ausdruecke || {};
+          for (const n of Object.keys(q.werte)) {
+            const v = q.werte[n];
+            if (v === null || v === void 0) out[n] = "";
+            else if (typVon(v, E) === "Funktion") {
+              if (aus[n]) out[n] = aus[n];
+            } else out[n] = alsFeel(v, E, true);
+          }
+          return out;
         }
         const CSS = `
         .qs-fprobe { padding: 8px 12px 10px; border-top: 1px solid var(--qs-panel-2,#1e293b); display: grid; gap: 6px; }
@@ -12936,6 +12997,12 @@
         .qs-fprobe-werte { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; max-height: 110px; overflow: auto; }
         .qs-fprobe-wert { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; align-items: center;
             font: 12px/1.5 ui-monospace, Menlo, monospace; }
+        .qs-fprobe-modell { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+        .qs-fprobe-modell[hidden] { display: none; }
+        .qs-fprobe-werte:not(:empty) + .qs-fprobe-modell { margin-top: 6px; }
+        .qs-fprobe-modell select { font: inherit; max-width: 100%; background: var(--qs-panel,#1a1d22); color: var(--qs-text,#e6e8eb);
+            border: 1px solid var(--qs-border,#334155); border-radius: 4px; padding: 3px 6px; }
+        .qs-fprobe-info { color: var(--qs-text-dim,#cbd5e1); font-size: 11px; flex: 1; min-width: 160px; }
         .qs-fprobe-erg { background: color-mix(in srgb, var(--qs-accent,#7dd3fc) 10%, var(--qs-panel,#1a1d22)); color: var(--qs-text,#e6e8eb);
             border: 1px solid color-mix(in srgb, var(--qs-accent,#7dd3fc) 30%, var(--qs-panel,#1a1d22)); border-radius: 4px;
             padding: 4px 7px; display: flex; gap: 10px; align-items: baseline; min-height: 20px; max-height: 110px; overflow: auto; }
@@ -12945,7 +13012,7 @@
         .qs-fprobe-grund { color: var(--qs-text,#e6e8eb); margin-top: 4px; }
         .qs-fprobe-hinw { color: var(--qs-text-dim,#94a3b8); font-size: 11px; }
     `;
-        const stand = { ausdruck: 'if betrag > 100 then "Rabatt" else "kein Rabatt"', werte: (
+        const standFeel = { ausdruck: 'if betrag > 100 then "Rabatt" else "kein Rabatt"', werte: (
           /** @type {any} */
           { betrag: "120" }
         ) };
@@ -12956,6 +13023,7 @@
           return n;
         }
         function baue(E, opts) {
+          const stand = opts && opts.stand || standFeel, feste = opts && opts.feste || {}, rechnung = opts && opts.pruefe || pruefe;
           if (!document.getElementById("qs-fprobe-css")) {
             const s = knoten("style", "", CSS);
             s.id = "qs-fprobe-css";
@@ -12976,8 +13044,10 @@
           feld.rows = 1;
           feld.spellcheck = false;
           feld.value = stand.ausdruck;
-          zeile("Ausdruck", feld, "qs-fprobe-ausdruck");
-          const werte = knoten("div", "qs-fprobe-werte"), werteZ = zeile("Werte", werte, "");
+          zeile(opts && opts.titel || "Ausdruck", feld, opts && opts.id || "qs-fprobe-ausdruck");
+          const werte = knoten("div", "qs-fprobe-werte"), modell = knoten("div", "qs-fprobe-modell"), werteBox = knoten("div");
+          werteBox.append(werte, modell);
+          const werteZ = zeile("Werte", werteBox, "");
           const box = knoten("div"), erg = knoten("div", "qs-fprobe-erg"), grund = knoten("div", "qs-fprobe-grund");
           erg.setAttribute("role", "status");
           box.append(erg, grund);
@@ -13000,15 +13070,53 @@
                 stand.werte[n] = i.value;
                 rechne();
               });
-              f.append(knoten("span", "", n + " ="), i);
+              f.append(knoten("span", "", (feste[n] || n) + " ="), i);
               werte.appendChild(f);
             }
-            werteZ.hidden = !namen.length;
+            werteZ.hidden = !namen.length && modell.hidden;
           }
+          const wahl = knoten("select"), info = knoten("span", "qs-fprobe-info");
+          wahl.setAttribute("aria-label", "Werte aus dem Modell \xFCbernehmen");
+          info.setAttribute("role", "status");
+          modell.append(wahl, info);
+          let quellen = (
+            /** @type {any[]} */
+            []
+          );
+          function fuelleWahl() {
+            quellen = opts && opts.quellen ? opts.quellen() : [];
+            const kopf = knoten("option", "", "Aus dem Modell \xFCbernehmen \u2026");
+            kopf.value = "";
+            wahl.replaceChildren(kopf, ...quellen.map((q, i) => {
+              const o = knoten("option", "", q.name);
+              o.value = String(i);
+              return o;
+            }));
+            modell.hidden = !quellen.length;
+            werteZ.hidden = modell.hidden && !werte.children.length;
+          }
+          wahl.addEventListener("mousedown", fuelleWahl);
+          wahl.addEventListener("focus", fuelleWahl);
+          el.addEventListener("pointerenter", () => {
+            if (document.activeElement !== wahl) fuelleWahl();
+          });
+          wahl.addEventListener("change", () => {
+            const alt = wahl.value === "" ? null : quellen[Number(wahl.value)];
+            if (!alt || !opts || !opts.quellen) return;
+            const q = opts.quellen().find((x) => x.name === alt.name) || alt;
+            const neu = alsTexte(q, E), namen = Object.keys(neu);
+            Object.assign(stand.werte, neu);
+            for (const f of [...werte.children]) if (f.dataset.name in neu) f.querySelector("input").value = neu[f.dataset.name];
+            wahl.value = "";
+            info.textContent = q.name + " \xFCbernommen: " + namen.slice(0, 6).join(", ") + (namen.length > 6 ? " und " + (namen.length - 6) + " weitere" : "") + ".";
+            info.title = namen.join(", ");
+            rechne();
+          });
+          fuelleWahl();
           function rechne() {
             stand.ausdruck = feld.value;
             hoehe();
-            const r = pruefe(feld.value, stand.werte, E, opts && opts.funktionen || []);
+            const r = rechnung(feld.value, stand.werte, E, opts && opts.funktionen || []);
             zeichneFelder(r.namen);
             const aus = knoten("span", "qs-fprobe-wertaus");
             if (r.leer) aus.textContent = "";
@@ -13019,7 +13127,7 @@
             erg.replaceChildren(aus);
             if (r.typ) erg.appendChild(knoten("span", "qs-fprobe-typ", r.typ));
             grund.replaceChildren(...(r.fehler ? [r.fehler.text] : r.gruende || []).map((t2) => knoten("div", "", t2)));
-            el.dataset.zustand = r.leer ? "leer" : r.fehler ? "fehler" : r.typ === "kein Wert" ? "null" : "ok";
+            el.dataset.zustand = r.leer ? "leer" : r.fehler ? "fehler" : r.typ === "kein Wert" ? "null" : r.trifft === false ? "nein" : "ok";
           }
           let uhr = (
             /** @type {any} */
@@ -13033,9 +13141,11 @@
           rechne();
           return {
             el,
-            setze(ausdruck) {
+            setze(ausdruck, neu) {
               clearTimeout(uhr);
               feld.value = ausdruck;
+              Object.assign(stand.werte, neu || {});
+              for (const f of [...werte.children]) if (neu && f.dataset.name in neu) f.querySelector("input").value = neu[f.dataset.name];
               rechne();
             },
             fokus() {
@@ -13045,7 +13155,7 @@
             }
           };
         }
-        return { pruefe, baue, liesWert, alsFeel, typVon };
+        return { pruefe, baue, liesWert, alsFeel, typVon, alsTexte, modellQuellen, deute, deuteFehler, untersuche, kommtVor };
       });
     }
   });
@@ -13999,10 +14109,10 @@
         function funktionsNamen() {
           return [].concat(...CATALOG.map((c) => c.items)).map((it) => (/^([a-z][a-z ]*)\(/.exec(it.syntax || "") || [])[1]).filter((n) => n && n !== "function").concat("round half down", "round up", "round down");
         }
-        function probeEinhaengen(div) {
+        function probeEinhaengen(div, viewer) {
           const engine = probeEngine(), knopf = div.querySelector(".qs-feelref-probe-auf");
           if (!engine || !knopf) return;
-          const probe = window.QsFeelProbe.baue(engine, { funktionen: funktionsNamen() });
+          const probe = window.QsFeelProbe.baue(engine, { funktionen: funktionsNamen(), quellen: () => window.QsFeelProbe.modellQuellen(viewer) });
           div.querySelector(".qs-feelref-kopf").appendChild(probe.el);
           const zeige = (auf2) => {
             probe.el.hidden = !auf2;
@@ -14146,7 +14256,7 @@
             div.addEventListener("keydown", (e) => {
               if (e.key === "Escape") closePanel();
             });
-            probeEinhaengen(div);
+            probeEinhaengen(div, viewer);
             div.querySelectorAll(".qs-feelref-cat-head").forEach((head) => {
               head.addEventListener("click", () => {
                 head.parentElement.classList.toggle("collapsed");

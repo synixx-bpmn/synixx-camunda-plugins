@@ -7,6 +7,9 @@ beim Arbeiten an DMN-Verknüpfungen.
 ## Verwendung
 
 - Pill **„DMN"** in der Werkzeug-Leiste — oder **Alt+Shift+D**.
+- Knopf **„Ausprobieren“** neben der Suche (oder an einem Beispiel): eine Eingangszelle
+  gegen einen Eingabewert prüfen („trifft zu“ oder „trifft nicht zu“, mit Grund) oder eine
+  Ergebniszelle ausrechnen. Gerechnet wird mit feelin; Camunda 8 kann in Einzelfällen abweichen.
 - Fenster ist ziehbar; erneuter Klick schließt.
 
 ## Installation

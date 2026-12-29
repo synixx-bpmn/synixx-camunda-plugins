@@ -9,6 +9,11 @@
 // Bundling: esbuild → docs/cm-plugin_dmn-reference/client.bundle.js
 
 require('../../lib/bpmn-comment-media.js');
+// „Ausprobieren“ in der Referenz: dieselbe FEEL-Bibliothek wie in Synixx (mit der Typprüfung aus esbuild-feelin-fix).
+// Ist die FEEL-Referenz schon geladen, kommen nur die Prüfungen für Tabellenzellen dazu.
+const { evaluate, parseExpression, unaryTest, parseUnaryTests } = require('feelin');
+window.QsFeelEngine = Object.assign(window.QsFeelEngine || { evaluate, parse: parseExpression }, { unaryTest, parseTests: parseUnaryTests });
+require('../../lib/dmn-probe.js');
 require('../../lib/dmn-reference.js');
 require('../../lib/qs-cm-analyse-wrap.js');
 require('../../lib/qs-cm-plugins.js');   // Ein-/Ausschalten über das Plugins-Menü des Modelers
