@@ -12946,20 +12946,20 @@
             const vs = modeler.get("qsVariablesService", false), reg = modeler.get("elementRegistry", false);
             if (!vs || !reg) return out;
             const fns = vs.getProcessDecls().funcs;
-            const dazu = (name2, werte, poolId) => {
+            const dazu = (name2, werte, poolId, aktiv = false) => {
               const ausdruecke = (
                 /** @type {any} */
                 {}
               );
               for (const f of fns) if (!poolId || !f.poolId || f.poolId === poolId) ausdruecke[f.name] = f.expression;
-              if (Object.keys(werte).length) out.push({ name: name2, werte, ausdruecke });
+              if (Object.keys(werte).length) out.push({ name: name2, werte, ausdruecke, poolId, aktiv: !!aktiv });
             };
             const w = (
               /** @type {any} */
               window
             ), kopie = w.QsCompactView && w.QsCompactView.copy(modeler), sim = kopie ? kopie.get("qsVariablesService") : vs;
             const titel = (i) => "Instanz " + i.seq + (i.poolName && i.poolName !== i.poolId ? " \xB7 " + i.poolName : "");
-            for (const i of sim.getInstances()) if (i.poolId) dazu(titel(i) + " (l\xE4uft)", sim.getValuesForInstance(i.id), i.poolId);
+            for (const i of sim.getInstances()) if (i.poolId) dazu(titel(i) + " (l\xE4uft)", sim.getValuesForInstance(i.id), i.poolId, i.id === sim.getActiveInstanceId());
             for (const i of sim.getEndedInstances()) dazu(titel(i) + " (beendet)", i.values, i.poolId);
             const pools = reg.filter((e) => e.type === "bpmn:Participant");
             for (const p of pools.length ? pools : reg.filter((e) => e.type === "bpmn:Process").slice(0, 1)) {
@@ -13103,7 +13103,9 @@
           wahl.addEventListener("change", () => {
             const alt = wahl.value === "" ? null : quellen[Number(wahl.value)];
             if (!alt || !opts || !opts.quellen) return;
-            const q = opts.quellen().find((x) => x.name === alt.name) || alt;
+            nimm(opts.quellen().find((x) => x.name === alt.name) || alt);
+          });
+          function nimm(q) {
             const neu = alsTexte(q, E), namen = Object.keys(neu);
             Object.assign(stand.werte, neu);
             for (const f of [...werte.children]) if (f.dataset.name in neu) f.querySelector("input").value = neu[f.dataset.name];
@@ -13111,7 +13113,7 @@
             info.textContent = q.name + " \xFCbernommen: " + namen.slice(0, 6).join(", ") + (namen.length > 6 ? " und " + (namen.length - 6) + " weitere" : "") + ".";
             info.title = namen.join(", ");
             rechne();
-          });
+          }
           fuelleWahl();
           function rechne() {
             stand.ausdruck = feld.value;
@@ -13147,6 +13149,12 @@
               Object.assign(stand.werte, neu || {});
               for (const f of [...werte.children]) if (neu && f.dataset.name in neu) f.querySelector("input").value = neu[f.dataset.name];
               rechne();
+            },
+            // Werte eines Pools übernehmen: laufende Instanz (die aktive zuerst), sonst beendete, sonst Startwerte
+            ausPool(poolId) {
+              fuelleWahl();
+              const l = quellen.filter((x) => !poolId || x.poolId === poolId), q = l.find((x) => x.aktiv) || l[0];
+              if (q) nimm(q);
             },
             fokus() {
               hoehe();
