@@ -1032,6 +1032,47 @@
       })(typeof window !== "undefined" ? window : globalThis, function() {
         "use strict";
         const STYLE_ID = "qs-notation-style";
+        function tabelle() {
+          return `
+            .qs-notation-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0 8px 10px; font-size: 11.5px; color: var(--qs-text-dim,#cbd5e1); }
+            .qs-notation-legende > span { display: inline-flex; align-items: center; gap: 5px; }
+            .qs-notation-legende svg { width: 24px; height: 24px; background: #f8fafc; border-radius: 4px; }
+            .qs-notation-tab { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+            .qs-notation-tab th { font-weight: 400; text-align: left; }
+            .qs-notation-tab thead { position: sticky; top: 44px; z-index: 2; }
+            .qs-notation-tab thead th { background: var(--qs-panel,#1a1d22); color: var(--qs-text-dim,#cbd5e1); font-size: 11px; }
+            .qs-notation-tab thead .art { width: 38%; vertical-align: bottom; padding: 4px 8px; border-bottom: 1px solid var(--qs-border,#334155); }
+            .qs-notation-tab .g th:not(.art) { text-align: center; font-weight: 600; color: var(--qs-text,#e6e8eb); padding: 4px 0 2px; }
+            .qs-notation-tab .s th { height: 118px; vertical-align: bottom; padding: 0 0 6px; border-bottom: 1px solid var(--qs-border,#334155); }
+            .qs-notation-tab .s th span { writing-mode: vertical-rl; transform: rotate(180deg); display: block; margin: 0 auto; max-height: 112px; line-height: 1.25; }
+            .qs-notation-tab .s th.qs-spalte-an { color: var(--qs-text,#e6e8eb); font-weight: 600; }
+            .qs-notation-tab .neu { border-left: 1px solid var(--qs-border-soft,#2a2e36); }
+            .qs-notation-tab tbody th { padding: 6px 8px; vertical-align: middle; overflow-wrap: break-word; }
+            .qs-notation-tab tbody th, .qs-notation-ev { border-bottom: 1px solid var(--qs-border-soft,#2a2e36); }
+            .qs-notation-tab .name { font-weight: 600; hyphens: auto; }
+            .qs-notation-tab .name .en { font-weight: 400; color: var(--qs-text-mute,#94a3b8); margin-left: 4px; }
+            .qs-notation-tab .desc { color: var(--qs-text-dim,#cbd5e1); font-size: 11.5px; line-height: 1.4; }
+            .qs-notation-tab .desc a { color: var(--qs-accent,#7dd3fc); text-decoration: none; white-space: nowrap; }
+            .qs-notation-tab .desc a:hover { text-decoration: underline; }
+            .qs-notation-ev { padding: 4px 2px; text-align: center; vertical-align: middle; }
+            .qs-notation-ev .qs-notation-symbol { padding: 2px; min-height: 0; max-width: 40px; margin: 0 auto; }
+            .qs-notation-ev svg { width: 100%; max-width: 34px; height: auto; }
+            .qs-notation-zeile:hover th, .qs-notation-zeile:hover td { background: color-mix(in srgb, var(--qs-accent,#7dd3fc) 5%, transparent); }
+            .qs-notation-ev.qs-selected { background: var(--qs-xml-sel,rgba(30, 58, 138, 0.30)); box-shadow: inset 0 0 0 2px var(--qs-accent,#7dd3fc); }
+            .qs-notation-tabfuss { padding: 6px 8px 10px; font-size: 11px; color: var(--qs-text-mute,#94a3b8); }
+            /* schmales (angedocktes) Fenster: die Beschreibung steht im Tooltip der Zeile */
+            @container (max-width: 560px) {
+                .qs-notation-tab .desc { display: none; }
+                .qs-notation-tab thead .art { width: 31%; }
+                .qs-notation-tab tbody th { padding: 6px 2px 6px 4px; }
+                .qs-notation-ev { padding: 4px 1px; }
+                .qs-notation-ev .qs-notation-symbol { padding: 0; }
+                .qs-notation-item { grid-template-columns: 66px minmax(0, 1fr); }
+                .qs-notation-links { grid-column: 2; }
+                .qs-notation-tab .name .en { display: block; margin-left: 0; font-size: 11px; }
+            }
+        `;
+        }
         function ensureStyle() {
           if (document.getElementById(STYLE_ID)) return;
           const s = document.createElement("style");
@@ -1043,7 +1084,7 @@
                 left: 2.5vw !important; top: 2.5vh !important;
             }
             .qs-notation-body {
-                height: 100%; overflow: auto;
+                height: 100%; overflow: auto; container-type: inline-size;
                 background: var(--qs-panel,#1a1d22);
                 color: var(--qs-text,#e6e8eb);
                 font-family: var(--qs-font, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
@@ -1071,14 +1112,9 @@
                 padding: 10px 8px;
                 border-bottom: 1px solid var(--qs-border-soft,#2a2e36);
                 display: grid;
-                grid-template-columns: 90px 1fr auto;
+                grid-template-columns: 90px minmax(0, 1fr) auto;
                 gap: 10px;
                 align-items: center;
-            }
-            /* Inner-Symbol-Paar: zwei kleine Event-Icons Catch+Throw nebeneinander */
-            .qs-notation-pair {
-                display: flex; gap: 4px;
-                align-items: center; justify-content: center;
             }
             .qs-notation-item:last-child { border-bottom: none; }
             .qs-notation-item:hover { background: color-mix(in srgb, var(--qs-accent,#7dd3fc) 5%, transparent); }
@@ -1122,9 +1158,9 @@
             .qs-notation-links a:hover { color: var(--qs-text,#fff); border-color: var(--qs-accent,#7dd3fc); }
             /* Suche: bleibt oben stehen, filtert nach Namen (deutsch/englisch) und Text */
             .qs-notation-search {
-                position: sticky; top: 0; z-index: 2;
+                position: sticky; top: 0; z-index: 3;
                 display: flex; align-items: center; gap: 8px;
-                padding: 8px 12px;
+                padding: 0 12px; height: 44px; box-sizing: border-box;
                 background: var(--qs-panel,#1a1d22);
                 border-bottom: 1px solid var(--qs-border-soft,#2a2e36);
             }
@@ -1148,10 +1184,286 @@
                 background: var(--qs-xml-sel,rgba(30, 58, 138, 0.30)) !important;
                 box-shadow: inset 3px 0 0 var(--qs-accent,#7dd3fc);
             }
-        `;
+        ` + tabelle();
           document.head.appendChild(s);
         }
         return { ensureStyle };
+      });
+    }
+  });
+
+  // lib/bpmn-notation-symbole.js
+  var require_bpmn_notation_symbole = __commonJS({
+    "lib/bpmn-notation-symbole.js"(exports, module) {
+      "use strict";
+      (function(root, factory) {
+        const api = factory();
+        if (typeof module === "object" && module.exports) module.exports = api;
+        if (typeof root !== "undefined") root.qsNotationSymbole = api;
+      })(typeof window !== "undefined" ? window : globalThis, function() {
+        "use strict";
+        const C = "#1f2937";
+        const DASH = "2.6 1.9";
+        function ring(r, dashed, fill) {
+          return `<circle cx="18" cy="18" r="${r}" fill="${fill || "none"}" stroke="${C}" stroke-width="1.2"${dashed ? ` stroke-dasharray="${DASH}"` : ""}/>`;
+        }
+        const RING = {
+          start: (d) => ring(14.5, d, "#fff"),
+          zwischen: (d) => ring(14.5, d, "#fff") + ring(12, d),
+          ende: () => `<circle cx="18" cy="18" r="13.8" fill="#fff" stroke="${C}" stroke-width="3"/>`
+        };
+        const fuell = (f) => f ? C : "#fff";
+        const form = (punkte, f) => `<polygon points="${punkte}" fill="${fuell(f)}" stroke="${C}" stroke-width="1" stroke-linejoin="round"/>`;
+        const KREUZ = "16,10.5 20,10.5 20,16 25.5,16 25.5,20 20,20 20,25.5 16,25.5 16,20 10.5,20 10.5,16 16,16";
+        function innerMessage(f) {
+          return `<rect x="11.2" y="13.4" width="13.6" height="9.2" fill="${fuell(f)}" stroke="${C}" stroke-width="1"/><path d="M11.2 13.4 L18 18.6 L24.8 13.4" fill="none" stroke="${f ? "#fff" : C}" stroke-width="1"/>`;
+        }
+        function innerTimer() {
+          const striche = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((w) => `<line x1="18" y1="11.6" x2="18" y2="13" transform="rotate(${w} 18 18)" stroke-width="0.8"/>`).join("");
+          return `<g stroke="${C}" fill="none" stroke-linecap="round"><circle cx="18" cy="18" r="7.4" stroke-width="1"/>${striche}<path d="M18.8 13.2 L18 18 L21.8 18.6" stroke-width="1.1"/></g>`;
+        }
+        function innerConditional() {
+          return `<rect x="12.5" y="11" width="11" height="14" fill="#fff" stroke="${C}" stroke-width="1"/><path d="M14.3 13.8 H21.7 M14.3 16.6 H21.7 M14.3 19.4 H21.7 M14.3 22.2 H21.7" stroke="${C}" stroke-width="0.9"/>`;
+        }
+        const innerMultiple = (f) => form("18,10.6 25.2,15.9 22.4,24.3 13.6,24.3 10.8,15.9", f);
+        const innerParallelMultiple = () => form(KREUZ, false);
+        const INNEN = {
+          none: () => "",
+          message: innerMessage,
+          timer: innerTimer,
+          error: (f) => form("10.6,25 14.6,11.6 19.2,17.8 25.4,10.8 21.4,24.4 16.8,18.4", f),
+          escalation: (f) => form("18,10 23.4,24.6 18,19 12.6,24.6", f),
+          cancel: (f) => `<g transform="rotate(45 18 18)">${form(KREUZ, f)}</g>`,
+          compensation: (f) => form("17.6,12.6 10.6,18 17.6,23.4", f) + form("24.6,12.6 17.6,18 24.6,23.4", f),
+          conditional: innerConditional,
+          link: (f) => form("10.4,15 19,15 19,11.8 25.8,18 19,24.2 19,21 10.4,21", f),
+          signal: (f) => form("18,10.4 25,22.6 11,22.6", f),
+          terminate: () => `<circle cx="18" cy="18" r="7.8" fill="${C}"/>`,
+          multiple: innerMultiple,
+          parallel: innerParallelMultiple
+        };
+        const SPALTEN = [
+          { key: "start", gruppe: "Start", kopf: "Prozess", name: "Start des Prozesses", ring: "start" },
+          { key: "esp", gruppe: "Start", kopf: "Ereignis-Teilprozess, unterbrechend", name: "Start eines Ereignis-Teilprozesses, unterbrechend", ring: "start" },
+          { key: "espNon", gruppe: "Start", kopf: "Ereignis-Teilprozess, nicht unterbrechend", name: "Start eines Ereignis-Teilprozesses, nicht unterbrechend", ring: "start", dashed: true },
+          { key: "catch", gruppe: "Zwischen", kopf: "eintretend", name: "Eintretendes Zwischenereignis", ring: "zwischen" },
+          { key: "boundary", gruppe: "Zwischen", kopf: "angeheftet, unterbrechend", name: "Angeheftetes Ereignis, unterbrechend", ring: "zwischen" },
+          { key: "boundaryNon", gruppe: "Zwischen", kopf: "angeheftet, nicht unterbrechend", name: "Angeheftetes Ereignis, nicht unterbrechend", ring: "zwischen", dashed: true },
+          { key: "throw", gruppe: "Zwischen", kopf: "ausl\xF6send", name: "Ausl\xF6sendes Zwischenereignis", ring: "zwischen", filled: true },
+          { key: "end", gruppe: "Ende", kopf: "ausl\xF6send", name: "Endereignis", ring: "ende", filled: true }
+        ];
+        const UEBERALL = ["start", "esp", "espNon", "catch", "boundary", "boundaryNon", "throw", "end"];
+        const NUR_EIN = ["start", "esp", "espNon", "catch", "boundary", "boundaryNon"];
+        const ZEILEN = [
+          {
+            key: "none",
+            de: "Ohne Ausl\xF6ser",
+            en: "None",
+            cam: "events-basic-concepts",
+            wo: ["start", "throw", "end"],
+            desc: "Beginnt bzw. beendet einen Ablauf. Als Zwischenereignis markiert es einen erreichten Zustand."
+          },
+          {
+            key: "message",
+            de: "Nachricht",
+            en: "Message",
+            cam: "events-message",
+            wo: UEBERALL,
+            desc: "Genau ein Empf\xE4nger, meist ein anderer Teilnehmer."
+          },
+          {
+            key: "timer",
+            de: "Zeit",
+            en: "Timer",
+            cam: "events-timer",
+            wo: NUR_EIN,
+            desc: "Zeitpunkt, Dauer oder Wiederholung. Tritt nur ein, wird nie ausgel\xF6st."
+          },
+          {
+            key: "error",
+            de: "Fehler",
+            en: "Error",
+            cam: "events-error",
+            wo: ["esp", "boundary", "end"],
+            desc: "Nur ein Endereignis l\xF6st ihn aus. Gefangen wird er angeheftet oder im Ereignis-Teilprozess, immer unterbrechend."
+          },
+          {
+            key: "escalation",
+            de: "Eskalation",
+            en: "Escalation",
+            cam: "events-escalation",
+            wo: ["esp", "espNon", "boundary", "boundaryNon", "throw", "end"],
+            desc: "Meldung an die \xFCbergeordnete Ebene. Der Ablauf darf dabei weiterlaufen."
+          },
+          {
+            key: "cancel",
+            de: "Abbruch",
+            en: "Cancel",
+            cam: "events-cancel",
+            wo: ["boundary", "end"],
+            desc: "Bricht eine Transaktion ab. Endereignis in der Transaktion, gefangen an ihrem Rand."
+          },
+          {
+            key: "compensation",
+            de: "Kompensation",
+            en: "Compensation",
+            cam: "events-compensation",
+            wo: ["esp", "boundary", "throw", "end"],
+            desc: "Macht abgeschlossene Schritte r\xFCckg\xE4ngig. Angeheftet zeigt es auf die Ausgleichsaktivit\xE4t."
+          },
+          {
+            key: "conditional",
+            de: "Bedingung",
+            en: "Conditional",
+            cam: "events-conditional",
+            wo: NUR_EIN,
+            desc: "Tritt ein, sobald eine Bedingung wahr wird."
+          },
+          {
+            key: "link",
+            de: "Link",
+            en: "Link",
+            cam: "events-link",
+            wo: ["catch", "throw"],
+            desc: "Sprungstelle im selben Prozess, ersetzt einen langen Sequenzfluss."
+          },
+          {
+            key: "signal",
+            de: "Signal",
+            en: "Signal",
+            cam: "events-signal",
+            wo: UEBERALL,
+            desc: "Geht an alle, die darauf warten, auch in anderen Prozessen."
+          },
+          {
+            key: "terminate",
+            de: "Terminierung",
+            en: "Terminate",
+            cam: "events-termination",
+            wo: ["end"],
+            desc: "Beendet den Prozess sofort, auch alle parallelen Wege."
+          },
+          {
+            key: "multiple",
+            de: "Mehrfach",
+            en: "Multiple",
+            cam: "events-multiple",
+            wo: UEBERALL,
+            desc: "Mehrere Ausl\xF6ser, einer gen\xFCgt. Ausl\xF6send: alle werden ausgel\xF6st."
+          },
+          {
+            key: "parallel",
+            de: "Mehrfach parallel",
+            en: "Parallel Multiple",
+            cam: "events-parallel",
+            wo: NUR_EIN,
+            desc: "Mehrere Ausl\xF6ser, alle m\xFCssen eintreten."
+          }
+        ];
+        function eventIcon(aussen, innen) {
+          return `<svg viewBox="0 0 36 36" width="34" height="34" xmlns="http://www.w3.org/2000/svg">${aussen}${innen || ""}</svg>`;
+        }
+        function ereignis(art, spalte) {
+          const z = ZEILEN.find((x) => x.key === art), s = SPALTEN.find((x) => x.key === spalte);
+          if (!z || !s || !z.wo.includes(spalte)) return "";
+          return eventIcon(RING[s.ring](!!s.dashed), INNEN[art](!!s.filled));
+        }
+        const LEGENDE = [
+          { svg: eventIcon(RING.start()), text: "d\xFCnner Kreis: Start" },
+          { svg: eventIcon(RING.zwischen()), text: "doppelter Kreis: Zwischenereignis" },
+          { svg: eventIcon(RING.ende()), text: "dicker Kreis: Ende" },
+          { svg: eventIcon(RING.start(true)), text: "gestrichelt: nicht unterbrechend" },
+          { svg: eventIcon("", innerMessage(false)), text: "Symbol offen: eintretend, wartet" },
+          { svg: eventIcon("", innerMessage(true)), text: "Symbol gef\xFCllt: ausl\xF6send, sendet" }
+        ];
+        function svgGateway(innerMarker) {
+          return `<svg viewBox="0 0 36 36" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><polygon points="18,2 34,18 18,34 2,18" fill="#fff" stroke="${C}" stroke-width="1.5"/>` + (innerMarker || "") + `</svg>`;
+        }
+        function svgTask(strokeWidth, innerMarker, extraOuterRect, strich) {
+          return `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg">` + (extraOuterRect || "") + `<rect x="2" y="2" width="48" height="26" rx="5" ry="5" fill="#fff" stroke="${C}" stroke-width="${strokeWidth}"${strich ? ` stroke-dasharray="${strich}" stroke-linecap="round"` : ""}/>` + (innerMarker || "") + `</svg>`;
+        }
+        function svgDokument(marker) {
+          return `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/>${marker}</svg>`;
+        }
+        const blockPfeil = (f) => `<polygon points="5,7.6 11,7.6 11,5 16.4,9.6 11,14.2 11,11.6 5,11.6" fill="${fuell(f)}" stroke="${C}" stroke-width="1" stroke-linejoin="round"/>`;
+        const MARKER = {
+          plus: (x) => `<g transform="translate(${x} 20)" stroke="${C}" stroke-width="1" fill="none"><rect x="0" y="0" width="7" height="7"/><path d="M3.5 1.5 V5.5 M1.5 3.5 H5.5"/></g>`,
+          schleife: (x) => `<g transform="translate(${x} 19)" stroke="${C}" stroke-width="1.1" fill="none"><path d="M2.2 6.8 A3.4 3.4 0 1 1 5 7.2"/><path d="M0.2 6.9 H2.5 V4.6" /></g>`,
+          parallel: (x) => `<path d="M${x + 1} 19.5 V26.5 M${x + 3.5} 19.5 V26.5 M${x + 6} 19.5 V26.5" stroke="${C}" stroke-width="1.4"/>`,
+          nacheinander: (x) => `<path d="M${x} 20.5 H${x + 7} M${x} 23 H${x + 7} M${x} 25.5 H${x + 7}" stroke="${C}" stroke-width="1.4"/>`,
+          adhoc: (x) => `<path d="M${x} 24.2 C${x + 1.6} 20.6 ${x + 3} 21.6 ${x + 4} 22.8 S${x + 6.6} 25 ${x + 8} 21.6" stroke="${C}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+          kompensation: (x) => `<path d="M${x + 4} 20 L${x} 23 L${x + 4} 26 Z M${x + 8} 20 L${x + 4} 23 L${x + 8} 26 Z" fill="#fff" stroke="${C}" stroke-width="0.9" stroke-linejoin="round"/>`
+        };
+        const HAND = `<path d="M4.5 9.2 L8.2 5.2 Q9.4 4.4 10 5.4 Q10.2 6 9.4 6.9 L8.6 7.8 H15.2 Q16.3 8.4 15.2 9.3 H11.8 M15 9.3 Q16.3 10 15 10.8 H11.8 M14.6 10.8 Q15.6 11.6 14.4 12.3 H11.8 M13.8 12.3 Q14.6 13.2 13.4 13.8 H6.4 L4.5 12.6 Z" fill="none" stroke="${C}" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+        function svgSechseck(dicke, marker) {
+          return `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg"><polygon points="18.5,2 33.5,2 41,15 33.5,28 18.5,28 11,15" fill="#fff" stroke="${C}" stroke-width="${dicke}" stroke-linejoin="round"/>${marker || ""}</svg>`;
+        }
+        function svgChoreographie(dicke, marker) {
+          return `<svg viewBox="0 0 52 40" width="50" height="38" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="48" height="36" rx="5" fill="#fff"/><path d="M2 30 H50 V33 A5 5 0 0 1 45 38 H7 A5 5 0 0 1 2 33 Z" fill="#d1d5db"/><path d="M2 10 H50 M2 30 H50" stroke="${C}" stroke-width="1"/><rect x="2" y="2" width="48" height="36" rx="5" fill="none" stroke="${C}" stroke-width="${dicke}"/>${marker || ""}</svg>`;
+        }
+        function bpmnSymbole() {
+          return {
+            // --- Gateways (Innen-Marker innerhalb der Raute) ---
+            exclusiveGateway: svgGateway(`<path d="M12 12 L24 24 M24 12 L12 24" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
+            inclusiveGateway: svgGateway(`<circle cx="18" cy="18" r="6.5" fill="none" stroke="${C}" stroke-width="2.5"/>`),
+            parallelGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
+            eventBasedGateway: svgGateway(ring(9.6) + ring(7.8) + `<g transform="translate(18 18.3) scale(0.68) translate(-18 -18)">${innerMultiple(false)}</g>`),
+            // Ein einfacher Kreis heißt: Das Gateway startet den Prozess.
+            eventBasedStart: svgGateway(ring(9.2) + `<g transform="translate(18 18.3) scale(0.75) translate(-18 -18)">${innerMultiple(false)}</g>`),
+            eventBasedStartParallel: svgGateway(ring(9.2) + `<g transform="translate(18 18) scale(0.75) translate(-18 -18)">${innerParallelMultiple()}</g>`),
+            complexGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28 M11 11 L25 25 M25 11 L11 25" stroke="${C}" stroke-width="1.6" stroke-linecap="round"/>`),
+            // --- Activities ---
+            task: svgTask("1.5"),
+            userTask: svgTask("1.5", `<circle cx="9" cy="8" r="2.3" fill="none" stroke="${C}" stroke-width="1"/><path d="M5 14 Q9 11 13 14" fill="none" stroke="${C}" stroke-width="1"/>`),
+            serviceTask: svgTask("1.5", `<g transform="translate(5 5)" stroke="${C}" stroke-width="0.8" fill="none"><circle cx="5" cy="5" r="2.6"/><circle cx="5" cy="5" r="1" fill="${C}" stroke="none"/><path d="M5 1 V2.5 M5 7.5 V9 M1 5 H2.5 M7.5 5 H9 M2.2 2.2 L3.2 3.2 M6.8 6.8 L7.8 7.8 M7.8 2.2 L6.8 3.2 M3.2 6.8 L2.2 7.8"/></g>`),
+            sendTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="${C}"/><path d="M0 0 L5.5 4 L11 0" stroke="#fff" stroke-width="0.8" fill="none"/></g>`),
+            receiveTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="#fff" stroke="${C}" stroke-width="1"/><path d="M0 0 L5.5 4 L11 0" stroke="${C}" stroke-width="0.8" fill="none"/></g>`),
+            manualTask: svgTask("1.5", HAND),
+            businessRuleTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.7" fill="none"><rect x="0" y="0" width="13" height="9"/><line x1="0" y1="3" x2="13" y2="3"/><line x1="0" y1="6" x2="13" y2="6"/><line x1="4" y1="0" x2="4" y2="9"/></g>`),
+            scriptTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.8" fill="none"><path d="M0 1 Q3 -1 6 1 Q9 3 12 1 L12 8 Q9 10 6 8 Q3 6 0 8 Z"/><line x1="2" y1="3" x2="8" y2="3"/><line x1="2" y1="5" x2="8" y2="5"/></g>`),
+            subProcess: svgTask("1.5", MARKER.plus(22.5)),
+            transaction: svgTask("1.1", `<rect x="4.6" y="4.6" width="42.8" height="20.8" rx="3.5" fill="none" stroke="${C}" stroke-width="1.1"/>`),
+            // Call Activity: dicker Rahmen + zugeklappt-Marker (Box mit „+") unten Mitte —
+            // wie bpmn.io eine Call Activity darstellt, die einen wiederverwendbaren
+            // Prozess aufruft (collapsed). Marker zentriert am unteren Rand (viewBox 52×30).
+            callActivity: svgTask("3", MARKER.plus(22.5)),
+            // --- Data ---
+            dataObjectReference: svgDokument(""),
+            dataObjectCollection: svgDokument(`<path d="M10.5 25 V32 M14 25 V32 M17.5 25 V32" stroke="${C}" stroke-width="1.6"/>`),
+            dataStoreReference: `<svg viewBox="0 0 36 30" width="32" height="28" xmlns="http://www.w3.org/2000/svg"><path d="M4 4 L4 26 A14 3 0 0 0 32 26 L32 4" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="4" rx="14" ry="3" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="9" rx="14" ry="3" fill="none" stroke="${C}" stroke-width="0.8"/></svg>`,
+            dataInput: svgDokument(blockPfeil(false)),
+            dataOutput: svgDokument(blockPfeil(true)),
+            // --- Swimlanes ---
+            participant: `<svg viewBox="0 0 64 24" width="62" height="24" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="22" fill="#fff" stroke="${C}" stroke-width="1.5"/><rect x="1" y="1" width="14" height="22" fill="#f3f4f6" stroke="${C}" stroke-width="1.5"/></svg>`,
+            lane: `<svg viewBox="0 0 64 18" width="62" height="18" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="16" fill="#fff" stroke="${C}" stroke-width="1"/><rect x="1" y="1" width="12" height="16" fill="#f3f4f6" stroke="${C}" stroke-width="1"/></svg>`,
+            // --- Artifacts ---
+            group: `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="48" height="26" rx="3" ry="3" fill="none" stroke="${C}" stroke-width="1.5" stroke-dasharray="5 3 1 3"/></svg>`,
+            textAnnotation: `<svg viewBox="0 0 40 28" width="36" height="26" xmlns="http://www.w3.org/2000/svg"><path d="M8 2 L2 2 L2 26 L8 26" fill="none" stroke="${C}" stroke-width="1.5"/><line x1="12" y1="9" x2="38" y2="9" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="15" x2="38" y2="15" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="21" x2="32" y2="21" stroke="${C}" stroke-width="0.8"/></svg>`,
+            // --- Flows ---
+            sequenceFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/></svg>`,
+            messageFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="7" r="2" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="5" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="4 2"/><polygon points="42,3 42,11 50,7" fill="#fff" stroke="${C}" stroke-width="1"/></svg>`,
+            association: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="1 3"/></svg>`,
+            defaultFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/><line x1="6" y1="3" x2="11" y2="11" stroke="${C}" stroke-width="1.2"/></svg>`,
+            conditionalFlow: `<svg viewBox="0 0 60 14" width="58" height="14" xmlns="http://www.w3.org/2000/svg"><polygon points="2,7 8,3 14,7 8,11" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="14" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="50,2 50,12 58,7" fill="${C}"/></svg>`,
+            // --- Teilprozess-Arten und Marker ---
+            eventSubProcess: svgTask("1.5", MARKER.plus(22.5) + `<g transform="translate(3.5 3.5) scale(0.28)">${RING.start()}${innerMessage(false)}</g>`, "", "0.2 3"),
+            adHocSubProcess: svgTask("1.5", MARKER.plus(17) + MARKER.adhoc(27)),
+            markerSchleife: svgTask("1.5", MARKER.schleife(22.5)),
+            markerParallel: svgTask("1.5", MARKER.parallel(22.5)),
+            markerNacheinander: svgTask("1.5", MARKER.nacheinander(22.5)),
+            markerKompensation: svgTask("1.5", MARKER.kompensation(22)),
+            // --- Konversation ---
+            conversation: svgSechseck(1.5),
+            subConversation: svgSechseck(1.5, MARKER.plus(22.5)),
+            callConversation: svgSechseck(3),
+            conversationLink: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M2 5.5 H50 M2 8.5 H50" stroke="${C}" stroke-width="1"/></svg>`,
+            // --- Choreographie ---
+            choreographyTask: svgChoreographie(1.5),
+            subChoreography: svgChoreographie(1.5, MARKER.plus(22.5)),
+            callChoreography: svgChoreographie(3)
+          };
+        }
+        return { SPALTEN, ZEILEN, LEGENDE, ereignis, symbole: bpmnSymbole() };
       });
     }
   });
@@ -1164,6 +1476,8 @@
         "use strict";
         const { ensureStyle } = typeof window !== "undefined" && window.qsNotationStile || (typeof __require === "function" ? require_bpmn_notation_stile() : { ensureStyle() {
         } });
+        const SYM = typeof window !== "undefined" && window.qsNotationSymbole || (typeof __require === "function" ? require_bpmn_notation_symbole() : null);
+        const BPMN_ICONS = SYM.symbole;
         const LINKS = {
           omg: "https://www.omg.org/spec/BPMN/2.0.2/About-BPMN",
           poster: "https://bpm-conference.org/assets/docs/bpmn-poster/BPMN2_0_Poster_DE.pdf",
@@ -1172,60 +1486,8 @@
         function camRef(slug) {
           return "https://camunda.com/de/bpmn/bpmn-2-0-symbol-reference/#" + slug;
         }
-        const CAM_EVENTS_BASE = camRef("events-basic-concepts");
-        const CAM_EVENT_TYPES = {
-          message: camRef("events-message"),
-          timer: camRef("events-timer"),
-          signal: camRef("events-signal"),
-          error: camRef("events-error"),
-          cancel: camRef("events-cancel"),
-          compensation: camRef("events-compensation"),
-          conditional: camRef("events-conditional"),
-          escalation: camRef("events-escalation"),
-          link: camRef("events-link"),
-          multiple: camRef("events-multiple"),
-          parallel: camRef("events-parallel"),
-          terminate: camRef("events-termination")
-        };
         function bpmnKatalog() {
           return [
-            {
-              category: "Events (Ereignisse) \u2014 Aussenform",
-              items: [
-                // --- None-Varianten (ohne Trigger) ---
-                { types: ["StartEvent"], name: "Start Event (None)", desc: "Generischer Prozessstart ohne Trigger. D\xFCnner Einzelkreis, leer innen. Wird ausgel\xF6st, wenn der Prozess instanziert wird (z.B. durch externen Aufruf).", cam: CAM_EVENTS_BASE },
-                { iconKey: "intermediateNone", name: "Intermediate Event (None)", desc: 'Doppelter d\xFCnner Kreis, leer. Ohne Trigger ein reiner \u201EZustandsmarker" im Flow \u2014 sehr selten verwendet. Mit Trigger: siehe Catch/Throw unten.', cam: CAM_EVENTS_BASE },
-                { types: ["EndEvent"], name: "End Event (None)", desc: "Beendet einen Prozesspfad ohne weiteren Effekt. Dicker Einzelkreis, leer. Andere Pfade laufen weiter.", cam: CAM_EVENTS_BASE },
-                // --- Intermediate Catch/Throw mit Beispiel-Trigger ---
-                { types: ["IntermediateCatchEvent"], name: "Intermediate Catch Event (mit Trigger)", desc: "Wartet auf etwas (Empfang, Timer, Signal-Catch, \u2026). Doppelter d\xFCnner Kreis, Innen-Symbol LEER (= Catch). Hier am Beispiel Message gezeigt.", cam: CAM_EVENT_TYPES.message },
-                { types: ["IntermediateThrowEvent"], name: "Intermediate Throw Event (mit Trigger)", desc: "L\xF6st aktiv etwas aus (Nachricht senden, Signal werfen, \u2026). Doppelter d\xFCnner Kreis, Innen-Symbol GEF\xDCLLT (= Throw). Hier am Beispiel Message gezeigt.", cam: CAM_EVENT_TYPES.message },
-                // --- Event-SubProcess-Start (Trigger immer erforderlich) ---
-                { iconKey: "eventSubProcStartInterrupting", name: "Start Event (Event-SubProcess, unterbrechend)", desc: "Ausl\xF6ser eines Ereignis-SubProcess; unterbricht den Eltern-Prozess. D\xFCnner SOLID-Einzelkreis. Trigger ZWINGEND erforderlich (None ung\xFCltig). Hier: Message als Beispiel.", cam: CAM_EVENT_TYPES.message },
-                { iconKey: "eventSubProcStartNonInterrupting", name: "Start Event (Event-SubProcess, nicht unterbrechend)", desc: 'L\xE4uft PARALLEL zum Eltern-Prozess. D\xFCnner GESTRICHELTER Einzelkreis. Trigger ZWINGEND erforderlich. Hier: Timer als Beispiel (z.B. \u201Ealle 24h zus\xE4tzlich tun").', cam: CAM_EVENT_TYPES.timer },
-                // --- Boundary-Event (Trigger immer erforderlich) ---
-                { iconKey: "boundaryEventInterrupting", types: ["BoundaryEvent"], name: "Boundary Event (unterbrechend)", desc: "An einer Aktivit\xE4t angeheftet, unterbricht sie beim Eintreten. Doppelter SOLID-Kreis, immer Catch. Trigger ZWINGEND erforderlich. Hier: Message als Beispiel.", cam: CAM_EVENT_TYPES.message },
-                { iconKey: "boundaryEventNonInterrupting", name: "Boundary Event (nicht unterbrechend)", desc: "An einer Aktivit\xE4t angeheftet, l\xE4uft PARALLEL ohne sie zu unterbrechen. Doppelter GESTRICHELTER Kreis, immer Catch. Trigger ZWINGEND erforderlich. Hier: Timer als Beispiel.", cam: CAM_EVENT_TYPES.timer },
-                // --- Spezialfall ---
-                { iconKey: "endEventTerminate", name: "Terminate End Event", desc: "Sonderfall: vollfl\xE4chig schwarzer Innen-Kreis. Bricht den GESAMTEN Prozess sofort ab \u2014 alle parallelen Pfade enden. Im Gegensatz zum None-End-Event, das nur den eigenen Pfad beendet.", cam: CAM_EVENT_TYPES.terminate }
-              ]
-            },
-            {
-              category: "Event-Innensymbole (Trigger-Typen)",
-              items: [
-                { iconKey: "innerSym_message", name: "Message", desc: "Briefumschlag. Catch (links, leer) wartet auf Nachricht; Throw (rechts, gef\xFCllt) sendet Nachricht. Verf\xFCgbar bei Start, Intermediate, Boundary, End.", cam: CAM_EVENT_TYPES.message },
-                { iconKey: "innerSym_timer", name: "Timer", desc: "Uhrensymbol. Nur Catch (wartet auf Zeit/Intervall/Datum). Verf\xFCgbar bei Start, Intermediate-Catch, Boundary. KEIN Throw.", cam: CAM_EVENT_TYPES.timer },
-                { iconKey: "innerSym_signal", name: "Signal", desc: "Dreieck. Broadcast: jeder kann ein Signal senden, alle Empf\xE4nger reagieren. Catch (leer) wartet, Throw (gef\xFCllt) sendet.", cam: CAM_EVENT_TYPES.signal },
-                { iconKey: "innerSym_error", name: "Error", desc: "Blitz/Z-Form. Gesch\xE4ftsfehler-Behandlung. Im End/Intermediate-Throw l\xF6st Fehler aus; im Boundary-Interrupting/SubProcess-Start f\xE4ngt er ihn auf.", cam: CAM_EVENT_TYPES.error },
-                { iconKey: "innerSym_cancel", name: "Cancel", desc: "X. Nur in Transaction-SubProcess: bricht Transaktion ab. Auf Boundary (Catch) oder End (Throw).", cam: CAM_EVENT_TYPES.cancel },
-                { iconKey: "innerSym_compensation", name: "Compensation", desc: "Doppel-Linksdreieck. Triggert Kompensations-Aktivit\xE4ten. Catch (Boundary) markiert Comp-Handler, Throw (End/Intermediate) l\xF6st aus.", cam: CAM_EVENT_TYPES.compensation },
-                { iconKey: "innerSym_conditional", name: "Conditional", desc: "Tabellen-Symbol. Wartet auf Bedingung (z.B. boolescher Ausdruck wird true). Nur Catch \u2014 bei Start, Intermediate, Boundary.", cam: CAM_EVENT_TYPES.conditional },
-                { iconKey: "innerSym_escalation", name: "Escalation", desc: "Aufw\xE4rtspfeil. Eskalation an die Eltern-Ebene (im Gegensatz zu Error: nicht-fatale Meldung). Catch im Boundary/SubProcess-Start, Throw im End/Intermediate.", cam: CAM_EVENT_TYPES.escalation },
-                { iconKey: "innerSym_link", name: "Link", desc: "Pfeil-Tag. Ersetzt eine SequenceFlow-Linie (zwei Link-Events mit gleichem Namen). Throw an Quelle, Catch am Ziel \u2014 nur Intermediate.", cam: CAM_EVENT_TYPES.link },
-                { iconKey: "innerSym_multiple", name: "Multiple", desc: "Pentagon. Mehrere Trigger m\xF6glich \u2014 irgendeiner reicht aus. Catch (Start, Intermediate-Catch, Boundary), Throw (End, Intermediate-Throw \u2014 feuert alle Trigger).", cam: CAM_EVENT_TYPES.multiple },
-                { iconKey: "innerSym_parallelMultiple", name: "Parallel Multiple", desc: 'Gro\xDFes \u201E+". Wie Multiple, aber ALLE Trigger m\xFCssen feuern, bevor das Event eintritt. Nur Catch.', cam: CAM_EVENT_TYPES.parallel },
-                { iconKey: "innerSym_terminate", name: "Terminate", desc: "Vollfl\xE4chig schwarzer Innen-Kreis. Nur End-Event. Bricht den gesamten Prozess sofort ab (alle parallelen Pfade enden).", cam: CAM_EVENT_TYPES.terminate }
-              ]
-            },
             {
               category: "Activities (Aktivit\xE4ten)",
               items: [
@@ -1238,8 +1500,19 @@
                 { types: ["BusinessRuleTask"], name: "Business Rule Task", symbol: "\u{1F4CB}", desc: "Wendet eine Entscheidungstabelle / Regelsatz an. Marker: tabellenartiges Icon.", cam: camRef("activities-task") },
                 { types: ["ScriptTask"], name: "Script Task", symbol: "\u{1D4E2}", desc: "F\xFChrt ein Skript in einer Engine aus. Marker: Schriftrolle.", cam: camRef("activities-task") },
                 { types: ["SubProcess"], name: "SubProcess (eingebettet)", symbol: "\u25AD+", desc: 'Untergeordneter Prozess innerhalb des Parents. Erweiterte Darstellung zeigt interne Schritte, kollabierte Darstellung als Aktivit\xE4t mit "+"-Marker.', cam: camRef("activities-subprocess") },
+                { types: ["AdHocSubProcess"], name: "Ad-hoc SubProcess", desc: "Teilprozess, dessen Schritte in beliebiger Reihenfolge laufen d\xFCrfen. Marker: Tilde.", cam: camRef("activities-subprocess") },
+                { iconKey: "eventSubProcess", name: "Event SubProcess", desc: "Teilprozess, der durch ein Ereignis startet und keinen Sequenzfluss hat. Rahmen gepunktet, zugeklappt mit dem Startereignis oben links.", cam: camRef("activities-subprocess") },
                 { types: ["Transaction"], name: "Transaction", symbol: "\u25AD\u25AD", desc: "SubProcess mit Transaktions-Semantik (alles-oder-nichts). Doppelte Umrandung.", cam: camRef("activities-subprocess") },
                 { types: ["CallActivity"], name: "Call Activity", symbol: "\u25AD", desc: 'Verweis auf einen wiederverwendbaren globalen Prozess oder eine Task-Definition. Dicker Rahmen; ruft sie einen Prozess auf, zeigt sie zugeklappt einen \u201E+"-Marker (Box) unten Mitte.', cam: camRef("activities-call-activity") }
+              ]
+            },
+            {
+              category: "Marker an Aktivit\xE4ten (unten in der Mitte)",
+              items: [
+                { iconKey: "markerSchleife", name: "Loop", desc: "Die Aktivit\xE4t wird wiederholt, solange eine Bedingung gilt. Marker: Kreispfeil.", cam: LINKS.camunda },
+                { iconKey: "markerNacheinander", name: "Multi-Instance (sequential)", desc: "Einmal je Eintrag einer Liste, nacheinander. Marker: drei waagrechte Striche.", cam: LINKS.camunda },
+                { iconKey: "markerParallel", name: "Multi-Instance (parallel)", desc: "Einmal je Eintrag einer Liste, gleichzeitig. Marker: drei senkrechte Striche.", cam: LINKS.camunda },
+                { iconKey: "markerKompensation", name: "Compensation Activity", desc: "Ausgleichsaktivit\xE4t: macht einen abgeschlossenen Schritt r\xFCckg\xE4ngig. H\xE4ngt per Assoziation an einem angehefteten Kompensationsereignis.", cam: camRef("events-compensation") }
               ]
             },
             {
@@ -1248,7 +1521,9 @@
                 { types: ["ExclusiveGateway"], name: "Exclusive Gateway (XOR)", symbol: "\u25C7\u2715", desc: 'Datenbasierte Verzweigung: genau EIN Ausgang wird gew\xE4hlt, basierend auf Bedingungen. Raute mit optionalem "X"-Marker.', cam: camRef("gateways-data-based-exclusive-gateways") },
                 { types: ["InclusiveGateway"], name: "Inclusive Gateway (OR)", symbol: "\u25C7\u25CB", desc: "Datenbasiert: ein ODER mehrere Ausg\xE4nge werden gew\xE4hlt. Raute mit Kreis-Marker.", cam: camRef("gateways-data-based-inclusive-gateways") },
                 { types: ["ParallelGateway"], name: "Parallel Gateway (AND)", symbol: "\u25C7+", desc: 'Alle ausgehenden Pfade werden gleichzeitig aktiviert. Beim Join: wartet auf alle eingehenden Pfade. Raute mit "+"-Marker.', cam: camRef("gateways-parallel-gateways") },
-                { types: ["EventBasedGateway"], name: "Event-Based Gateway", symbol: "\u25C7\u2299", desc: "Verzweigung basiert auf Ereignis-Eintreten (welches Event zuerst eintritt, gewinnt). Raute mit Pentagon-Marker.", cam: camRef("gateways-event-based-gateways") },
+                { types: ["EventBasedGateway"], name: "Event-Based Gateway", symbol: "\u25C7\u2299", desc: "Verzweigung basiert auf Ereignis-Eintreten (welches Event zuerst eintritt, gewinnt). Raute mit F\xFCnfeck im doppelten Kreis.", cam: camRef("gateways-event-based-gateways") },
+                { iconKey: "eventBasedStart", name: "Event-Based Gateway (starts process)", desc: "Steht am Anfang und startet den Prozess mit dem ersten eintretenden Ereignis. F\xFCnfeck im einfachen Kreis, kein Zulauf.", cam: camRef("gateways-event-based-gateways") },
+                { iconKey: "eventBasedStartParallel", name: "Parallel Event-Based Gateway (starts process)", desc: "Startet den Prozess mit dem ersten Ereignis und wartet danach auf alle \xFCbrigen. Offenes Plus im einfachen Kreis, kein Zulauf.", cam: camRef("gateways-event-based-gateways") },
                 { types: ["ComplexGateway"], name: "Complex Gateway", symbol: "\u25C7*", desc: 'Komplexe Synchronisation mit eigener Aktivierungs-Logik. Selten verwendet. Raute mit "*"-Marker.', cam: LINKS.camunda }
               ]
             },
@@ -1256,9 +1531,10 @@
               category: "Data (Datenobjekte)",
               items: [
                 { types: ["DataObjectReference", "DataObject"], name: "Data Object", symbol: "\u{1F5CE}", desc: "Repr\xE4sentiert Daten, die in/aus einer Aktivit\xE4t flie\xDFen. Eselsohr-Symbol. Hat oft mehrere Referenzen auf dasselbe Datenobjekt.", cam: LINKS.camunda },
+                { iconKey: "dataObjectCollection", name: "Data Object Collection", desc: "Liste gleichartiger Datenobjekte, z. B. alle Positionen einer Bestellung. Marker: drei senkrechte Striche.", cam: LINKS.camunda },
                 { types: ["DataStoreReference"], name: "Data Store", symbol: "\u{1F5C3}", desc: "Persistenter Datenspeicher (z.B. Datenbank). Zylinder-Symbol. Lebt l\xE4nger als der Prozess.", cam: LINKS.camunda },
-                { types: ["DataInput"], name: "Data Input", symbol: "\u21D2\u{1F5CE}", desc: "Input-Daten f\xFCr eine Aktivit\xE4t/Prozess. Eselsohr mit nach-rechts-Pfeil.", cam: LINKS.camunda },
-                { types: ["DataOutput"], name: "Data Output", symbol: "\u{1F5CE}\u21D2", desc: "Output-Daten einer Aktivit\xE4t/Prozess. Eselsohr mit nach-links-Pfeil.", cam: LINKS.camunda }
+                { types: ["DataInput"], name: "Data Input", symbol: "\u21D2\u{1F5CE}", desc: "Daten, die ein Prozess zum Start braucht. Dokument mit offenem Pfeil nach rechts.", cam: LINKS.camunda },
+                { types: ["DataOutput"], name: "Data Output", symbol: "\u{1F5CE}\u21D2", desc: "Daten, die ein Prozess als Ergebnis liefert. Dokument mit gef\xFClltem Pfeil nach rechts.", cam: LINKS.camunda }
               ]
             },
             {
@@ -1279,6 +1555,23 @@
               ]
             },
             {
+              category: "Konversationsdiagramm",
+              items: [
+                { types: ["Conversation"], name: "Conversation", desc: "Zusammengeh\xF6rige Nachrichten zwischen Teilnehmern. Sechseck.", cam: LINKS.omg, quelle: "OMG" },
+                { types: ["SubConversation"], name: "Sub-Conversation", desc: "Fasst mehrere Konversationen zusammen. Sechseck mit Plus.", cam: LINKS.omg, quelle: "OMG" },
+                { types: ["CallConversation"], name: "Call Conversation", desc: "Ruft eine wiederverwendbare Konversation auf. Sechseck mit dickem Rand; ruft sie eine Kollaboration auf, zus\xE4tzlich mit Plus.", cam: LINKS.omg, quelle: "OMG" },
+                { types: ["ConversationLink"], name: "Conversation Link", desc: "Verbindet Teilnehmer und Konversation. D\xFCnne Doppellinie.", cam: LINKS.omg, quelle: "OMG" }
+              ]
+            },
+            {
+              category: "Choreographiediagramm",
+              items: [
+                { types: ["ChoreographyTask"], name: "Choreography Task", desc: "Ein Nachrichtenaustausch zwischen zwei Teilnehmern. Zwei B\xE4nder mit ihren Namen: Der Initiator ist wei\xDF, der Empf\xE4nger grau.", cam: LINKS.omg, quelle: "OMG" },
+                { types: ["SubChoreography"], name: "Sub-Choreography", desc: "Fasst mehrere Choreographie-Aufgaben zusammen, auch mit mehr als zwei Teilnehmern. Mit Plus, wenn zugeklappt.", cam: LINKS.omg, quelle: "OMG" },
+                { types: ["CallChoreography"], name: "Call Choreography", desc: "Ruft eine wiederverwendbare Choreographie auf. Dicker Rahmen.", cam: LINKS.omg, quelle: "OMG" }
+              ]
+            },
+            {
               category: "Artifacts (Anmerkungen)",
               items: [
                 { types: ["Group"], name: "Group", symbol: "\u25AD", desc: "Visuelle Gruppierung zusammengeh\xF6riger Elemente. Gestrichelter Rahmen mit Strichpunkt-Linie. Hat KEINE Auswirkung auf den Flow.", cam: LINKS.camunda },
@@ -1288,160 +1581,6 @@
           ];
         }
         const CATALOG = bpmnKatalog();
-        const C = "#1f2937";
-        const DASH = "2.5 1.8";
-        function evtRingSingle(dashed) {
-          return `<circle cx="18" cy="18" r="14" fill="#fff" stroke="${C}" stroke-width="1.2"${dashed ? ` stroke-dasharray="${DASH}"` : ""}/>`;
-        }
-        function evtRingDouble(dashed) {
-          return evtRingSingle(dashed) + `<circle cx="18" cy="18" r="10.5" fill="none" stroke="${C}" stroke-width="1.2"${dashed ? ` stroke-dasharray="${DASH}"` : ""}/>`;
-        }
-        function evtRingThick() {
-          return `<circle cx="18" cy="18" r="14" fill="#fff" stroke="${C}" stroke-width="3"/>`;
-        }
-        function eventIcon(outerSvg, innerSvg) {
-          return `<svg viewBox="0 0 36 36" width="34" height="34" xmlns="http://www.w3.org/2000/svg">${outerSvg}${innerSvg || ""}</svg>`;
-        }
-        function innerMessage(filled) {
-          const fill = filled ? C : "#fff";
-          const flap = filled ? "#fff" : C;
-          return `<g transform="translate(12 14)"><rect x="0" y="0" width="12" height="8" fill="${fill}" stroke="${C}" stroke-width="0.9"/><path d="M0 0 L6 5 L12 0" fill="none" stroke="${flap}" stroke-width="0.9"/></g>`;
-        }
-        function innerTimer() {
-          return `<g stroke="${C}" fill="none" stroke-linecap="round"><circle cx="18" cy="18" r="6.5" stroke-width="0.9"/><line x1="18" y1="12.5" x2="18" y2="14" stroke-width="0.8"/><line x1="23.5" y1="18" x2="22" y2="18" stroke-width="0.8"/><line x1="18" y1="23.5" x2="18" y2="22" stroke-width="0.8"/><line x1="12.5" y1="18" x2="14" y2="18" stroke-width="0.8"/><line x1="18" y1="18" x2="18" y2="14.5" stroke-width="1.1"/><line x1="18" y1="18" x2="21" y2="19.5" stroke-width="1.1"/></g>`;
-        }
-        function innerSignal(filled) {
-          const fill = filled ? C : "#fff";
-          return `<polygon points="18,10 26,24 10,24" fill="${fill}" stroke="${C}" stroke-width="1"/>`;
-        }
-        function innerError(filled) {
-          const fill = filled ? C : "#fff";
-          return `<path d="M13 10 L20 17 L16 18 L22 26 L15 19 L19 18 Z" fill="${fill}" stroke="${C}" stroke-width="1" stroke-linejoin="round"/>`;
-        }
-        function innerCancel() {
-          return `<g stroke="${C}" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="12" x2="24" y2="24"/><line x1="24" y1="12" x2="12" y2="24"/></g>`;
-        }
-        function innerCompensation(filled) {
-          const fill = filled ? C : "#fff";
-          return `<g><polygon points="18,12 12,18 18,24" fill="${fill}" stroke="${C}" stroke-width="0.9"/><polygon points="25,12 19,18 25,24" fill="${fill}" stroke="${C}" stroke-width="0.9"/></g>`;
-        }
-        function innerConditional() {
-          return `<g transform="translate(11 10)" stroke="${C}" stroke-width="0.8" fill="#fff"><rect x="0" y="0" width="14" height="16"/><line x1="2" y1="4" x2="12" y2="4" stroke-width="0.7"/><line x1="2" y1="7.5" x2="12" y2="7.5" stroke-width="0.7"/><line x1="2" y1="11" x2="12" y2="11" stroke-width="0.7"/><line x1="2" y1="14" x2="12" y2="14" stroke-width="0.7"/></g>`;
-        }
-        function innerEscalation(filled) {
-          const fill = filled ? C : "#fff";
-          return `<polygon points="18,10 24,24 18,19 12,24" fill="${fill}" stroke="${C}" stroke-width="1" stroke-linejoin="round"/>`;
-        }
-        function innerLink(filled) {
-          const fill = filled ? C : "#fff";
-          return `<polygon points="10,15 21,15 21,12 27,18 21,24 21,21 10,21" fill="${fill}" stroke="${C}" stroke-width="1" stroke-linejoin="round"/>`;
-        }
-        function innerMultiple(filled) {
-          const fill = filled ? C : "#fff";
-          return `<polygon points="18,10 26,16 23,25 13,25 10,16" fill="${fill}" stroke="${C}" stroke-width="1" stroke-linejoin="round"/>`;
-        }
-        function innerParallelMultiple() {
-          return `<g stroke="${C}" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="10" x2="18" y2="26"/><line x1="10" y1="18" x2="26" y2="18"/></g>`;
-        }
-        function innerTerminate() {
-          return `<circle cx="18" cy="18" r="6.5" fill="${C}"/>`;
-        }
-        function pairCatchThrow(innerFnLeftCatch, innerFnRightThrow) {
-          const left = eventIcon(evtRingDouble(false), innerFnLeftCatch);
-          const right = eventIcon(evtRingDouble(false), innerFnRightThrow);
-          return `<div class="qs-notation-pair">${left}${right}</div>`;
-        }
-        function singleInDouble(innerFn) {
-          return eventIcon(evtRingDouble(false), innerFn());
-        }
-        function svgGateway(innerMarker) {
-          return `<svg viewBox="0 0 36 36" width="34" height="34" xmlns="http://www.w3.org/2000/svg"><polygon points="18,2 34,18 18,34 2,18" fill="#fff" stroke="${C}" stroke-width="1.5"/>` + (innerMarker || "") + `</svg>`;
-        }
-        function svgTask(strokeWidth, innerMarker, extraOuterRect) {
-          return `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg">` + (extraOuterRect || "") + `<rect x="2" y="2" width="48" height="26" rx="5" ry="5" fill="#fff" stroke="${C}" stroke-width="${strokeWidth}"/>` + (innerMarker || "") + `</svg>`;
-        }
-        function bpmnSymbole() {
-          return {
-            // --- Events: Outer-Form. None-Varianten leer (kein Trigger). Boundary
-            //     und Event-SubProcess-Start: spec-bedingt MUSS ein Trigger drin sein,
-            //     daher Beispiel-Inner als Hinweis (Message bzw. Timer).
-            startEvent: eventIcon(evtRingSingle(false)),
-            // None Start
-            intermediateNone: eventIcon(evtRingDouble(false)),
-            // None Intermediate
-            intermediateCatchEvent: eventIcon(evtRingDouble(false), innerMessage(false)),
-            // Catch mit Message-Beispiel
-            intermediateThrowEvent: eventIcon(evtRingDouble(false), innerMessage(true)),
-            // Throw mit Message-Beispiel
-            eventSubProcStartInterrupting: eventIcon(evtRingSingle(false), innerMessage(false)),
-            // Trigger erforderlich
-            eventSubProcStartNonInterrupting: eventIcon(evtRingSingle(true), innerTimer()),
-            // dashed + Trigger erforderlich
-            boundaryEventInterrupting: eventIcon(evtRingDouble(false), innerMessage(false)),
-            // Trigger erforderlich
-            boundaryEventNonInterrupting: eventIcon(evtRingDouble(true), innerTimer()),
-            // dashed + Trigger erforderlich
-            endEvent: eventIcon(evtRingThick()),
-            // None End
-            endEventTerminate: eventIcon(evtRingThick(), innerTerminate()),
-            // Terminate-Sonderfall
-            // Aliases fuer Default-Lookup ueber types[0]
-            boundaryEvent: eventIcon(evtRingDouble(false), innerMessage(false)),
-            // --- Inner Event Symbols (Throw/Catch-Paare im Doppelkreis als Demo-Form) ---
-            innerSym_message: pairCatchThrow(innerMessage(false), innerMessage(true)),
-            innerSym_timer: singleInDouble(innerTimer),
-            innerSym_signal: pairCatchThrow(innerSignal(false), innerSignal(true)),
-            innerSym_error: pairCatchThrow(innerError(false), innerError(true)),
-            innerSym_cancel: singleInDouble(innerCancel),
-            innerSym_compensation: pairCatchThrow(innerCompensation(false), innerCompensation(true)),
-            innerSym_conditional: singleInDouble(innerConditional),
-            innerSym_escalation: pairCatchThrow(innerEscalation(false), innerEscalation(true)),
-            innerSym_link: pairCatchThrow(innerLink(false), innerLink(true)),
-            innerSym_multiple: pairCatchThrow(innerMultiple(false), innerMultiple(true)),
-            innerSym_parallelMultiple: singleInDouble(innerParallelMultiple),
-            // Terminate gibt es spec-bedingt NUR als End-Event → dicker Ring + gefuellt.
-            innerSym_terminate: eventIcon(evtRingThick(), innerTerminate()),
-            // --- Gateways (Innen-Marker innerhalb der Raute) ---
-            exclusiveGateway: svgGateway(`<path d="M12 12 L24 24 M24 12 L12 24" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
-            inclusiveGateway: svgGateway(`<circle cx="18" cy="18" r="6.5" fill="none" stroke="${C}" stroke-width="2.5"/>`),
-            parallelGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28" stroke="${C}" stroke-width="2.5" stroke-linecap="round"/>`),
-            eventBasedGateway: svgGateway(`<circle cx="18" cy="18" r="8.5" fill="none" stroke="${C}" stroke-width="1.2"/><polygon points="18,11 24,15.5 21.7,23 14.3,23 12,15.5" fill="none" stroke="${C}" stroke-width="1.3"/>`),
-            complexGateway: svgGateway(`<path d="M18 8 V28 M8 18 H28 M11 11 L25 25 M25 11 L11 25" stroke="${C}" stroke-width="1.6" stroke-linecap="round"/>`),
-            // --- Activities ---
-            task: svgTask("1.5"),
-            userTask: svgTask("1.5", `<circle cx="9" cy="8" r="2.3" fill="none" stroke="${C}" stroke-width="1"/><path d="M5 14 Q9 11 13 14" fill="none" stroke="${C}" stroke-width="1"/>`),
-            serviceTask: svgTask("1.5", `<g transform="translate(5 5)" stroke="${C}" stroke-width="0.8" fill="none"><circle cx="5" cy="5" r="2.6"/><circle cx="5" cy="5" r="1" fill="${C}" stroke="none"/><path d="M5 1 V2.5 M5 7.5 V9 M1 5 H2.5 M7.5 5 H9 M2.2 2.2 L3.2 3.2 M6.8 6.8 L7.8 7.8 M7.8 2.2 L6.8 3.2 M3.2 6.8 L2.2 7.8"/></g>`),
-            sendTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="${C}"/><path d="M0 0 L5.5 4 L11 0" stroke="#fff" stroke-width="0.8" fill="none"/></g>`),
-            receiveTask: svgTask("1.5", `<g transform="translate(4 4)"><rect x="0" y="0" width="11" height="7" fill="#fff" stroke="${C}" stroke-width="1"/><path d="M0 0 L5.5 4 L11 0" stroke="${C}" stroke-width="0.8" fill="none"/></g>`),
-            manualTask: svgTask("1.5", `<path d="M5 9 L8 9 Q9.5 9 9.5 7.5 L9.5 6.5 Q9.5 5.5 10.5 5.5 L11.5 5.5 Q12.5 5.5 12.5 6.5 L12.5 10 Q12.5 11 11.5 11 L5 11 Q4 11 4 10 Q4 9 5 9 Z" fill="none" stroke="${C}" stroke-width="0.8"/>`),
-            businessRuleTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.7" fill="none"><rect x="0" y="0" width="13" height="9"/><line x1="0" y1="3" x2="13" y2="3"/><line x1="0" y1="6" x2="13" y2="6"/><line x1="4" y1="0" x2="4" y2="9"/></g>`),
-            scriptTask: svgTask("1.5", `<g transform="translate(4 4)" stroke="${C}" stroke-width="0.8" fill="none"><path d="M0 1 Q3 -1 6 1 Q9 3 12 1 L12 8 Q9 10 6 8 Q3 6 0 8 Z"/><line x1="2" y1="3" x2="8" y2="3"/><line x1="2" y1="5" x2="8" y2="5"/></g>`),
-            subProcess: svgTask("1.5", `<g transform="translate(22 20)" stroke="${C}" stroke-width="1" fill="none"><rect x="0" y="0" width="8" height="6"/><path d="M4 1 V5 M1 3 H7"/></g>`),
-            transaction: svgTask("1.5", null, `<rect x="0.5" y="0.5" width="51" height="29" rx="7" ry="7" fill="none" stroke="${C}" stroke-width="0.8"/>`),
-            // Call Activity: dicker Rahmen + zugeklappt-Marker (Box mit „+") unten Mitte —
-            // wie bpmn.io eine Call Activity darstellt, die einen wiederverwendbaren
-            // Prozess aufruft (collapsed). Marker zentriert am unteren Rand (viewBox 52×30).
-            callActivity: svgTask("3", `<g transform="translate(22 20)" stroke="${C}" stroke-width="1" fill="none"><rect x="0" y="0" width="8" height="6"/><path d="M4 1 V5 M1 3 H7"/></g>`),
-            // --- Data ---
-            dataObjectReference: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/></svg>`,
-            dataStoreReference: `<svg viewBox="0 0 36 30" width="32" height="28" xmlns="http://www.w3.org/2000/svg"><path d="M4 4 L4 26 A14 3 0 0 0 32 26 L32 4" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="4" rx="14" ry="3" fill="#fff" stroke="${C}" stroke-width="1.2"/><ellipse cx="18" cy="9" rx="14" ry="3" fill="none" stroke="${C}" stroke-width="0.8"/></svg>`,
-            dataInput: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/><path d="M7 12 L7 16 L14 16 L14 14 L18 17 L14 20 L14 18 L5 18 L5 12 Z" fill="none" stroke="${C}" stroke-width="0.9"/></svg>`,
-            dataOutput: `<svg viewBox="0 0 28 36" width="22" height="30" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 L20 2 L26 8 L26 34 L2 34 Z" fill="#fff" stroke="${C}" stroke-width="1.5"/><path d="M20 2 L20 8 L26 8" fill="none" stroke="${C}" stroke-width="1.2"/><path d="M7 12 L7 16 L14 16 L14 14 L18 17 L14 20 L14 18 L5 18 L5 12 Z" fill="${C}" stroke="${C}" stroke-width="0.9"/></svg>`,
-            // --- Swimlanes ---
-            participant: `<svg viewBox="0 0 64 24" width="62" height="24" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="22" fill="#fff" stroke="${C}" stroke-width="1.5"/><rect x="1" y="1" width="14" height="22" fill="#f3f4f6" stroke="${C}" stroke-width="1.5"/></svg>`,
-            lane: `<svg viewBox="0 0 64 18" width="62" height="18" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="62" height="16" fill="#fff" stroke="${C}" stroke-width="1"/><rect x="1" y="1" width="12" height="16" fill="#f3f4f6" stroke="${C}" stroke-width="1"/></svg>`,
-            // --- Artifacts ---
-            group: `<svg viewBox="0 0 52 30" width="50" height="30" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="48" height="26" rx="3" ry="3" fill="none" stroke="${C}" stroke-width="1.5" stroke-dasharray="5 3 1 3"/></svg>`,
-            textAnnotation: `<svg viewBox="0 0 40 28" width="36" height="26" xmlns="http://www.w3.org/2000/svg"><path d="M8 2 L2 2 L2 26 L8 26" fill="none" stroke="${C}" stroke-width="1.5"/><line x1="12" y1="9" x2="38" y2="9" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="15" x2="38" y2="15" stroke="${C}" stroke-width="0.8"/><line x1="12" y1="21" x2="32" y2="21" stroke="${C}" stroke-width="0.8"/></svg>`,
-            // --- Flows ---
-            sequenceFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/></svg>`,
-            messageFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="7" r="2" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="5" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="4 2"/><polygon points="42,3 42,11 50,7" fill="#fff" stroke="${C}" stroke-width="1"/></svg>`,
-            association: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1" stroke-dasharray="1 3"/></svg>`,
-            defaultFlow: `<svg viewBox="0 0 52 14" width="50" height="14" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="7" x2="42" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="42,2 42,12 50,7" fill="${C}"/><line x1="6" y1="3" x2="11" y2="11" stroke="${C}" stroke-width="1.2"/></svg>`,
-            conditionalFlow: `<svg viewBox="0 0 60 14" width="58" height="14" xmlns="http://www.w3.org/2000/svg"><polygon points="2,7 8,3 14,7 8,11" fill="#fff" stroke="${C}" stroke-width="1"/><line x1="14" y1="7" x2="50" y2="7" stroke="${C}" stroke-width="1.5"/><polygon points="50,2 50,12 58,7" fill="${C}"/></svg>`
-          };
-        }
-        const BPMN_ICONS = bpmnSymbole();
         function getIcon(item) {
           if (!item) return "";
           if (item.iconKey && BPMN_ICONS[item.iconKey]) return BPMN_ICONS[item.iconKey];
@@ -1484,6 +1623,35 @@
           if (!it) return null;
           return it.iconKey || it.types && it.types[0] || null;
         }
+        const EREIGNIS_ART = {
+          messageeventdefinition: "message",
+          timereventdefinition: "timer",
+          signaleventdefinition: "signal",
+          erroreventdefinition: "error",
+          escalationeventdefinition: "escalation",
+          conditionaleventdefinition: "conditional",
+          linkeventdefinition: "link",
+          compensateeventdefinition: "compensation",
+          canceleventdefinition: "cancel",
+          terminateeventdefinition: "terminate"
+        };
+        function ereignisArt(bo) {
+          const defs = Array.isArray(bo.eventDefinitions) ? bo.eventDefinitions : [];
+          if (!defs.length) return "none";
+          if (defs.length > 1) return bo.parallelMultiple ? "parallel" : "multiple";
+          return EREIGNIS_ART[String(defs[0] && defs[0].$type || "").replace(/^bpmn:/i, "").toLowerCase()] || "none";
+        }
+        function ereignisSpalte(t, element, bo) {
+          if (t === "startevent") {
+            const eltern = bo.$parent || element.parent && element.parent.businessObject || {};
+            if (!eltern.triggeredByEvent) return "start";
+            return bo.isInterrupting === false ? "espNon" : "esp";
+          }
+          if (t === "boundaryevent") return bo.cancelActivity === false ? "boundaryNon" : "boundary";
+          if (t === "intermediatecatchevent") return ereignisArt(bo) === "none" ? "throw" : "catch";
+          if (t === "intermediatethrowevent") return "throw";
+          return t === "endevent" ? "end" : "";
+        }
         function findItemForBpmnElement(element) {
           if (!element || !element.type) return null;
           const t = String(element.type).replace(/^bpmn:/i, "").toLowerCase();
@@ -1499,40 +1667,13 @@
             }
             return findItemForBpmnType(element.type);
           }
-          const eventDefs = Array.isArray(bo.eventDefinitions) ? bo.eventDefinitions : [];
-          if (eventDefs.length === 0) {
-            if (t === "intermediatecatchevent" || t === "intermediatethrowevent") {
-              return findItemByIconKey("intermediateNone");
-            }
+          const spalte = ereignisSpalte(t, element, bo);
+          if (spalte) return { iconKey: "ev_" + ereignisArt(bo) + "_" + spalte };
+          if (t === "subprocess" && bo.triggeredByEvent) return findItemByIconKey("eventSubProcess");
+          if (t === "eventbasedgateway" && bo.instantiate) {
+            return findItemByIconKey(bo.eventGatewayType === "Parallel" ? "eventBasedStartParallel" : "eventBasedStart");
           }
-          if (eventDefs.length > 0) {
-            const def0 = eventDefs[0];
-            const defType = String(def0 && def0.$type || "").replace(/^bpmn:/i, "").toLowerCase();
-            if (defType === "terminateeventdefinition" && t === "endevent") {
-              return findItemByIconKey("endEventTerminate");
-            }
-            if (eventDefs.length > 1) {
-              const multi = findItemByIconKey("innerSym_multiple");
-              if (multi) return multi;
-            }
-            const EVDEF_TO_INNER = {
-              messageeventdefinition: "innerSym_message",
-              timereventdefinition: "innerSym_timer",
-              signaleventdefinition: "innerSym_signal",
-              erroreventdefinition: "innerSym_error",
-              escalationeventdefinition: "innerSym_escalation",
-              conditionaleventdefinition: "innerSym_conditional",
-              linkeventdefinition: "innerSym_link",
-              compensateeventdefinition: "innerSym_compensation",
-              canceleventdefinition: "innerSym_cancel",
-              terminateeventdefinition: "innerSym_terminate"
-            };
-            const innerKey = EVDEF_TO_INNER[defType];
-            if (innerKey) {
-              const it = findItemByIconKey(innerKey);
-              if (it) return it;
-            }
-          }
+          if (t === "dataobjectreference" && bo.dataObjectRef && bo.dataObjectRef.isCollection) return findItemByIconKey("dataObjectCollection");
           return findItemForBpmnType(element.type);
         }
         function esc(s) {
@@ -1541,30 +1682,29 @@
         function suchText(t) {
           return String(t || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/\s+/g, " ");
         }
+        function renderEreignisse() {
+          const S = SYM.SPALTEN, out = [];
+          out.push('<div class="qs-notation-cat qs-notation-ereignisse"><div class="qs-notation-cat-head">Ereignisse</div>');
+          out.push('<div class="qs-notation-legende">' + SYM.LEGENDE.map((l) => `<span>${l.svg}${esc(l.text)}</span>`).join("") + "</div>");
+          out.push('<table class="qs-notation-tab"><thead><tr class="g"><th rowspan="2" class="art">Art</th>');
+          for (const g of ["Start", "Zwischen", "Ende"]) out.push(`<th colspan="${S.filter((s) => s.gruppe === g).length}" class="neu">${g}</th>`);
+          out.push('</tr><tr class="s">' + S.map((s, i) => `<th data-spalte="${s.key}" class="${i === 0 || S[i - 1].gruppe !== s.gruppe ? "neu" : ""}"><span>${esc(s.kopf)}</span></th>`).join("") + "</tr></thead><tbody>");
+          for (const z of SYM.ZEILEN) {
+            const stellen = S.filter((s) => z.wo.includes(s.key)).map((s) => s.name).join(" ");
+            out.push(`<tr class="qs-notation-zeile" data-art="${z.key}" data-search="${esc(suchText([z.de, z.en, z.desc, stellen, "Ereignis Event"].join(" ")))}">`);
+            out.push(`<th class="art" title="${esc(z.desc)}"><div class="name" lang="de">${esc(z.de)}${z.de !== z.en ? ` <span class="en">${esc(z.en)}</span>` : ""}</div><div class="desc">${esc(z.desc)} <a href="${esc(camRef(z.cam))}" target="_blank" rel="noopener" title="Dieses Ereignis im Nachschlagewerk von Camunda \xF6ffnen">Camunda</a></div></th>`);
+            S.forEach((s, i) => {
+              const svg = SYM.ereignis(z.key, s.key);
+              const neu = i === 0 || S[i - 1].gruppe !== s.gruppe ? " neu" : "";
+              out.push(`<td class="qs-notation-ev${svg ? "" : " leer"}${neu}" data-item-key="ev_${z.key}_${s.key}" title="${esc(z.de + " \xB7 " + s.name + (svg ? "" : ": in BPMN nicht vorgesehen"))}">${svg ? `<span class="qs-notation-symbol">${svg}</span>` : ""}</td>`);
+            });
+            out.push("</tr>");
+          }
+          out.push('</tbody></table><div class="qs-notation-tabfuss">Leere Felder: in BPMN nicht vorgesehen.</div></div>');
+          return out.join("");
+        }
         function renderCatalog() {
           const NAME_DE = {
-            "Start Event (None)": "Startereignis",
-            "Intermediate Event (None)": "Zwischenereignis",
-            "End Event (None)": "Endereignis",
-            "Intermediate Catch Event (mit Trigger)": "Eintretendes Zwischenereignis",
-            "Intermediate Throw Event (mit Trigger)": "Ausl\xF6sendes Zwischenereignis",
-            "Start Event (Event-SubProcess, unterbrechend)": "Start eines Ereignis-Teilprozesses (unterbrechend)",
-            "Start Event (Event-SubProcess, nicht unterbrechend)": "Start eines Ereignis-Teilprozesses (nicht unterbrechend)",
-            "Boundary Event (unterbrechend)": "Angeheftetes Ereignis (unterbrechend)",
-            "Boundary Event (nicht unterbrechend)": "Angeheftetes Ereignis (nicht unterbrechend)",
-            "Terminate End Event": "Terminierungs-Endereignis",
-            "Message": "Nachricht",
-            "Timer": "Zeit",
-            "Signal": "Signal",
-            "Error": "Fehler",
-            "Cancel": "Abbruch",
-            "Compensation": "Kompensation",
-            "Conditional": "Bedingung",
-            "Escalation": "Eskalation",
-            "Link": "Link",
-            "Multiple": "Mehrfach",
-            "Parallel Multiple": "Mehrfach parallel",
-            "Terminate": "Terminierung",
             "Task (generisch)": "Aufgabe",
             "User Task": "Benutzeraufgabe",
             "Service Task": "Service-Aufgabe",
@@ -1591,12 +1731,29 @@
             "Default Flow": "Standardfluss",
             "Conditional Flow": "Bedingter Fluss",
             "Pool (Participant)": "Pool (Teilnehmer)",
+            "Ad-hoc SubProcess": "Ad-hoc-Teilprozess",
+            "Event SubProcess": "Ereignis-Teilprozess",
+            "Loop": "Schleife",
+            "Multi-Instance (sequential)": "Mehrfach, nacheinander",
+            "Multi-Instance (parallel)": "Mehrfach, parallel",
+            "Compensation Activity": "Ausgleichsaktivit\xE4t",
+            "Event-Based Gateway (starts process)": "Ereignisbasiertes Gateway, startet den Prozess",
+            "Parallel Event-Based Gateway (starts process)": "Paralleles ereignisbasiertes Gateway, startet den Prozess",
+            "Data Object Collection": "Liste von Datenobjekten",
+            "Conversation": "Konversation",
+            "Sub-Conversation": "Teil-Konversation",
+            "Call Conversation": "Aufruf-Konversation",
+            "Conversation Link": "Konversationsverbindung",
+            "Choreography Task": "Choreographie-Aufgabe",
+            "Sub-Choreography": "Teil-Choreographie",
+            "Call Choreography": "Aufruf-Choreographie",
             "Lane": "Lane",
             "Group": "Gruppe",
             "Text Annotation": "Textanmerkung"
           };
           const out = [];
           out.push('<div class="qs-notation-search"><input type="text" placeholder="Symbol suchen (deutsch oder englisch) \u2026" aria-label="Symbol suchen"><button type="button" class="qs-notation-x" title="Suche leeren" aria-label="Suche leeren" hidden>\u2715</button><span class="qs-notation-treffer" aria-live="polite"></span></div>');
+          out.push(renderEreignisse());
           for (const cat of CATALOG) {
             out.push(`<div class="qs-notation-cat">`);
             out.push(`<div class="qs-notation-cat-head">${esc(cat.category)}</div>`);
@@ -1616,7 +1773,7 @@
               out.push(`<div class="desc">${esc(it.desc)}</div>`);
               out.push("</div>");
               out.push('<div class="qs-notation-links">');
-              if (it.cam) out.push(`<a href="${esc(it.cam)}" target="_blank" rel="noopener" title="Dieses Symbol im Nachschlagewerk von Camunda \xF6ffnen">Camunda</a>`);
+              if (it.cam) out.push(`<a href="${esc(it.cam)}" target="_blank" rel="noopener" title="${it.quelle ? "Norm der OMG \xF6ffnen" : "Dieses Symbol im Nachschlagewerk von Camunda \xF6ffnen"}">${esc(it.quelle || "Camunda")}</a>`);
               out.push("</div>");
               out.push("</div>");
             }
@@ -1678,6 +1835,7 @@
           function clearItemHighlight() {
             if (lastSelectedItem) {
               lastSelectedItem.classList.remove("qs-selected");
+              panel && panel.querySelectorAll(".qs-spalte-an").forEach((x) => x.classList.remove("qs-spalte-an"));
               lastSelectedItem = null;
             }
           }
@@ -1694,6 +1852,12 @@
             el.classList.add("qs-selected");
             lastSelectedItem = el;
             el.classList.remove("qs-notation-hidden");
+            const zeile = el.closest(".qs-notation-zeile");
+            if (zeile) {
+              zeile.classList.remove("qs-notation-hidden");
+              const kopf = body.querySelector(`th[data-spalte="${key.split("_").pop()}"]`);
+              if (kopf) kopf.classList.add("qs-spalte-an");
+            }
             const cat = el.closest(".qs-notation-cat");
             if (cat) cat.classList.remove("qs-notation-hidden");
             if (scroll) {
@@ -1713,11 +1877,11 @@
             let n = 0;
             panel.querySelectorAll(".qs-notation-cat").forEach((cat) => {
               let da = false;
-              cat.querySelectorAll(".qs-notation-item").forEach((el) => {
+              cat.querySelectorAll(".qs-notation-item, .qs-notation-zeile").forEach((el) => {
                 const hay = el.getAttribute("data-search") || "";
                 const passt = woerter.every((w) => hay.indexOf(w) !== -1);
                 if (passt) n++;
-                const zeigen = passt || el === lastSelectedItem;
+                const zeigen = passt || !!lastSelectedItem && el.contains(lastSelectedItem);
                 el.classList.toggle("qs-notation-hidden", !zeigen);
                 if (zeigen) da = true;
               });
