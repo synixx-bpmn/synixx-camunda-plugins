@@ -1409,6 +1409,21 @@
                   if (panel) render();
                 }, 500);
               });
+              const anderesModell = () => {
+                if (!panel) return;
+                clearTimeout(autoRefreshTimer);
+                autoRefreshTimer = setTimeout(() => {
+                  if (panel) {
+                    render(true);
+                  }
+                }, 150);
+              };
+              eb.on("import.done", () => {
+                if (!viewer.__qsMeldetOeffnen) anderesModell();
+              });
+              eb.on("qs.model.opened", () => {
+                anderesModell();
+              });
               cmdListenerInstalled = true;
             } catch {
             }
